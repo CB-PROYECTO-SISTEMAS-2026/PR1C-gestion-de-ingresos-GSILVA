@@ -1,0 +1,18 @@
+import { Route, Routes } from "react-router-dom";
+import type { ReactNode } from "react";
+import Landing from "./pages/Landing";
+import { EventsPage, EventDetail } from "./pages/Events";
+import { About, Contact } from "./pages/StaticPages";
+import { Forgot, Login, Register, Reset } from "./pages/AuthPages";
+import { Dashboard, SelectEvent } from "./pages/Dashboards";
+import Profile from "./pages/Profile";
+import { ProtectedRoute, RoleGuard } from "./components/ProtectedRoute";
+const privateRoute = (path: string) => <ProtectedRoute><RoleGuard path={path}><Dashboard path={path} /></RoleGuard></ProtectedRoute>;
+const protectedPage = (page: ReactNode) => <ProtectedRoute allowSelection={false}>{page}</ProtectedRoute>;
+export default function App() {
+  return <Routes>
+      <Route path="/" element={<main />} />
+      <Route path="/select-event" element={protectedPage(<SelectEvent />)} />
+      <Route path="*" element={<main />} />
+    </Routes>;
+}
