@@ -11,6 +11,8 @@ const privateRoute = (path: string) => <ProtectedRoute><RoleGuard path={path}><D
 const protectedPage = (page: ReactNode) => <ProtectedRoute allowSelection={false}>{page}</ProtectedRoute>;
 export default function App() {
   return <Routes>
+      <Route path="/" element={<Landing />} />
+=======
       <Route path="/" element={<main />} />
       <Route path="/select-event" element={protectedPage(<SelectEvent />)} />
       <Route path="*" element={<main />} />

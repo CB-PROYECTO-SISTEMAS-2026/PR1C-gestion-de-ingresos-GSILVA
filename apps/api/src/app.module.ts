@@ -7,6 +7,9 @@ import { MailModule } from './mail/mail.module';
 import { AuthModule } from './auth/auth.module';
 import { HealthController } from './health.controller';
 
+import { PublicEventsModule } from './public-events/public-events.module';
+
+
 @Module({
   controllers: [HealthController],
   imports: [
@@ -16,6 +19,8 @@ import { HealthController } from './health.controller';
     StorageModule,
     MailModule,
     AuthModule,
+
+    PublicEventsModule,
   ],
 })
 export class AppModule {}
