@@ -1,0 +1,7 @@
+import type {ButtonHTMLAttributes,InputHTMLAttributes,ReactNode} from 'react';
+import {LoaderCircle,Upload,CalendarDays} from 'lucide-react';
+export function Button({children,busy,className='',...props}:ButtonHTMLAttributes<HTMLButtonElement>&{busy?:boolean}){return <button className={`button ${className}`} disabled={busy||props.disabled} {...props}>{busy?<LoaderCircle className="spin" size={18}/>:children}</button>}
+export function Field({label,error,...props}:InputHTMLAttributes<HTMLInputElement>&{label:string;error?:string}){return <label className="field"><span>{label}</span><input {...props}/>{error&&<small>{error}</small>}</label>}
+export function FileField({onChange,preview}:{onChange:(f:File)=>void;preview?:string}){return <label className="file-field">{preview?<img src={preview} alt="Vista previa"/>:<div className="file-placeholder"><Upload/><span>Sube tu fotografía</span><small>JPEG, PNG o WEBP · máx. 5 MB</small></div>}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>e.target.files?.[0]&&onChange(e.target.files[0])}/></label>}
+export function State({type='loading',children}:{type?:'loading'|'error'|'empty';children?:ReactNode}){return <div className={`state state-${type}`}>{type==='loading'?<><LoaderCircle className="spin"/>Cargando…</>:<>{type==='empty'&&<CalendarDays/>}{children}</>}</div>}
+export function Badge({children,tone='violet'}:{children:ReactNode;tone?:string}){return <span className={`badge badge-${tone}`}>{children}</span>}
