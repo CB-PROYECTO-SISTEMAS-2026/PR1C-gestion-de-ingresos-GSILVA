@@ -10,6 +10,7 @@ import {
   Banknote,
   ShoppingCart,
   Wallet,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import { useCurrentUser, useLogout } from "../api/queries";
 import { Logo } from "./PublicNav";
@@ -57,6 +58,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <NavLink to="/wallet"><Wallet/>Mi saldo</NavLink>
           {data?.currentAssignment?.role === 'RECARGADOR' && <NavLink to="/recharger"><Banknote/>Recargar saldo</NavLink>}
           {data?.currentAssignment?.role === 'HELPER' && <NavLink to="/helper/cart"><ShoppingCart/>Carrito de venta</NavLink>}
+          {data?.currentAssignment?.role === 'BUSINESS_USER' && <NavLink to="/business/sales-history"><ChartNoAxesCombined/>Historial de ventas</NavLink>}
           {data?.currentAssignment?.role === 'SUPERVISOR' && ['ACCESOS','AMBOS'].includes(data.currentAssignment.scope || '') && <NavLink to="/supervisor/access"><DoorOpen/>Registrar accesos</NavLink>}
         </nav>
         <button className="logout" onClick={exit}>
@@ -85,6 +87,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <NavLink to="/wallet"><Wallet/><span>Saldo</span></NavLink>
           {data?.currentAssignment?.role === 'RECARGADOR' && <NavLink to="/recharger"><Banknote/><span>Recargar</span></NavLink>}
           {data?.currentAssignment?.role === 'HELPER' && <NavLink to="/helper/cart"><ShoppingCart/><span>Carrito</span></NavLink>}
+          {data?.currentAssignment?.role === 'BUSINESS_USER' && <NavLink to="/business/sales-history"><ChartNoAxesCombined/><span>Ventas</span></NavLink>}
           {data?.currentAssignment?.role === 'SUPERVISOR' && ['ACCESOS','AMBOS'].includes(data.currentAssignment.scope || '') && <NavLink to="/supervisor/access"><DoorOpen/><span>Acceso</span></NavLink>}
           <NavLink to="/profile">
             <UserRound />

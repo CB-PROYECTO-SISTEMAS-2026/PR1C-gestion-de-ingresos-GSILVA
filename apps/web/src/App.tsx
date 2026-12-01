@@ -14,6 +14,7 @@ import AccessTransitionPage from './pages/AccessTransitionPage';
 import WalletPage from './pages/WalletPage';
 import WalletRechargePage from './pages/WalletRechargePage';
 import HelperCartPage from './pages/HelperCartPage';
+import SalesHistoryPage from './pages/SalesHistoryPage';
 
 const operationalHomes = ['/organizer', '/supervisor/wristbands', '/business', '/helper', '/refunds'];
 
@@ -37,6 +38,7 @@ export default function App() {
     <Route path="/wallet" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
     <Route path="/recharger" element={<ProtectedRoute><RoleGuard path="/recharger"><WalletRechargePage /></RoleGuard></ProtectedRoute>} />
     <Route path="/helper/cart" element={<ProtectedRoute><RoleGuard path="/helper"><HelperCartPage /></RoleGuard></ProtectedRoute>} />
+    <Route path="/business/sales-history" element={<ProtectedRoute><RoleGuard path="/business"><SalesHistoryPage /></RoleGuard></ProtectedRoute>} />
     <Route path="/supervisor/access" element={<ProtectedRoute><RoleGuard path="/supervisor/access"><AccessTransitionPage /></RoleGuard></ProtectedRoute>} />
     {operationalHomes.map((path) => <Route key={path} path={path} element={<ProtectedRoute><RoleGuard path={path}><Dashboard path={path} /></RoleGuard></ProtectedRoute>} />)}
     <Route path="*" element={<main className="public-page"><h1>Página no encontrada</h1></main>} />

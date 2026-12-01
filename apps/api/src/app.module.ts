@@ -14,6 +14,7 @@ import { TicketInvitationsModule } from './invitations/ticket-invitations.module
 import { AccessControlModule } from './access-control/access-control.module';
 import { WalletLotsModule } from './wallet/wallet-lots.module';
 import { HelperProductsModule } from './helper-products/helper-products.module';
+import { SalesReportModule } from './sales-report/sales-report.module';
 
 
 @Module({
@@ -33,6 +34,7 @@ import { HelperProductsModule } from './helper-products/helper-products.module';
     AccessControlModule,
     WalletLotsModule,
     HelperProductsModule,
+    SalesReportModule,
   ],
 })
 export class AppModule {}
