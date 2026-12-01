@@ -12,7 +12,9 @@ import { EventManagementModule } from './event-management/event-management.modul
 import { AccessHistoryModule } from './access-history/access-history.module';
 import { WalletModule } from './wallet/wallet.module';
 import { WalletExpirationModule } from './wallet/wallet-expiration.module';
+<<<<<<< HEAD
 import { NotificationsModule } from './notifications/notifications.module';
+import { OrganizerDashboardModule } from './organizer-dashboard/organizer-dashboard.module';
 
 
 @Module({
@@ -30,7 +32,9 @@ import { NotificationsModule } from './notifications/notifications.module';
     AccessHistoryModule,
     WalletModule,
     WalletExpirationModule,
+<<<<<<< HEAD
     NotificationsModule,
+    OrganizerDashboardModule,
   ],
 })
 export class AppModule {}
