@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable 
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
+import { recordAudit } from '../common/audit-log';
 
 const centsFor = (value: string) => {
   if (!/^\d+(?:\.\d{1,2})?$/.test(value)) throw new BadRequestException('Ingresa un monto válido con hasta dos decimales.');
@@ -32,10 +33,14 @@ export class WalletRechargeService {
       if (!credential || !ticket || ticket.event_id !== eventId || ticket.status !== 'APROBADO' || !ticket.beneficiary_user_id || !ticket.users) throw new BadRequestException('QR inválido o sin entrada aprobada para este evento.');
       await tx.$queryRaw`SELECT id FROM users WHERE id = ${ticket.beneficiary_user_id} FOR UPDATE`;
       const prior = await tx.wallet_transactions.findFirst({ where: { user_id: ticket.beneficiary_user_id, event_id: eventId, operator_id: operatorId, type: 'RECARGA', reason }, select: { id: true } });
-      if (prior) return { duplicate: true, transactionId: prior.id, user: { id: ticket.users.id, firstName: ticket.users.first_name, lastName: ticket.users.last_name }, amount };
+      if (prior) {
+        await recordAudit(tx, { actorId: operatorId, assignmentId: assignment.id, eventId, action: 'WALLET_RECHARGE', entity: 'wallet_transactions', entityId: prior.id, result: 'DUPLICADO', reason: 'Solicitud repetida; se devolvió el movimiento existente.', metadata: { amount, beneficiaryId: ticket.users.id.toString() } });
+        return { duplicate: true, transactionId: prior.id, user: { id: ticket.users.id, firstName: ticket.users.first_name, lastName: ticket.users.last_name }, amount };
+      }
       const lot = await tx.wallet_lots.create({ data: { user_id: ticket.beneficiary_user_id, origin_event_id: eventId, original_amount: amount, remaining_amount: amount } });
       const transaction = await tx.wallet_transactions.create({ data: { user_id: ticket.beneficiary_user_id, event_id: eventId, type: 'RECARGA', amount, operator_id: operatorId, reason, status: 'CONFIRMADA' } });
       await tx.transaction_allocations.create({ data: { transaction_id: transaction.id, lot_id: lot.id, amount } });
+      await recordAudit(tx, { actorId: operatorId, assignmentId: assignment.id, eventId, action: 'WALLET_RECHARGE', entity: 'wallet_transactions', entityId: transaction.id, result: 'CONFIRMADO', reason: 'Recarga mediante QR.', metadata: { amount, beneficiaryId: ticket.users.id.toString() } });
       return { duplicate: false, transactionId: transaction.id, lotId: lot.id, user: { id: ticket.users.id, firstName: ticket.users.first_name, lastName: ticket.users.last_name }, amount };
     }, { timeout: 30000 }));
   }

@@ -16,6 +16,7 @@ describe('WalletRefundService.reverse', () => {
       refunds: { findFirst: jest.fn().mockResolvedValue(refund) },
       wallet_transactions: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue({ id: 32n, status: 'CONFIRMADA' }), update: jest.fn().mockResolvedValue({}) },
       wallet_lots: { update: jest.fn().mockResolvedValue({}) },
+      audit_logs: { create: jest.fn().mockResolvedValue({}) },
     };
     prisma = { event_assignments: { findFirst: jest.fn().mockResolvedValue({ id: 21n, event_id: 4n }) }, $transaction: jest.fn((callback: any) => callback(tx)) };
     service = new WalletRefundService(prisma);
@@ -27,6 +28,7 @@ describe('WalletRefundService.reverse', () => {
     expect(tx.wallet_lots.update).toHaveBeenCalledWith({ where: { id: 12n }, data: { remaining_amount: '25.00' } });
     expect(tx.wallet_transactions.create).toHaveBeenCalledWith({ data: expect.objectContaining({ type: 'REVERSION', related_transaction_id: 31n, amount: '25.00', event_id: 4n }) });
     expect(tx.wallet_transactions.update).toHaveBeenCalledWith({ where: { id: 31n }, data: { status: 'REVERTIDA' } });
+    expect(tx.audit_logs.create).toHaveBeenCalledWith({ data: expect.objectContaining({ action_type: 'WALLET_REFUND_REVERSAL', result: 'CONFIRMADO', event_id: 4n }) });
   });
 
   it('requires confirmation that cash was recovered', async () => {

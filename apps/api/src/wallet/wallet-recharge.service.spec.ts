@@ -12,6 +12,7 @@ describe('WalletRechargeService', () => {
       wallet_transactions: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue({ id: 10n }) },
       wallet_lots: { create: jest.fn().mockResolvedValue({ id: 11n }) },
       transaction_allocations: { create: jest.fn() },
+      audit_logs: { create: jest.fn() },
     };
     service = new WalletRechargeService({ $transaction: jest.fn((callback: any) => callback(tx)) } as any);
   });
@@ -21,6 +22,7 @@ describe('WalletRechargeService', () => {
     expect(tx.wallet_lots.create).toHaveBeenCalledWith({ data: expect.objectContaining({ user_id: 20n, origin_event_id: 9n, original_amount: '100.00', remaining_amount: '100.00' }) });
     expect(tx.wallet_transactions.create).toHaveBeenCalledWith({ data: expect.objectContaining({ type: 'RECARGA', amount: '100.00', operator_id: 5n, status: 'CONFIRMADA' }) });
     expect(tx.transaction_allocations.create).toHaveBeenCalledWith({ data: { transaction_id: 10n, lot_id: 11n, amount: '100.00' } });
+    expect(tx.audit_logs.create).toHaveBeenCalledWith({ data: expect.objectContaining({ action_type: 'WALLET_RECHARGE', result: 'CONFIRMADO', event_id: 9n }) });
     expect(result.duplicate).toBe(false);
   });
 

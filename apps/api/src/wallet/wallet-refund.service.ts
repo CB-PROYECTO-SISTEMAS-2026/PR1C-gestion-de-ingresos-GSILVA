@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
+import { recordAudit } from '../common/audit-log';
 
 @Injectable()
 export class WalletRefundService {
@@ -16,7 +17,7 @@ export class WalletRefundService {
       role: 'REFUND_OPERATOR', status: 'ACTIVA', start_date: { lte: now }, OR: [{ end_date: null }, { end_date: { gt: now } }],
     }, select: { id: true, event_id: true } });
     if (!active) throw new ForbiddenException('Tu asignación de Devoluciones no está activa.');
-    return { eventId: active.event_id, operatorId: BigInt(session.user.id) };
+    return { eventId: active.event_id, operatorId: BigInt(session.user.id), assignmentId: active.id };
   }
 
   private async resolve(session: any, rawCredential: string) {
@@ -54,7 +55,7 @@ export class WalletRefundService {
     if (!user || user.status !== 'ACTIVE') throw new NotFoundException('No se encontró un beneficiario activo para esta credencial.');
     const lots = await this.prisma.wallet_lots.findMany({ where: { user_id: beneficiaryId, origin_event_id: active.event_id, remaining_amount: { gt: 0 }, OR: [{ expires_at: null }, { expires_at: { gt: now } }] }, select: { remaining_amount: true } });
     const amountCents = lots.reduce((sum, lot) => sum + Math.round(Number(lot.remaining_amount) * 100), 0);
-    return { eventId: active.event_id, operatorId: BigInt(session.user.id), user, amountCents };
+    return { eventId: active.event_id, operatorId: BigInt(session.user.id), assignmentId: active.id, user, amountCents };
   }
 
   async preview(session: any, credential: string) {
@@ -85,6 +86,7 @@ export class WalletRefundService {
       const txRecord = await tx.wallet_transactions.create({ data: { user_id: resolved.user.id, event_id: resolved.eventId, type: 'DEVOLUCION', amount: (-lockedCents / 100).toFixed(2), operator_id: resolved.operatorId, reason: 'Devolución en efectivo durante el evento', status: 'CONFIRMADA' } });
       await tx.transaction_allocations.createMany({ data: allocations.map((a) => ({ transaction_id: txRecord.id, lot_id: a.lotId, amount: (a.cents / 100).toFixed(2) })) });
       await tx.refunds.create({ data: { event_id: resolved.eventId, user_id: resolved.user.id, operator_id: resolved.operatorId, amount: (lockedCents / 100).toFixed(2), wallet_transaction_id: txRecord.id } });
+      await recordAudit(tx, { actorId: resolved.operatorId, assignmentId: resolved.assignmentId, eventId: resolved.eventId, action: 'WALLET_REFUND_CASH', entity: 'refunds', entityId: txRecord.id, result: 'CONFIRMADO', reason: 'Entrega de efectivo y débito de saldo del evento.', metadata: { beneficiaryId: resolved.user.id.toString(), amount: (lockedCents / 100).toFixed(2) } });
       return { beneficiary: { id: resolved.user.id, firstName: resolved.user.first_name, lastName: resolved.user.last_name }, amount: (lockedCents / 100).toFixed(2), currency: 'BOB', transactionId: txRecord.id, handedOverInCash: true };
     }, { timeout: 30000 }));
   }
@@ -110,6 +112,7 @@ export class WalletRefundService {
       }
       const reversal = await tx.wallet_transactions.create({ data: { user_id: original.user_id, event_id: context.eventId, type: 'REVERSION', amount: (cents / 100).toFixed(2), operator_id: context.operatorId, related_transaction_id: original.id, reason: 'Reversión de devolución dentro de 30 segundos', status: 'CONFIRMADA' } });
       await tx.wallet_transactions.update({ where: { id: original.id }, data: { status: 'REVERTIDA' } });
+      await recordAudit(tx, { actorId: context.operatorId, assignmentId: context.assignmentId, eventId: context.eventId, action: 'WALLET_REFUND_REVERSAL', entity: 'wallet_transactions', entityId: reversal.id, result: 'CONFIRMADO', reason: 'Reversión dentro de 30 segundos con efectivo recuperado.', metadata: { originalTransactionId: original.id.toString(), amount: (cents / 100).toFixed(2) } });
       return { transactionId: reversal.id, relatedTransactionId: original.id, amount: (cents / 100).toFixed(2), status: reversal.status, balanceRestored: true };
     }, { timeout: 30000 }));
   }

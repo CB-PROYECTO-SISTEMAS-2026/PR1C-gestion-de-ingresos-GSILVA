@@ -15,6 +15,7 @@ import { AccessControlModule } from './access-control/access-control.module';
 import { WalletLotsModule } from './wallet/wallet-lots.module';
 import { HelperProductsModule } from './helper-products/helper-products.module';
 import { SalesReportModule } from './sales-report/sales-report.module';
+import { AuditModule } from './audit/audit.module';
 import { WalletRefundModule } from './wallet/wallet-refund.module';
 
 
@@ -36,6 +37,7 @@ import { WalletRefundModule } from './wallet/wallet-refund.module';
     WalletLotsModule,
     HelperProductsModule,
     SalesReportModule,
+    AuditModule,
     WalletRefundModule,
   ],
 })
