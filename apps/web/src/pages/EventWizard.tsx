@@ -1668,3 +1668,56 @@ export function EventWorkspace() {
     </section>
   </main></AppShell>;
 }
+
+export function OrganizerEvents() {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["management", "organizer-events"],
+    queryFn: () => api<Event[]>("/management/events"),
+  });
+  return (
+    <AppShell>
+      <div className="s2-page">
+        <header className="s2-heading">
+          <div>
+            <span>ORGANIZACIÓN</span>
+            <h1>Eventos asociados</h1>
+            <p>
+              Consulta únicamente los eventos vinculados a tu organización o
+              asignación.
+            </p>
+          </div>
+        </header>
+        {isLoading ? (
+          <State />
+        ) : isError ? (
+          <State type="error">No se pudieron consultar tus eventos.</State>
+        ) : !data?.length ? (
+          <State type="empty">Todavía no tienes eventos asociados.</State>
+        ) : (
+          <div className="s2-event-grid">
+            {data.map((e) => (
+              <article className="s2-card" key={e.id}>
+                <Badge>{e.status}</Badge>
+                <h2>{e.name}</h2>
+                <p>{e.organizations.name}</p>
+                <div className="s2-facts">
+                  <span>
+                    <CalendarDays size={16} />
+                    {date(e.start_at)}
+                  </span>
+                  <span>
+                    <MapPin size={16} />
+                    {e.location}
+                  </span>
+                </div>
+                <Link to={`/admin/events/${e.id}`}>
+                  Ver evento <ArrowRight size={17} />
+                </Link>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}
