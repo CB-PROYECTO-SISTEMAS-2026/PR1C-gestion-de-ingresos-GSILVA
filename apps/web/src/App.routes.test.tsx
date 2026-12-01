@@ -12,6 +12,10 @@ vi.mock('./pages/StaticPages', () => ({
   About: () => <div>Nosotros</div>,
   Contact: () => <div>Contacto</div>,
 }));
+vi.mock('./pages/AuthPages', () => ({
+  Forgot: () => <div>Recuperar contraseña</div>,
+  Reset: () => <div>Restablecer contraseña</div>,
+}));
 
 afterEach(cleanup);
 
@@ -24,5 +28,15 @@ describe('public event routes', () => {
   it.each(['/events/123', '/eventos/123'])('opens the selected event at %s', (path) => {
     render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
     expect(screen.getByText('Detalle del evento')).toBeTruthy();
+  });
+});
+
+describe('password recovery routes', () => {
+  it.each([
+    ['/forgot-password', 'Recuperar contraseña'],
+    ['/reset-password', 'Restablecer contraseña'],
+  ])('opens the recovery flow at %s', (path, label) => {
+    render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
+    expect(screen.getByText(label)).toBeTruthy();
   });
 });

@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import Landing from './pages/Landing';
 import { EventsPage, EventDetail } from './pages/Events';
 import { About, Contact } from './pages/StaticPages';
+import { Forgot, Reset } from './pages/AuthPages';
 
 export default function App() {
   return <Routes>
@@ -12,6 +13,8 @@ export default function App() {
     <Route path="/eventos/:id" element={<EventDetail />} />
     <Route path="/about" element={<About />} />
     <Route path="/contact" element={<Contact />} />
+    <Route path="/forgot-password" element={<Forgot />} />
+    <Route path="/reset-password" element={<Reset />} />
     <Route path="*" element={<main className="public-page"><h1>Página no encontrada</h1></main>} />
   </Routes>;
 }
