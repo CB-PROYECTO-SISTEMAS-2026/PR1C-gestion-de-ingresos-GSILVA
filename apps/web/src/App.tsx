@@ -8,6 +8,7 @@ import { ProtectedRoute, RoleGuard } from './components/ProtectedRoute';
 import AccessModePage from './pages/AccessModePage';
 import QrBatchesPage from './pages/QrBatchesPage';
 import WristbandAssignmentPage from './pages/WristbandAssignmentPage';
+import EntryScanPage from './pages/EntryScanPage';
 
 export default function App() {
   return <Routes>
@@ -24,6 +25,7 @@ export default function App() {
     <Route path="/admin/access-mode" element={<ProtectedRoute><RoleGuard path="/admin"><AccessModePage /></RoleGuard></ProtectedRoute>} />
     <Route path="/admin/qr-batches" element={<ProtectedRoute><RoleGuard path="/admin"><QrBatchesPage /></RoleGuard></ProtectedRoute>} />
     <Route path="/supervisor/wristbands" element={<ProtectedRoute><RoleGuard path="/supervisor/wristbands"><WristbandAssignmentPage /></RoleGuard></ProtectedRoute>} />
+    <Route path="/supervisor/access" element={<ProtectedRoute><RoleGuard path="/supervisor/access"><EntryScanPage /></RoleGuard></ProtectedRoute>} />
     <Route path="*" element={<main className="public-page"><h1>Página no encontrada</h1></main>} />
   </Routes>;
 }

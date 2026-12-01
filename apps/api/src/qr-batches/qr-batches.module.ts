@@ -5,5 +5,7 @@ import { WristbandAssignmentController } from './wristband-assignment.controller
 import { WristbandAssignmentService } from './wristband-assignment.service';
 import { VirtualQrController } from './virtual-qr.controller';
 import { VirtualQrService } from './virtual-qr.service';
-@Module({controllers:[QrBatchesController,WristbandAssignmentController,VirtualQrController],providers:[QrBatchesService,WristbandAssignmentService,VirtualQrService]})
+import { EntryScanController } from './entry-scan.controller';
+import { EntryScanService } from './entry-scan.service';
+@Module({controllers:[QrBatchesController,WristbandAssignmentController,VirtualQrController,EntryScanController],providers:[QrBatchesService,WristbandAssignmentService,VirtualQrService,EntryScanService]})
 export class QrBatchesModule{}
