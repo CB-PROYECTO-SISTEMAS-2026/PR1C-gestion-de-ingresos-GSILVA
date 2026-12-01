@@ -25,6 +25,7 @@ export default function App() {
       <Route path="/supervisor/access" element={privateRoute("/supervisor/access")} />
       <Route path="/supervisor/wristbands" element={privateRoute("/supervisor/wristbands")} />
       <Route path="/admin" element={privateRoute("/admin")} />
+      <Route path="/app" element={privateRoute("/app")} />
       <Route path="/select-event" element={protectedPage(<SelectEvent />)} />
       <Route path="*" element={<main />} />
     </Routes>;
