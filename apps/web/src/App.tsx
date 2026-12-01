@@ -12,8 +12,8 @@ const protectedPage = (page: ReactNode) => <ProtectedRoute allowSelection={false
 export default function App() {
   return <Routes>
       <Route path="/" element={<Landing />} />
-=======
-      <Route path="/" element={<main />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/contact" element={<Contact />} />
       <Route path="/select-event" element={protectedPage(<SelectEvent />)} />
       <Route path="*" element={<main />} />
     </Routes>;
