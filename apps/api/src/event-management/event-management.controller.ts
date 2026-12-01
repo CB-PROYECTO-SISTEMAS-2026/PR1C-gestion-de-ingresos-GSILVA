@@ -22,6 +22,7 @@ export class EventManagementController {
   @Delete('events/:eventId/ticket-types/:typeId') disableType(@CurrentUser() user: any, @Param('eventId') eventId: string, @Param('typeId') typeId: string) { return this.events.disableType(user, idOf(eventId), idOf(typeId)); }
   @Post('events/:eventId/staff') addStaff(@CurrentUser() user: any, @Param('eventId') eventId: string, @Body() dto: StaffInput) { return this.events.addStaff(user, idOf(eventId), dto); }
   @Delete('events/:eventId/staff/:assignmentId') endStaff(@CurrentUser() user: any, @Param('eventId') eventId: string, @Param('assignmentId') assignmentId: string) { return this.events.endStaff(user, idOf(eventId), idOf(assignmentId)); }
+  @Post('events/:eventId/businesses') addBusiness(@CurrentUser() user: any, @Param('eventId') eventId: string, @Body() dto: BusinessInput) { return this.events.addBusiness(user, idOf(eventId), dto); }
   @Post('organizations') async organization(@CurrentUser() user: any, @Body() dto: NewOrganizationInput) {
     this.events.assertAdmin(user);
     const result = await this.prisma.organizations.create({ data: { name: dto.name.trim(), tax_id: dto.taxId, contact_email: dto.contactEmail, contact_phone: dto.contactPhone } });

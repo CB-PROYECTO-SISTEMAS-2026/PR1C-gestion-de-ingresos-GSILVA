@@ -1628,6 +1628,8 @@ export function EventWorkspace() {
   const [staffUserId, setStaffUserId] = useState("");
   const [staffRole, setStaffRole] = useState("SUPERVISOR");
   const [staffScope, setStaffScope] = useState("ACCESOS");
+  const [businessId, setBusinessId] = useState("");
+  const [storeIds, setStoreIds] = useState<string[]>([]);
   const { data: event, isLoading, isError } = useQuery({
     queryKey: ["management", "event", eventId],
     queryFn: () => api<Event>(`/management/events/${eventId}`),
@@ -1655,6 +1657,11 @@ export function EventWorkspace() {
   const endStaff = useMutation({
     mutationFn: (id: string) => api(`/management/events/${eventId}/staff/${id}`, { method: "DELETE" }),
     onSuccess: () => q.invalidateQueries({ queryKey: ["management", "event", eventId] }),
+    onError: (e) => toast.error(error(e)),
+  });
+  const addBusiness = useMutation({
+    mutationFn: () => api(`/management/events/${eventId}/businesses`, { method: "POST", body: JSON.stringify({ businessId, storeIds }) }),
+    onSuccess: async () => { await q.invalidateQueries({ queryKey: ["management", "event", eventId] }); setBusinessId(""); setStoreIds([]); toast.success("Negocio asociado al evento."); },
     onError: (e) => toast.error(error(e)),
   });
   if (isLoading) return <AppShell><main className="s2-page"><State /></main></AppShell>;
@@ -1690,6 +1697,14 @@ export function EventWorkspace() {
         <label className="s2-field"><span>Función</span><select value={staffRole} onChange={(e) => setStaffRole(e.target.value)}>{["ORGANIZER", "SUPERVISOR", "RECARGADOR", "BUSINESS_USER", "HELPER", "REFUND_OPERATOR"].map((role) => <option key={role} value={role}>{stamp(role)}</option>)}</select></label>
         {staffRole === "SUPERVISOR" && <label className="s2-field"><span>Especialidad</span><select value={staffScope} onChange={(e) => setStaffScope(e.target.value)}><option value="ACCESOS">Accesos</option><option value="MANILLAS">Manillas</option><option value="AMBOS">Ambos</option></select></label>}
         <button className="button" disabled={addStaff.isPending}>Asignar personal</button>
+      </form>
+    </section>
+    <section className="s2-card"><h2>Negocios y tiendas</h2>
+      <div className="s2-facts">{event.event_businesses.map((relation) => <span key={relation.businesses.id}>{relation.businesses.name}</span>)}</div>
+      <form className="s2-toolbar" onSubmit={(e) => { e.preventDefault(); addBusiness.mutate(); }}>
+        <label className="s2-field"><span>Negocio</span><select required value={businessId} onChange={(e) => { setBusinessId(e.target.value); setStoreIds([]); }}><option value="">Seleccionar negocio</option>{catalogs?.businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+        <label className="s2-field"><span>Tiendas del evento</span><select multiple value={storeIds} onChange={(e) => setStoreIds(Array.from(e.currentTarget.selectedOptions, (o) => o.value))}>{catalogs?.businesses.find((b) => b.id === businessId)?.stores.map((store) => <option key={store.id} value={store.id}>{store.name}</option>)}</select></label>
+        <button className="button" disabled={!businessId || addBusiness.isPending}>Asociar negocio</button>
       </form>
     </section>
   </main></AppShell>;
