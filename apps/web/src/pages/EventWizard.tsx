@@ -1619,10 +1619,29 @@ export function AdminEvents() {
 
 export function EventWorkspace() {
   const { eventId = "" } = useParams();
+  const q = useQueryClient();
+  const [typeId, setTypeId] = useState("");
+  const [typeName, setTypeName] = useState("General");
+  const [typePrice, setTypePrice] = useState("0");
+  const [typeQuota, setTypeQuota] = useState("1");
+  const [typeDescription, setTypeDescription] = useState("");
   const { data: event, isLoading, isError } = useQuery({
     queryKey: ["management", "event", eventId],
     queryFn: () => api<Event>(`/management/events/${eventId}`),
     enabled: !!eventId,
+  });
+  const saveType = useMutation({
+    mutationFn: () => api(`/management/events/${eventId}/ticket-types${typeId ? `/${typeId}` : ""}`, {
+      method: typeId ? "PATCH" : "POST",
+      body: JSON.stringify({ name: typeName, price: Number(typePrice), quota: Number(typeQuota), description: typeDescription || undefined }),
+    }),
+    onSuccess: async () => { await q.invalidateQueries({ queryKey: ["management", "event", eventId] }); setTypeId(""); setTypeName("General"); setTypePrice("0"); setTypeQuota("1"); setTypeDescription(""); toast.success("Tipo de entrada guardado."); },
+    onError: (e) => toast.error(error(e)),
+  });
+  const disableType = useMutation({
+    mutationFn: (id: string) => api(`/management/events/${eventId}/ticket-types/${id}`, { method: "DELETE" }),
+    onSuccess: () => q.invalidateQueries({ queryKey: ["management", "event", eventId] }),
+    onError: (e) => toast.error(error(e)),
   });
   if (isLoading) return <AppShell><main className="s2-page"><State /></main></AppShell>;
   if (isError || !event) return <AppShell><main className="s2-page"><State type="error">No se pudo abrir este evento.</State></main></AppShell>;
@@ -1633,5 +1652,19 @@ export function EventWorkspace() {
       <span>Estado: {event.status}</span><span>Ubicación: {event.location}</span>
       <span>Aforo: {event.max_capacity}</span><span>Modalidad: {stamp(event.access_mode)}</span>
     </div><p>{event.description || "Sin descripción."}</p></section>
+    <section className="s2-card"><h2>Tipos de entrada</h2>
+      {event.ticket_types.filter((x) => x.is_active).map((type) => <article className="s2-facts" key={type.id}>
+        <span>{type.name} · {money(type.price)} · Cupo {type.quota ?? event.max_capacity}</span>
+        <button className="button button-secondary" type="button" onClick={() => { setTypeId(type.id); setTypeName(type.name); setTypePrice(String(type.price)); setTypeQuota(String(type.quota ?? event.max_capacity)); setTypeDescription(type.description || ""); }}>Editar</button>
+        <button className="button button-secondary" type="button" onClick={() => disableType.mutate(type.id)}>Desactivar</button>
+      </article>)}
+      <form className="s2-toolbar" onSubmit={(e) => { e.preventDefault(); saveType.mutate(); }}>
+        <label className="s2-field"><span>Nombre (General o VIP)</span><input required value={typeName} onChange={(e) => setTypeName(e.target.value)} /></label>
+        <label className="s2-field"><span>Precio (Bs)</span><input required type="number" min="0" step="0.01" value={typePrice} onChange={(e) => setTypePrice(e.target.value)} /></label>
+        <label className="s2-field"><span>Cantidad disponible</span><input required type="number" min="1" max={event.max_capacity} value={typeQuota} onChange={(e) => setTypeQuota(e.target.value)} /></label>
+        <label className="s2-field"><span>Descripción</span><input value={typeDescription} onChange={(e) => setTypeDescription(e.target.value)} /></label>
+        <button className="button" disabled={saveType.isPending}>{typeId ? "Guardar cambios" : "Agregar tipo"}</button>
+      </form>
+    </section>
   </main></AppShell>;
 }
