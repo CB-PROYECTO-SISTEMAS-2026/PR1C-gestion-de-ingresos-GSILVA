@@ -1,8 +1,6 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
-import { useCurrentUser, useLogout } from '../api/queries';
 
 export function Logo() {
   return <Link to="/" className="logo" aria-label="UMA inicio"><span>U</span>MA<small>events</small></Link>;
@@ -10,26 +8,17 @@ export function Logo() {
 
 export default function PublicNav() {
   const [open, setOpen] = useState(false);
-  const { data: session, isLoading } = useCurrentUser();
-  const logout = useLogout();
-  const navigate = useNavigate();
-  async function exit() {
-    try {
-      await logout.mutateAsync();
-      navigate('/');
-    } catch {
-      toast.error('No se pudo cerrar la sesión. Intenta de nuevo.');
-    }
-  }
+  const closeMenu = () => setOpen(false);
   return <header className="public-nav">
     <Logo />
-    <button className="nav-toggle" onClick={() => setOpen(!open)} aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open}>{open ? <X /> : <Menu />}</button>
-    <nav className={open ? 'open' : ''} onClick={() => setOpen(false)}>
-      {!isLoading && (session ? <>
-        <span className="nav-user">{session.user.firstName}</span>
-        
-      </> : <>
-      </>)}
+    <button type="button" className="nav-toggle" onClick={() => setOpen(!open)} aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-controls="public-navigation" aria-expanded={open}>{open ? <X /> : <Menu />}</button>
+    <nav id="public-navigation" aria-label="Navegación pública" className={open ? 'open' : ''}>
+      <NavLink to="/" end onClick={closeMenu}>Inicio</NavLink>
+      <NavLink to="/events" onClick={closeMenu}>Eventos</NavLink>
+      <NavLink to="/about" onClick={closeMenu}>Nosotros</NavLink>
+      <NavLink to="/contact" onClick={closeMenu}>Contacto</NavLink>
+      <NavLink to="/login" onClick={closeMenu}>Iniciar sesión</NavLink>
+      <NavLink to="/register" onClick={closeMenu}>Crear cuenta</NavLink>
     </nav>
   </header>;
 }
