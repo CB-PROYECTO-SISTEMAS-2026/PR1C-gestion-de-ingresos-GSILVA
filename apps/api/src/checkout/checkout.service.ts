@@ -1,12 +1,14 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { createHash, randomBytes } from 'node:crypto';
+import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { EventManagementService, idOf } from '../event-management/event-management.service';
 import { CreateOrderDto } from './checkout.dto';
 
 @Injectable()
 export class CheckoutService {
-  constructor(private readonly prisma: PrismaService, private readonly events: EventManagementService) {}
+  constructor(private readonly prisma: PrismaService, private readonly events: EventManagementService, private readonly mail: MailService) {}
 
   async availability(eventId: bigint) {
     const event = await this.prisma.events.findFirst({
@@ -26,6 +28,7 @@ export class CheckoutService {
     const beneficiaries = dto.beneficiaries;
     const quantity = beneficiaries?.length ?? 0;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) throw new BadRequestException('Selecciona entre 1 y 20 beneficiarios.');
+    const invitationMails: { email: string; name: string; token: string; eventName: string }[] = [];
     const orderId = await this.prisma.$transaction(async (tx) => {
       const event = await tx.events.findFirst({ where: { id: eventId, status: { in: ['PROGRAMADO', 'ACTIVO'] }, end_at: { gt: new Date() } }, include: { ticket_types: true } });
       if (!event) throw new NotFoundException('Evento no disponible para compra.');
@@ -44,10 +47,38 @@ export class CheckoutService {
         const email = beneficiary.email.trim().toLowerCase();
         const account = email === user.email.toLowerCase() ? { id: userId, email_verified_at: new Date() } : await tx.users.findFirst({ where: { email: { equals: email, mode: 'insensitive' }, status: 'ACTIVE' }, select: { id: true, email_verified_at: true } });
         const beneficiaryUserId = account?.email_verified_at ? account.id : null;
-        await tx.tickets.create({ data: { order_id: order.id, event_id: eventId, ticket_type_id: type.id, beneficiary_user_id: beneficiaryUserId, beneficiary_email: email, beneficiary_name: beneficiary.name.trim(), unit_price_snapshot: type.price, status: 'PENDIENTE' } });
+        const ticket = await tx.tickets.create({ data: { order_id: order.id, event_id: eventId, ticket_type_id: type.id, beneficiary_user_id: beneficiaryUserId, beneficiary_email: email, beneficiary_name: beneficiary.name.trim(), unit_price_snapshot: type.price, status: 'PENDIENTE' } });
+        if (!beneficiaryUserId) {
+          const token = randomBytes(32).toString('hex');
+          await tx.invitations.create({ data: { ticket_id: ticket.id, email, token: createHash('sha256').update(token).digest('hex'), expires_at: new Date(Date.now() + 30 * 24 * 60 * 60_000) } });
+          invitationMails.push({ email, name: beneficiary.name.trim(), token, eventName: event.name });
+        }
       }
       return order.id;
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
-    return this.prisma.orders.findUnique({ where: { id: orderId }, include: { tickets: { include: { ticket_types: { select: { name: true } } } } } });
+    let invitationWarning: string | undefined;
+    for (const invite of invitationMails) {
+      try { await this.mail.sendTicketInvitation(invite.email, invite.name, invite.eventName, invite.token); }
+      catch { invitationWarning = 'La orden se creó, pero no se pudo enviar una invitación. Solicita un reenvío desde tus compras.'; }
+    }
+    const order = await this.prisma.orders.findUnique({ where: { id: orderId }, include: { tickets: { include: { ticket_types: { select: { name: true } } } } } });
+    return { ...order, invitationWarning };
+  }
+
+  async resendInvitations(userId: bigint, orderId: bigint) {
+    const order = await this.prisma.orders.findFirst({ where: { id: orderId, buyer_user_id: userId }, include: { events: { select: { name: true } }, tickets: { include: { invitations: true } } } });
+    if (!order) throw new NotFoundException('Orden no encontrada.');
+    let sent = 0;
+    for (const ticket of order.tickets) {
+      if (ticket.beneficiary_user_id) continue;
+      const existing = ticket.invitations.find((invite) => invite.status === 'PENDIENTE');
+      if (!existing) continue;
+      const token = randomBytes(32).toString('hex');
+      await this.prisma.invitations.update({ where: { id: existing.id }, data: { token: createHash('sha256').update(token).digest('hex'), expires_at: new Date(Date.now() + 30 * 24 * 60 * 60_000) } });
+      await this.mail.sendTicketInvitation(existing.email, ticket.beneficiary_name || existing.email, order.events.name, token);
+      sent++;
+    }
+    if (!sent) throw new BadRequestException('No hay invitaciones pendientes para reenviar.');
+    return { sent };
   }
 }
