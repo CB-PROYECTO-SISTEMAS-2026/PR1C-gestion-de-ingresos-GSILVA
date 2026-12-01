@@ -11,6 +11,7 @@ import CheckoutPage from './pages/CheckoutPage';
 import PaymentReviewPage from './pages/PaymentReviewPage';
 import MyTicketsPage from './pages/MyTicketsPage';
 import AccessTransitionPage from './pages/AccessTransitionPage';
+import WalletPage from './pages/WalletPage';
 
 const operationalHomes = ['/organizer', '/supervisor/wristbands', '/recharger', '/business', '/helper', '/refunds'];
 
@@ -31,6 +32,7 @@ export default function App() {
     <Route path="/admin/events/:eventId" element={<ProtectedRoute><RoleGuard path="/admin"><EventWorkspace /></RoleGuard></ProtectedRoute>} />
     <Route path="/admin/payments" element={<ProtectedRoute><RoleGuard path="/admin"><PaymentReviewPage /></RoleGuard></ProtectedRoute>} />
     <Route path="/my-tickets" element={<ProtectedRoute><MyTicketsPage /></ProtectedRoute>} />
+    <Route path="/wallet" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
     <Route path="/supervisor/access" element={<ProtectedRoute><RoleGuard path="/supervisor/access"><AccessTransitionPage /></RoleGuard></ProtectedRoute>} />
     {operationalHomes.map((path) => <Route key={path} path={path} element={<ProtectedRoute><RoleGuard path={path}><Dashboard path={path} /></RoleGuard></ProtectedRoute>} />)}
     <Route path="*" element={<main className="public-page"><h1>Página no encontrada</h1></main>} />

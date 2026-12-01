@@ -12,6 +12,7 @@ import { EventListingModule } from './event-listing/event-listing.module';
 import { CheckoutModule } from './checkout/checkout.module';
 import { TicketInvitationsModule } from './invitations/ticket-invitations.module';
 import { AccessControlModule } from './access-control/access-control.module';
+import { WalletLotsModule } from './wallet/wallet-lots.module';
 
 
 @Module({
@@ -29,6 +30,7 @@ import { AccessControlModule } from './access-control/access-control.module';
     CheckoutModule,
     TicketInvitationsModule,
     AccessControlModule,
+    WalletLotsModule,
   ],
 })
 export class AppModule {}
