@@ -7,6 +7,18 @@ import { serialize } from '../common/serialize';
 export class WalletRefundService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private async refundContext(session: any) {
+    const assignment = session.currentAssignment;
+    if (!assignment || assignment.role !== 'REFUND_OPERATOR' || !assignment.events?.id) throw new ForbiddenException('Selecciona una asignación activa de Devoluciones.');
+    const now = new Date();
+    const active = await this.prisma.event_assignments.findFirst({ where: {
+      id: BigInt(assignment.id), event_id: BigInt(assignment.events.id), user_id: BigInt(session.user.id),
+      role: 'REFUND_OPERATOR', status: 'ACTIVA', start_date: { lte: now }, OR: [{ end_date: null }, { end_date: { gt: now } }],
+    }, select: { id: true, event_id: true } });
+    if (!active) throw new ForbiddenException('Tu asignación de Devoluciones no está activa.');
+    return { eventId: active.event_id, operatorId: BigInt(session.user.id) };
+  }
+
   private async resolve(session: any, rawCredential: string) {
     const assignment = session.currentAssignment;
     if (!assignment || assignment.role !== 'REFUND_OPERATOR' || !assignment.events?.id) {
@@ -74,6 +86,31 @@ export class WalletRefundService {
       await tx.transaction_allocations.createMany({ data: allocations.map((a) => ({ transaction_id: txRecord.id, lot_id: a.lotId, amount: (a.cents / 100).toFixed(2) })) });
       await tx.refunds.create({ data: { event_id: resolved.eventId, user_id: resolved.user.id, operator_id: resolved.operatorId, amount: (lockedCents / 100).toFixed(2), wallet_transaction_id: txRecord.id } });
       return { beneficiary: { id: resolved.user.id, firstName: resolved.user.first_name, lastName: resolved.user.last_name }, amount: (lockedCents / 100).toFixed(2), currency: 'BOB', transactionId: txRecord.id, handedOverInCash: true };
+    }, { timeout: 30000 }));
+  }
+
+  async reverse(session: any, transactionId: bigint, cashReceivedBack: boolean) {
+    if (cashReceivedBack !== true) throw new BadRequestException('Confirma que recuperaste el efectivo antes de revertir el saldo.');
+    const context = await this.refundContext(session);
+    return serialize(await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM wallet_transactions WHERE id = ${transactionId} FOR UPDATE`;
+      const refund = await tx.refunds.findFirst({ where: { wallet_transaction_id: transactionId, event_id: context.eventId }, include: { wallet_transactions: { include: { transaction_allocations: { include: { wallet_lots: true } } } } } });
+      const original = refund?.wallet_transactions;
+      if (!refund || !original || original.user_id !== refund.user_id || original.operator_id !== context.operatorId || original.type !== 'DEVOLUCION') throw new NotFoundException('No se encontró una devolución de tu operador para este evento.');
+      if (original.status !== 'CONFIRMADA') throw new ConflictException('La devolución ya fue revertida o no está confirmada.');
+      if (Date.now() - original.created_at.getTime() > 30_000) throw new ConflictException('El plazo de reversión de 30 segundos terminó.');
+      const alreadyReversed = await tx.wallet_transactions.findFirst({ where: { related_transaction_id: original.id, type: 'REVERSION' }, select: { id: true } });
+      if (alreadyReversed) throw new ConflictException('La devolución ya tiene una reversión registrada.');
+      const cents = Math.round(Math.abs(Number(original.amount)) * 100);
+      if (!cents || !original.transaction_allocations.length) throw new ConflictException('La devolución no contiene asignaciones de saldo que puedan restaurarse.');
+      for (const allocation of original.transaction_allocations) {
+        const lot = allocation.wallet_lots;
+        const restored = Math.round(Number(lot.remaining_amount) * 100) + Math.round(Number(allocation.amount) * 100);
+        await tx.wallet_lots.update({ where: { id: lot.id }, data: { remaining_amount: (restored / 100).toFixed(2) } });
+      }
+      const reversal = await tx.wallet_transactions.create({ data: { user_id: original.user_id, event_id: context.eventId, type: 'REVERSION', amount: (cents / 100).toFixed(2), operator_id: context.operatorId, related_transaction_id: original.id, reason: 'Reversión de devolución dentro de 30 segundos', status: 'CONFIRMADA' } });
+      await tx.wallet_transactions.update({ where: { id: original.id }, data: { status: 'REVERTIDA' } });
+      return { transactionId: reversal.id, relatedTransactionId: original.id, amount: (cents / 100).toFixed(2), status: reversal.status, balanceRestored: true };
     }, { timeout: 30000 }));
   }
 }
