@@ -1,20 +1,17 @@
-import { Route, Routes } from "react-router-dom";
-import type { ReactNode } from "react";
-import Landing from "./pages/Landing";
-import { EventsPage, EventDetail } from "./pages/Events";
-import { About, Contact } from "./pages/StaticPages";
-import { Forgot, Login, Register, Reset } from "./pages/AuthPages";
-import { Dashboard, SelectEvent } from "./pages/Dashboards";
-import Profile from "./pages/Profile";
-import { ProtectedRoute, RoleGuard } from "./components/ProtectedRoute";
-const privateRoute = (path: string) => <ProtectedRoute><RoleGuard path={path}><Dashboard path={path} /></RoleGuard></ProtectedRoute>;
-const protectedPage = (page: ReactNode) => <ProtectedRoute allowSelection={false}>{page}</ProtectedRoute>;
+import { Route, Routes } from 'react-router-dom';
+import Landing from './pages/Landing';
+import { EventsPage, EventDetail } from './pages/Events';
+import { About, Contact } from './pages/StaticPages';
+
 export default function App() {
   return <Routes>
-      <Route path="/" element={<Landing />} />
-=======
-      <Route path="/" element={<main />} />
-      <Route path="/select-event" element={protectedPage(<SelectEvent />)} />
-      <Route path="*" element={<main />} />
-    </Routes>;
+    <Route path="/" element={<Landing />} />
+    <Route path="/events" element={<EventsPage />} />
+    <Route path="/eventos" element={<EventsPage />} />
+    <Route path="/events/:id" element={<EventDetail />} />
+    <Route path="/eventos/:id" element={<EventDetail />} />
+    <Route path="/about" element={<About />} />
+    <Route path="/contact" element={<Contact />} />
+    <Route path="*" element={<main className="public-page"><h1>Página no encontrada</h1></main>} />
+  </Routes>;
 }
