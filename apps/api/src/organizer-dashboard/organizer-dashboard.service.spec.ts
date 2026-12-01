@@ -18,6 +18,15 @@ describe('OrganizerDashboardService', () => {
     expect(result).toMatchObject({ tickets: 500, attendance: 260, recharges: { count: 30, amount: '1200.00' }, sales: { count: 70, amount: '800.00' }, refunds: { count: 3, amount: '90.00' }, businesses: 8 });
   });
 
+  it('limits organizer data to event context and aggregates, never attendee personal data', async () => {
+    const result = await service.get({ user: { id: '2' }, currentAssignment: { id: '3', role: 'ORGANIZER', events: { id: '4' } } });
+    expect(Object.keys(result).sort()).toEqual(['attendance', 'businesses', 'capacity', 'event', 'recharges', 'refunds', 'sales', 'tickets']);
+    expect(Object.keys(result.event).sort()).toEqual(['end_at', 'id', 'max_capacity', 'name', 'start_at']);
+    expect(result).not.toHaveProperty('email');
+    expect(result).not.toHaveProperty('phone');
+    expect(result).not.toHaveProperty('attendees');
+  });
+
   it('does not return metrics without the organizer role and event context', async () => {
     await expect(service.get({ user: { id: '2' }, currentAssignment: { role: 'HELPER', events: { id: '4' } } })).rejects.toBeInstanceOf(ForbiddenException);
   });
