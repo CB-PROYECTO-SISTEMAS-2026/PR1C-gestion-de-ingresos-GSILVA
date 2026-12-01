@@ -16,6 +16,11 @@ vi.mock('./pages/AuthPages', () => ({
   Login: () => <div>Formulario de inicio de sesión</div>,
   Register: () => <div>Formulario de registro</div>,
 }));
+vi.mock('./pages/Dashboards', () => ({ Dashboard: ({ path }: { path: string }) => <div>Dashboard {path}</div> }));
+vi.mock('./components/ProtectedRoute', () => ({
+  ProtectedRoute: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  RoleGuard: ({ children, path }: { children: React.ReactNode; path: string }) => <section data-role-path={path}>{children}</section>,
+}));
 
 afterEach(cleanup);
 
@@ -34,5 +39,13 @@ describe('authentication routes', () => {
 
     render(<MemoryRouter initialEntries={['/register']}><App /></MemoryRouter>);
     expect(screen.getByText('Formulario de registro')).toBeTruthy();
+  });
+});
+
+describe('administrator dashboard route', () => {
+  it('opens the dashboard through the protected administrator route', () => {
+    render(<MemoryRouter initialEntries={['/admin']}><App /></MemoryRouter>);
+    expect(screen.getByText('Dashboard /admin')).toBeTruthy();
+    expect(document.querySelector('[data-role-path="/admin"]')).toBeTruthy();
   });
 });
