@@ -1460,82 +1460,158 @@ export function EventWizard() {
 
 
 
-export function AdminEvents() {
-  const { data: session } = useCurrentUser();
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["management", "events", status, search],
-    queryFn: () =>
-      api<Event[]>(
-        `/management/events?status=${encodeURIComponent(status)}&search=${encodeURIComponent(search)}`,
-      ),
-    enabled: session?.user.globalRole === "ADMIN",
-  });
-  if (session && session.user.globalRole !== "ADMIN")
-    return <Navigate to={session.homeRoute} />;
-  return (
-    <AppShell>
-      <div className="s2-page">
-        <header className="s2-heading">
-          <div>
-            <span>ADMINISTRACIÓN / EVENTOS</span>
-            <h1>Mis eventos</h1>
-            <p>Controla cada experiencia desde su propio espacio.</p>
-          </div>
-          <Link className="button" to="/admin/events/new">
-            <Plus size={18} /> Crear evento
-          </Link>
-        </header>
-        <div className="s2-toolbar">
-          {input("Buscar evento", search, setSearch)}
-          {select(
-            "Estado",
-            status,
-            setStatus,
-            ["PROGRAMADO", "ACTIVO", "FINALIZADO", "CANCELADO"].map((x) => ({
-              value: x,
-              label: x,
-            })),
-          )}
-        </div>
-        {isLoading ? (
-          <State />
-        ) : isError ? (
-          <State type="error">No se pudieron cargar los eventos.</State>
-        ) : !data?.length ? (
-          <State type="empty">No hay eventos para estos filtros.</State>
-        ) : (
-          <div className="s2-event-grid">
-            {data.map((e) => (
-              <article className="s2-card" key={e.id}>
-                <Badge>{e.status}</Badge>
-                <h2>{e.name}</h2>
-                <p>{e.organizations.name}</p>
-                <div className="s2-facts">
-                  <span>
-                    <CalendarDays size={16} />
-                    {date(e.start_at)}
-                  </span>
-                  <span>
-                    <MapPin size={16} />
-                    {e.location || "Sin ubicación"}
-                  </span>
-                  <span>
-                    <Users size={16} />
-                    Aforo {e.max_capacity}
-                  </span>
-                  <span><Ticket size={16} />{stamp(e.access_mode)}</span>
-                </div>
-                <Link to={`/admin/events/${e.id}`}>
-                  Gestionar evento <ArrowRight size={17} />
-                </Link>
-              </article>
-            ))}
-          </div>
-        )}
-      </div>
-    </AppShell>
-  );
-}
-
+export function AdminEvents() {
+
+  const { data: session } = useCurrentUser();
+
+  const [search, setSearch] = useState("");
+
+  const [status, setStatus] = useState("");
+
+  const { data, isLoading, isError } = useQuery({
+
+    queryKey: ["management", "events", status, search],
+
+    queryFn: () =>
+
+      api<Event[]>(
+
+        `/management/events?status=${encodeURIComponent(status)}&search=${encodeURIComponent(search)}`,
+
+      ),
+
+    enabled: session?.user.globalRole === "ADMIN",
+
+  });
+
+  if (session && session.user.globalRole !== "ADMIN")
+
+    return <Navigate to={session.homeRoute} />;
+
+  return (
+
+    <AppShell>
+
+      <div className="s2-page">
+
+        <header className="s2-heading">
+
+          <div>
+
+            <span>ADMINISTRACIÓN / EVENTOS</span>
+
+            <h1>Mis eventos</h1>
+
+            <p>Controla cada experiencia desde su propio espacio.</p>
+
+          </div>
+
+          <Link className="button" to="/admin/events/new">
+
+            <Plus size={18} /> Crear evento
+
+          </Link>
+
+        </header>
+
+        <div className="s2-toolbar">
+
+          {input("Buscar evento", search, setSearch)}
+
+          {select(
+
+            "Estado",
+
+            status,
+
+            setStatus,
+
+            ["PROGRAMADO", "ACTIVO", "FINALIZADO", "CANCELADO"].map((x) => ({
+
+              value: x,
+
+              label: x,
+
+            })),
+
+          )}
+
+        </div>
+
+        {isLoading ? (
+
+          <State />
+
+        ) : isError ? (
+
+          <State type="error">No se pudieron cargar los eventos.</State>
+
+        ) : !data?.length ? (
+
+          <State type="empty">No hay eventos para estos filtros.</State>
+
+        ) : (
+
+          <div className="s2-event-grid">
+
+            {data.map((e) => (
+
+              <article className="s2-card" key={e.id}>
+
+                <Badge>{e.status}</Badge>
+
+                <h2>{e.name}</h2>
+
+                <p>{e.organizations.name}</p>
+
+                <div className="s2-facts">
+
+                  <span>
+
+                    <CalendarDays size={16} />
+
+                    {date(e.start_at)}
+
+                  </span>
+
+                  <span>
+
+                    <MapPin size={16} />
+
+                    {e.location || "Sin ubicación"}
+
+                  </span>
+
+                  <span>
+
+                    <Users size={16} />
+
+                    Aforo {e.max_capacity}
+
+                  </span>
+
+                  <span><Ticket size={16} />{stamp(e.access_mode)}</span>
+
+                </div>
+
+                <Link to={`/admin/events/${e.id}`}>
+
+                  Gestionar evento <ArrowRight size={17} />
+
+                </Link>
+
+              </article>
+
+            ))}
+
+          </div>
+
+        )}
+
+      </div>
+
+    </AppShell>
+
+  );
+
+}
