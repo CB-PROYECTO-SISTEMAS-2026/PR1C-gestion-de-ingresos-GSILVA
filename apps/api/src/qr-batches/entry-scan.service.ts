@@ -24,6 +24,8 @@ export class EntryScanService {
       const ticket = credential?.tickets;
       const user = ticket?.users;
       if (!credential || !ticket || ticket.event_id !== eventId || ticket.status !== 'APROBADO' || !ticket.beneficiary_user_id || !user) throw new BadRequestException('QR inválido o sin una entrada aprobada para este evento.');
+      // Serialize scans for the same attendee so simultaneous ENTRY requests cannot both pass.
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${user.id} FOR UPDATE`;
       const state = await tx.event_attendee_state.findUnique({ where: { event_id_user_id: { event_id: eventId, user_id: user.id } }, select: { presence_status: true } });
       if (state?.presence_status === 'DENTRO') {
         const log = await tx.access_logs.create({ data: { event_id: eventId, user_id: user.id, credential_id: credential.id, supervisor_id: supervisorId, action: 'ENTRY', result: 'RECHAZADO', reason: 'La persona ya se encuentra dentro.' }, select: { id: true, created_at: true } });

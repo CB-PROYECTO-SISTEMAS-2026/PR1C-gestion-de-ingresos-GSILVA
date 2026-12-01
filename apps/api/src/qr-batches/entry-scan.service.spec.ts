@@ -10,7 +10,7 @@ describe('EntryScanService', () => {
   let tx: any;
   let service: EntryScanService;
   beforeEach(() => {
-    tx = { access_credentials: { findFirst: jest.fn().mockResolvedValue(credential) }, event_attendee_state: { findUnique: jest.fn().mockResolvedValue(null), upsert: jest.fn() }, access_logs: { create: jest.fn().mockResolvedValue({ id: 90n, created_at: new Date('2026-12-01T12:00:00Z') }) } };
+    tx = { $queryRaw: jest.fn(), access_credentials: { findFirst: jest.fn().mockResolvedValue(credential) }, event_attendee_state: { findUnique: jest.fn().mockResolvedValue(null), upsert: jest.fn() }, access_logs: { create: jest.fn().mockResolvedValue({ id: 90n, created_at: new Date('2026-12-01T12:00:00Z') }) } };
     service = new EntryScanService({ event_assignments: assignment, $transaction: jest.fn((fn: any) => fn(tx)) } as any);
     jest.clearAllMocks(); assignment.findFirst.mockResolvedValue({ id: 5n }); tx.access_credentials.findFirst.mockResolvedValue(credential); tx.event_attendee_state.findUnique.mockResolvedValue(null);
   });
@@ -19,6 +19,7 @@ describe('EntryScanService', () => {
     await expect(service.entry(session, 3n, 'secret-qr')).resolves.toMatchObject({ authorized: true, action: 'ENTRY', presenceStatus: 'DENTRO', user: { firstName: 'Ana', lastName: 'Quispe', photoUrl: 'https://img.test/photo.jpg' } });
     expect(tx.access_credentials.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ event_id: 3n, token_hash: createHash('sha256').update('secret-qr').digest('hex') }) }));
     expect(tx.event_attendee_state.upsert).toHaveBeenCalledWith(expect.objectContaining({ create: { event_id: 3n, user_id: 17n, presence_status: 'DENTRO' } }));
+    expect(tx.$queryRaw).toHaveBeenCalled();
     expect(tx.access_logs.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ event_id: 3n, user_id: 17n, credential_id: 71n, supervisor_id: 8n, action: 'ENTRY', result: 'AUTORIZADO' }) }));
   });
 
