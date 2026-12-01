@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Clock3, MapPin, Plus, ShieldCheck,
 import { api, ApiError } from "../api/client";
 import { useCurrentUser } from "../api/queries";
 import AppShell from "../components/AppShell";
+import PublicNav from "../components/PublicNav";
 import { Badge, State } from "../components/ui";
 
 type TicketType = {
@@ -1761,4 +1762,29 @@ export function OrganizerEvents() {
       </div>
     </AppShell>
   );
+}
+
+
+type Availability = { event: { id: string; name: string }; capacity: { available: number }; types: { id: string; name: string; description?: string; price: string; available: number }[] };
+export function CheckoutPage() {
+  const { eventId = "" } = useParams();
+  const [typeId, setTypeId] = useState("");
+  const [quantity, setQuantity] = useState("1");
+  const q = useQueryClient();
+  const { data, isLoading, isError } = useQuery({ queryKey: ["checkout", "availability", eventId], queryFn: () => api<Availability>(`/events/${eventId}/availability`), enabled: !!eventId });
+  const purchase = useMutation({
+    mutationFn: () => api<{ id: string }>(`/events/${eventId}/orders`, { method: "POST", body: JSON.stringify({ ticketTypeId: typeId, quantity: Number(quantity) }) }),
+    onSuccess: async (order) => { await q.invalidateQueries({ queryKey: ["checkout", "availability", eventId] }); toast.success(`Solicitud de compra creada: ${order.id}`); },
+    onError: (e) => toast.error(error(e)),
+  });
+  if (isLoading) return <><PublicNav /><main className="s2-public"><State /></main></>;
+  if (isError || !data) return <><PublicNav /><main className="s2-public"><State type="error">No se pudo cargar la disponibilidad.</State></main></>;
+  const chosen = data.types.find((type) => type.id === typeId);
+  return <><PublicNav /><main className="s2-public"><Link className="back" to={`/events/${eventId}`}>← Volver al evento</Link><header className="s2-heading"><div><span>COMPRA DE ENTRADAS</span><h1>{data.event.name}</h1><p>Cupos disponibles: {data.capacity.available}</p></div></header>
+    <form className="s2-card s2-toolbar" onSubmit={(e) => { e.preventDefault(); purchase.mutate(); }}>
+      <label className="s2-field"><span>Tipo de entrada</span><select required value={typeId} onChange={(e) => setTypeId(e.target.value)}><option value="">Seleccionar</option>{data.types.map((type) => <option key={type.id} value={type.id} disabled={type.available < 1}>{type.name} · {money(type.price)} · disponibles {type.available}</option>)}</select></label>
+      <label className="s2-field"><span>Cantidad</span><input required type="number" min="1" max={Math.min(20, chosen?.available ?? 20)} value={quantity} onChange={(e) => setQuantity(e.target.value)} /></label>
+      <p>Total estimado: {chosen ? money(Number(chosen.price) * Number(quantity)) : money(0)}</p>
+      <button className="button" disabled={!typeId || purchase.isPending}>Solicitar compra</button>
+    </form></main></>;
 }
