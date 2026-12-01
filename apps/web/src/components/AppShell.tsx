@@ -5,6 +5,7 @@ import {
   Home,
   LogOut,
   UserRound,
+  QrCode,
 } from "lucide-react";
 import { useCurrentUser, useLogout } from "../api/queries";
 import { Logo } from "./PublicNav";
@@ -48,6 +49,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <CalendarDays />
             Explorar eventos
           </NavLink>
+          {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/access-mode"><QrCode/>Modalidad de acceso</NavLink>}
         </nav>
         <button className="logout" onClick={exit}>
           <LogOut />
@@ -71,6 +73,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <CalendarDays />
             <span>Eventos</span>
           </NavLink>
+          {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/access-mode"><QrCode/><span>Acceso</span></NavLink>}
           <NavLink to="/profile">
             <UserRound />
             <span>Perfil</span>

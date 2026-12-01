@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module';
 import { HealthController } from './health.controller';
 
 import { PublicEventsModule } from './public-events/public-events.module';
+import { AccessModeModule } from './access-mode/access-mode.module';
 
 
 @Module({
@@ -21,6 +22,7 @@ import { PublicEventsModule } from './public-events/public-events.module';
     AuthModule,
 
     PublicEventsModule,
+    AccessModeModule,
   ],
 })
 export class AppModule {}

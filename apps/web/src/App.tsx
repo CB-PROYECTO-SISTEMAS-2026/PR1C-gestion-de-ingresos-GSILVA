@@ -5,6 +5,7 @@ import { About, Contact } from './pages/StaticPages';
 import { Login, Register } from './pages/AuthPages';
 import { Dashboard } from './pages/Dashboards';
 import { ProtectedRoute, RoleGuard } from './components/ProtectedRoute';
+import AccessModePage from './pages/AccessModePage';
 
 export default function App() {
   return <Routes>
@@ -18,6 +19,7 @@ export default function App() {
     <Route path="/login" element={<Login />} />
     <Route path="/register" element={<Register />} />
     <Route path="/admin" element={<ProtectedRoute><RoleGuard path="/admin"><Dashboard path="/admin" /></RoleGuard></ProtectedRoute>} />
+    <Route path="/admin/access-mode" element={<ProtectedRoute><RoleGuard path="/admin"><AccessModePage /></RoleGuard></ProtectedRoute>} />
     <Route path="*" element={<main className="public-page"><h1>Página no encontrada</h1></main>} />
   </Routes>;
 }
