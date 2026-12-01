@@ -7,6 +7,7 @@ import {
   UserRound,
   QrCode,
   Layers3,
+  PackageCheck,
 } from "lucide-react";
 import { useCurrentUser, useLogout } from "../api/queries";
 import { Logo } from "./PublicNav";
@@ -52,6 +53,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </NavLink>
           {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/access-mode"><QrCode/>Modalidad de acceso</NavLink>}
           {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/qr-batches"><Layers3/>Lotes QR</NavLink>}
+          {data?.currentAssignment?.role === 'SUPERVISOR' && ['MANILLAS','AMBOS'].includes(data.currentAssignment.scope || '') && <NavLink to="/supervisor/wristbands"><PackageCheck/>Asignar manillas</NavLink>}
         </nav>
         <button className="logout" onClick={exit}>
           <LogOut />
@@ -76,6 +78,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <span>Eventos</span>
           </NavLink>
           {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/access-mode"><QrCode/><span>Acceso</span></NavLink>}
+          {data?.currentAssignment?.role === 'SUPERVISOR' && ['MANILLAS','AMBOS'].includes(data.currentAssignment.scope || '') && <NavLink to="/supervisor/wristbands"><PackageCheck/><span>Manillas</span></NavLink>}
           <NavLink to="/profile">
             <UserRound />
             <span>Perfil</span>
