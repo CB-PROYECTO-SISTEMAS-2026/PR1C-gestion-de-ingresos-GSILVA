@@ -8,6 +8,7 @@ import { isSupportedImage } from '../storage/file-options';
 import { PrismaService } from '../prisma/prisma.service';
 import { EventManagementService, idOf } from '../event-management/event-management.service';
 import { CreateOrderDto } from './checkout.dto';
+import { effectiveAccessMode } from './access-mode';
 
 @Injectable()
 export class CheckoutService implements OnModuleInit, OnModuleDestroy {
@@ -70,7 +71,7 @@ export class CheckoutService implements OnModuleInit, OnModuleDestroy {
         const email = beneficiary.email.trim().toLowerCase();
         const account = email === user.email.toLowerCase() ? { id: userId, email_verified_at: new Date() } : await tx.users.findFirst({ where: { email: { equals: email, mode: 'insensitive' }, status: 'ACTIVE' }, select: { id: true, email_verified_at: true } });
         const beneficiaryUserId = account?.email_verified_at ? account.id : null;
-        const ticket = await tx.tickets.create({ data: { order_id: order.id, event_id: eventId, ticket_type_id: type.id, beneficiary_user_id: beneficiaryUserId, beneficiary_email: email, beneficiary_name: beneficiary.name.trim(), unit_price_snapshot: type.price, status: 'PENDIENTE' } });
+        const ticket = await tx.tickets.create({ data: { order_id: order.id, event_id: eventId, ticket_type_id: type.id, beneficiary_user_id: beneficiaryUserId, beneficiary_email: email, beneficiary_name: beneficiary.name.trim(), unit_price_snapshot: type.price, access_mode: effectiveAccessMode(event), status: 'PENDIENTE' } });
         if (!beneficiaryUserId) {
           const token = randomBytes(32).toString('hex');
           await tx.invitations.create({ data: { ticket_id: ticket.id, email, token: createHash('sha256').update(token).digest('hex'), expires_at: new Date(Date.now() + 30 * 24 * 60 * 60_000) } });
