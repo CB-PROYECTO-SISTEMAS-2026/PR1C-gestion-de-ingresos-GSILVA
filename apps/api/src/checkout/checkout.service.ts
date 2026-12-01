@@ -2,6 +2,9 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException, 
 import { Prisma } from '@prisma/client';
 import { createHash, randomBytes } from 'node:crypto';
 import { MailService } from '../mail/mail.service';
+import { StorageService } from '../storage/storage.service';
+import { serialize } from '../common/serialize';
+import { isSupportedImage } from '../storage/file-options';
 import { PrismaService } from '../prisma/prisma.service';
 import { EventManagementService, idOf } from '../event-management/event-management.service';
 import { CreateOrderDto } from './checkout.dto';
@@ -9,7 +12,7 @@ import { CreateOrderDto } from './checkout.dto';
 @Injectable()
 export class CheckoutService implements OnModuleInit, OnModuleDestroy {
   private sweep?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly events: EventManagementService, private readonly mail: MailService) {}
+  constructor(private readonly prisma: PrismaService, private readonly events: EventManagementService, private readonly mail: MailService, private readonly storage: StorageService) {}
 
   async onModuleInit() {
     await this.reconcileExpired();
@@ -82,7 +85,29 @@ export class CheckoutService implements OnModuleInit, OnModuleDestroy {
       catch { invitationWarning = 'La orden se creó, pero no se pudo enviar una invitación. Solicita un reenvío desde tus compras.'; }
     }
     const order = await this.prisma.orders.findUnique({ where: { id: orderId }, include: { tickets: { include: { ticket_types: { select: { name: true } } } } } });
-    return { ...order, invitationWarning };
+    return serialize({ ...order, invitationWarning });
+  }
+
+  async receipt(userId: bigint, orderId: bigint, file?: Express.Multer.File) {
+    if (!file || !isSupportedImage(file)) throw new BadRequestException('Adjunta una imagen JPG, PNG o WEBP válida.');
+    const order = await this.prisma.orders.findFirst({ where: { id: orderId, buyer_user_id: userId } });
+    if (!order) throw new NotFoundException('Orden no encontrada.');
+    if (order.status !== 'ESPERANDO_PAGO' || !order.reservation_expires_at || order.reservation_expires_at <= new Date()) throw new ConflictException('La reserva venció o ya no espera el comprobante.');
+    const uploaded = await this.storage.uploadReceipt(file);
+    try {
+      const receipt = await this.prisma.$transaction(async (tx) => {
+        const current = await tx.orders.findFirst({ where: { id: orderId, buyer_user_id: userId } });
+        if (!current || current.status !== 'ESPERANDO_PAGO' || !current.reservation_expires_at || current.reservation_expires_at <= new Date()) throw new ConflictException('La reserva venció antes de guardar el comprobante.');
+        const asset = await tx.media_assets.create({ data: { provider: uploaded.provider, public_id: uploaded.publicId, url: uploaded.secureUrl, mime_type: uploaded.mimeType, size_bytes: BigInt(uploaded.bytes), width: uploaded.width, height: uploaded.height, original_filename: uploaded.originalFilename, resource_type: 'image', uploaded_by: userId } });
+        const saved = await tx.payment_receipts.create({ data: { order_id: orderId, asset_id: asset.id } });
+        await tx.orders.update({ where: { id: orderId }, data: { status: 'PENDIENTE_APROBACION', updated_at: new Date() } });
+        return { id: saved.id, orderId, uploaded: true };
+      });
+      return serialize(receipt);
+    } catch (error) {
+      await this.storage.remove(uploaded.publicId, 'authenticated').catch(() => undefined);
+      throw error;
+    }
   }
 
   async resendInvitations(userId: bigint, orderId: bigint) {

@@ -1791,8 +1791,14 @@ export function CheckoutPage() {
   const [quantity, setQuantity] = useState("1");
   const [beneficiaries, setBeneficiaries] = useState([{ name: "", email: "" }]);
   const [order, setOrder] = useState<{ id: string }>();
+  const [receiptFile, setReceiptFile] = useState<File>();
   const q = useQueryClient();
   const { data, isLoading, isError } = useQuery({ queryKey: ["checkout", "availability", eventId], queryFn: () => api<Availability>(`/events/${eventId}/availability`), enabled: !!eventId });
+  const uploadReceipt = useMutation({
+    mutationFn: () => { if (!order || !receiptFile) throw new Error("Selecciona el comprobante."); const body = new FormData(); body.set("file", receiptFile); return api(`/orders/${order.id}/receipt`, { method: "POST", body }); },
+    onSuccess: () => { toast.success("Comprobante enviado para revisión."); setReceiptFile(undefined); },
+    onError: (e) => toast.error(error(e)),
+  });
   const purchase = useMutation({
     mutationFn: () => api<{ id: string }>(`/events/${eventId}/orders`, { method: "POST", body: JSON.stringify({ ticketTypeId: typeId, beneficiaries: beneficiaries.slice(0, Number(quantity)) }) }),
     onSuccess: async (created) => { setOrder(created); await q.invalidateQueries({ queryKey: ["checkout", "availability", eventId] }); toast.success(`Solicitud de compra creada: ${created.id}`); },
@@ -1813,7 +1819,7 @@ export function CheckoutPage() {
       <button className="button" disabled={!typeId || purchase.isPending}>Solicitar compra</button>
     </form>
     {order && <section className="s2-card"><h2>Orden {order.id}</h2><p>La orden queda pendiente mientras completas el pago externo.</p>
-      {data.event.bankQrUrl ? <><img className="s2-qr-preview" src={data.event.bankQrUrl} alt="QR bancario para pagar" />{data.event.bankInstructions && <p>{data.event.bankInstructions}</p>}<p>No hay pasarela bancaria integrada.</p></> : <p>El organizador todavía no configuró el QR bancario del evento. No completes una transferencia hasta que se publiquen las instrucciones.</p>}
+      {data.event.bankQrUrl ? <><img className="s2-qr-preview" src={data.event.bankQrUrl} alt="QR bancario para pagar" />{data.event.bankInstructions && <p>{data.event.bankInstructions}</p>}<p>No hay pasarela bancaria integrada.</p><form className="s2-toolbar" onSubmit={(e) => { e.preventDefault(); uploadReceipt.mutate(); }}><label className="s2-field"><span>Comprobante de transferencia</span><input required type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setReceiptFile(e.target.files?.[0])} /></label><button className="button" disabled={!receiptFile || uploadReceipt.isPending}>Enviar comprobante</button></form></> : <p>El organizador todavía no configuró el QR bancario del evento. No completes una transferencia hasta que se publiquen las instrucciones.</p>}
     </section>}
   </main></>;
 }
