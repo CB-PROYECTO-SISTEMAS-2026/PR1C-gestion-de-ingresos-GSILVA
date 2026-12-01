@@ -24,4 +24,10 @@ export class OrganizerDashboardService {
     ]);
     return serialize({ event, capacity: event.max_capacity, tickets, attendance, recharges: { count: recharges._count._all, amount: recharges._sum.amount ?? 0 }, sales: { count: sales._count._all, amount: sales._sum.total ?? 0 }, refunds: { count: refunds._count._all, amount: refunds._sum.amount ?? 0 }, businesses });
   }
+
+  async ticketCapacityReport(session: any) {
+    const dashboard: any = await this.get(session);
+    const capacity = Number(dashboard.capacity), tickets = Number(dashboard.tickets);
+    return serialize({ event: dashboard.event, capacity, tickets, availableCapacity: Math.max(0, capacity - tickets), occupancyPercent: capacity > 0 ? Math.min(100, Number(((tickets / capacity) * 100).toFixed(1))) : 0 });
+  }
 }

@@ -12,4 +12,5 @@ import { OrganizerDashboardService } from './organizer-dashboard.service';
 export class OrganizerDashboardController {
   constructor(private readonly dashboard: OrganizerDashboardService) {}
   @Get() get(@CurrentUser() session: any) { return this.dashboard.get(session); }
+  @Get('tickets-capacity') ticketsCapacity(@CurrentUser() session: any) { return this.dashboard.ticketCapacityReport(session); }
 }

@@ -10,6 +10,7 @@ import {
   PackageCheck,
   DoorOpen,
   Wallet,
+  Ticket,
   RotateCcw,
   Store,
   ShoppingBag,
@@ -57,6 +58,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             Explorar eventos
           </NavLink>
           <NavLink to="/wallet"><Wallet/>Mi billetera</NavLink>
+          {data?.currentAssignment?.role === 'ORGANIZER' && <NavLink to="/organizer/reports/tickets-capacity"><Ticket/>Tickets y capacidad</NavLink>}
           {data?.currentAssignment?.role === 'RECARGADOR' && <NavLink to="/recharger/reversals"><RotateCcw/>Revertir recarga</NavLink>}
           {data?.currentAssignment?.role === 'BUSINESS_USER' && <NavLink to="/business/products"><Store/>Productos y precios</NavLink>}
           {data?.currentAssignment?.role === 'BUSINESS_USER' && <NavLink to="/business/sales"><ShoppingBag/>Compra por QR</NavLink>}

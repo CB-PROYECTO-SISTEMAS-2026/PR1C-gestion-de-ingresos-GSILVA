@@ -21,4 +21,9 @@ describe('OrganizerDashboardService', () => {
   it('does not return metrics without the organizer role and event context', async () => {
     await expect(service.get({ user: { id: '2' }, currentAssignment: { role: 'HELPER', events: { id: '4' } } })).rejects.toBeInstanceOf(ForbiddenException);
   });
+
+  it('reports registered tickets against capacity without exceeding 100 percent', async () => {
+    const report = await service.ticketCapacityReport({ user: { id: '2' }, currentAssignment: { id: '3', role: 'ORGANIZER', events: { id: '4' } } });
+    expect(report).toMatchObject({ capacity: 900, tickets: 500, availableCapacity: 400, occupancyPercent: 55.6 });
+  });
 });
