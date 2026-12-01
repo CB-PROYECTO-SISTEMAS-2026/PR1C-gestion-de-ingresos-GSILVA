@@ -102,19 +102,6 @@ export class AuthService {
     return { message: 'Si el correo está registrado, recibirás un enlace de recuperación.' };
   }
 
-  async claimInvitation(userId: bigint, email: string, token: string) {
-    const digest = createHash('sha256').update(token).digest('hex');
-    const invitation = await this.prisma.invitations.findUnique({ where: { token: digest }, include: { tickets: true } });
-    if (!invitation || invitation.status !== 'PENDIENTE' || invitation.expires_at <= new Date()) throw new BadRequestException('La invitación no es válida o ya venció.');
-    if (invitation.email.trim().toLowerCase() !== email.trim().toLowerCase()) throw new BadRequestException('Inicia sesión con el correo destinatario de la invitación.');
-    await this.prisma.$transaction(async (tx) => {
-      const claimed = await tx.invitations.updateMany({ where: { id: invitation.id, status: 'PENDIENTE', expires_at: { gt: new Date() } }, data: { status: 'RECLAMADA' } });
-      if (claimed.count !== 1) throw new ConflictException('La invitación ya fue reclamada.');
-      await tx.tickets.update({ where: { id: invitation.ticket_id }, data: { beneficiary_user_id: userId, beneficiary_email: email.trim().toLowerCase() } });
-    });
-    return { message: 'Entrada reclamada correctamente.', ticketId: invitation.ticket_id.toString() };
-  }
-
   async resetPassword(dto: ResetPasswordDto) {
     if (dto.password !== dto.confirmPassword) throw new BadRequestException('Las contraseñas no coinciden.');
     await this.prisma.$transaction(async tx => {
