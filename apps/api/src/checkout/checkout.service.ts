@@ -6,7 +6,10 @@ import { serialize } from '../common/serialize';
 import { CreateOrderDto } from './checkout.dto';
 import { MailService } from '../mail/mail.service';
 
-const occupiedOrderStatuses = ['ESPERANDO_PAGO', 'COMPROBANTE_ENVIADO', 'PENDIENTE_APROBACION', 'APROBADA'];
+const activeOrderFilter = (now = new Date()) => ({ OR: [
+  { status: { in: ['COMPROBANTE_ENVIADO', 'PENDIENTE_APROBACION', 'APROBADA'] } },
+  { status: 'ESPERANDO_PAGO', reservation_expires_at: { gt: now } },
+] });
 
 @Injectable()
 export class CheckoutService {
@@ -18,10 +21,11 @@ export class CheckoutService {
       select: { id: true, max_capacity: true, ticket_types: { where: { is_active: true }, orderBy: { created_at: 'asc' } } },
     });
     if (!event) throw new NotFoundException('Evento no disponible para compra.');
-    const eventTaken = await this.prisma.tickets.count({ where: { event_id: eventId, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: { status: { in: occupiedOrderStatuses } } } });
+    const now = new Date();
+    const eventTaken = await this.prisma.tickets.count({ where: { event_id: eventId, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: activeOrderFilter(now) } });
     const eventAvailable = Math.max(0, event.max_capacity - eventTaken);
     const types = await Promise.all(event.ticket_types.map(async (type) => {
-      const taken = await this.prisma.tickets.count({ where: { event_id: eventId, ticket_type_id: type.id, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: { status: { in: occupiedOrderStatuses } } } });
+      const taken = await this.prisma.tickets.count({ where: { event_id: eventId, ticket_type_id: type.id, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: activeOrderFilter(now) } });
       const quota = type.quota ?? event.max_capacity;
       return { id: type.id, name: type.name, description: type.description, price: type.price, quota, available: Math.max(0, Math.min(quota - taken, eventAvailable)) };
     }));
@@ -50,17 +54,21 @@ export class CheckoutService {
       const byId = new Map(types.map((type) => [type.id.toString(), type]));
       if (byId.size !== typeIds.length) throw new BadRequestException('Uno de los tipos de entrada ya no está disponible.');
 
-      const eventTaken = await tx.tickets.count({ where: { event_id: eventId, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: { status: { in: occupiedOrderStatuses } } } });
+      const now = new Date();
+      const eventTaken = await tx.tickets.count({ where: { event_id: eventId, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: activeOrderFilter(now) } });
       if (eventTaken + count > event.max_capacity) throw new ConflictException(`Aforo agotado: quedan ${Math.max(0, event.max_capacity - eventTaken)} lugares.`);
       let total = new Prisma.Decimal(0);
       for (const [typeId, quantity] of quantities) {
         const type = byId.get(typeId)!;
-        const taken = await tx.tickets.count({ where: { event_id: eventId, ticket_type_id: type.id, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: { status: { in: occupiedOrderStatuses } } } });
+        const taken = await tx.tickets.count({ where: { event_id: eventId, ticket_type_id: type.id, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: activeOrderFilter(now) } });
         const available = (type.quota ?? event.max_capacity) - taken;
         if (quantity > available) throw new ConflictException(`No quedan suficientes entradas de ${type.name}.`);
         total = total.plus(type.price.mul(quantity));
       }
-      const created = await tx.orders.create({ data: { event_id: eventId, buyer_user_id: userId, status: 'ESPERANDO_PAGO', reserved_quantity: count, total_amount: total } });
+      const reservationMinutes = Number(process.env.RESERVATION_MINUTES || '30');
+      if (!Number.isInteger(reservationMinutes) || reservationMinutes < 1 || reservationMinutes > 1440) throw new BadRequestException('RESERVATION_MINUTES debe ser un número entero entre 1 y 1440.');
+      const reservationExpiresAt = new Date(Date.now() + reservationMinutes * 60_000);
+      const created = await tx.orders.create({ data: { event_id: eventId, buyer_user_id: userId, status: 'ESPERANDO_PAGO', reserved_quantity: count, total_amount: total, reservation_expires_at: reservationExpiresAt } });
       for (const [typeId, quantity] of quantities) {
         const type = byId.get(typeId)!;
         const line = dto.lines.find((item) => item.ticketTypeId === typeId)!;
@@ -89,7 +97,7 @@ export class CheckoutService {
           }
         }
       }
-      return { id: created.id, eventId, eventName: event.name, status: created.status, quantity: count, totalAmount: total };
+      return { id: created.id, eventId, eventName: event.name, status: created.status, quantity: count, totalAmount: total, reservationExpiresAt };
     });
     const invitationWarnings: string[] = [];
     for (const invite of invitationsToSend) {

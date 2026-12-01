@@ -25,14 +25,15 @@ describe('CheckoutService', () => {
   }
 
   it('returns ticket availability by event and ticket type', async () => {
-    const { service } = setup();
+    const { service, prisma } = setup();
     await expect(service.availability(10n)).resolves.toMatchObject({ eventId: '10', eventAvailable: 4, types: [{ id: '21', name: 'General', quota: 4, available: 4 }] });
+    expect(prisma.tickets.count).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ orders: { OR: expect.arrayContaining([expect.objectContaining({ status: 'ESPERANDO_PAGO', reservation_expires_at: { gt: expect.any(Date) } })]) } }) }));
   });
 
   it('creates an order preserving the selected event, type, buyer, amount and quantity', async () => {
     const { service, tx } = setup();
     await service.create(5n, 10n, { lines: [{ ticketTypeId: '21', quantity: 2 }] });
-    expect(tx.orders.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ event_id: 10n, buyer_user_id: 5n, reserved_quantity: 2, status: 'ESPERANDO_PAGO' }) }));
+    expect(tx.orders.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ event_id: 10n, buyer_user_id: 5n, reserved_quantity: 2, status: 'ESPERANDO_PAGO', reservation_expires_at: expect.any(Date) }) }));
     expect(tx.tickets.create).toHaveBeenCalledWith({ data: expect.objectContaining({ event_id: 10n, ticket_type_id: 21n, beneficiary_user_id: 5n, beneficiary_email: 'ana@uma.bo' }), select: { id: true } });
   });
 
