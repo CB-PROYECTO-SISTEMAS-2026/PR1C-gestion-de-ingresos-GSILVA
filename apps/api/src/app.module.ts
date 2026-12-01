@@ -11,6 +11,7 @@ import { PublicEventsModule } from './public-events/public-events.module';
 import { EventManagementModule } from './event-management/event-management.module';
 import { AccessHistoryModule } from './access-history/access-history.module';
 import { WalletModule } from './wallet/wallet.module';
+import { WalletExpirationModule } from './wallet/wallet-expiration.module';
 
 
 @Module({
@@ -27,6 +28,7 @@ import { WalletModule } from './wallet/wallet.module';
     EventManagementModule,
     AccessHistoryModule,
     WalletModule,
+    WalletExpirationModule,
   ],
 })
 export class AppModule {}
