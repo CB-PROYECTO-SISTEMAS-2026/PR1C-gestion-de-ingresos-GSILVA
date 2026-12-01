@@ -1,9 +1,10 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { createCipheriv, createHash, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
 import { hashCredentialToken } from './credential-token';
 import { calculateBatchQuantity, validateBatchQuantity } from './batch-rules';
+import { generateBatchPdf } from './batch-pdf';
 
 @Injectable()
 export class CredentialsService {
@@ -21,10 +22,22 @@ export class CredentialsService {
     return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
   }
 
-  async createBatch(session: any, eventId: bigint, reserveQuantity: number) {
+  private decrypt(value: string | null) {
+    if (!value) throw new ConflictException('Este QR antiguo no se puede imprimir de nuevo.');
+    const key = createHash('sha256').update(`uma-credentials-v1:${process.env.AUTH_SECRET || 'dev-only-change-me'}`).digest();
+    const data = Buffer.from(value, 'base64url');
+    const decipher = createDecipheriv('aes-256-gcm', key, data.subarray(0, 12));
+    decipher.setAuthTag(data.subarray(12, 28));
+    return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]).toString('utf8');
+  }
+
+  async createBatch(session: any, eventId: bigint, reserveQuantity: number, sizeMm: number) {
     this.assertAdmin(session);
     if (!Number.isInteger(reserveQuantity) || reserveQuantity < 0 || reserveQuantity > 500) {
       throw new BadRequestException('La reserva adicional debe estar entre 0 y 500.');
+    }
+    if (!Number.isInteger(sizeMm) || sizeMm < 20 || sizeMm > 50) {
+      throw new BadRequestException('El tamaño del QR debe estar entre 20 y 50 milímetros.');
     }
 
     return serialize(await this.prisma.$transaction(async tx => {
@@ -48,7 +61,7 @@ export class CredentialsService {
       }
 
       const batch = await tx.qr_batches.create({
-        data: { event_id: eventId, quantity, reserve_quantity: reserveQuantity, created_by: BigInt(session.user.id) },
+        data: { event_id: eventId, quantity, reserve_quantity: reserveQuantity, size_mm: String(sizeMm), created_by: BigInt(session.user.id) },
       });
       const existing = await tx.access_credentials.count({ where: { event_id: eventId, type: 'PHYSICAL' } });
       const credentials = Array.from({ length: quantity }, (_, index) => {
@@ -72,8 +85,23 @@ export class CredentialsService {
     this.assertAdmin(session);
     return serialize(await this.prisma.qr_batches.findMany({
       where: { event_id: eventId },
-      select: { id: true, quantity: true, reserve_quantity: true, created_at: true },
+      select: { id: true, quantity: true, reserve_quantity: true, size_mm: true, created_at: true },
       orderBy: { created_at: 'desc' },
     }));
+  }
+
+  async batchPdf(session: any, eventId: bigint, batchId: bigint) {
+    this.assertAdmin(session);
+    const batch = await this.prisma.qr_batches.findFirst({
+      where: { id: batchId, event_id: eventId },
+      select: { size_mm: true, access_credentials: { select: { public_code: true, token_ciphertext: true }, orderBy: { id: 'asc' } } },
+    });
+    if (!batch) throw new NotFoundException('Lote QR no encontrado para este evento.');
+
+    const credentials = batch.access_credentials.map(credential => ({
+      publicCode: credential.public_code,
+      token: this.decrypt(credential.token_ciphertext),
+    }));
+    return generateBatchPdf(credentials, Number(batch.size_mm || 25));
   }
 }
