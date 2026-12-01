@@ -10,6 +10,7 @@ vi.mock('./pages/StaticPages', () => ({
 }));
 vi.mock('./pages/AuthPages', () => ({ Register: () => <div>Registro de usuario</div> }));
 vi.mock('./pages/Dashboards', () => ({ Dashboard: ({ path }: { path: string }) => <div>Dashboard {path}</div> }));
+vi.mock('./pages/Profile', () => ({ default: () => <div>Perfil del usuario</div> }));
 vi.mock('./components/ProtectedRoute', () => ({
   ProtectedRoute: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   RoleGuard: ({ children, path }: { children: React.ReactNode; path: string }) => <div data-role-path={path}>{children}</div>,
@@ -32,5 +33,10 @@ describe('registration route', () => {
     render(<MemoryRouter initialEntries={['/app']}><App /></MemoryRouter>);
     expect(screen.getByText('Dashboard /app')).toBeTruthy();
     expect(document.querySelector('[data-role-path="/app"]')).toBeTruthy();
+  });
+
+  it('opens profile behind authentication', () => {
+    render(<MemoryRouter initialEntries={['/profile']}><App /></MemoryRouter>);
+    expect(screen.getByText('Perfil del usuario')).toBeTruthy();
   });
 });
