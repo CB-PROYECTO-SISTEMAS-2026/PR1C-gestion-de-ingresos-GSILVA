@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { createHash, randomBytes } from 'node:crypto';
 import { MailService } from '../mail/mail.service';
@@ -7,10 +7,29 @@ import { EventManagementService, idOf } from '../event-management/event-manageme
 import { CreateOrderDto } from './checkout.dto';
 
 @Injectable()
-export class CheckoutService {
+export class CheckoutService implements OnModuleInit, OnModuleDestroy {
+  private sweep?: NodeJS.Timeout;
   constructor(private readonly prisma: PrismaService, private readonly events: EventManagementService, private readonly mail: MailService) {}
 
+  async onModuleInit() {
+    await this.reconcileExpired();
+    this.sweep = setInterval(() => { void this.reconcileExpired().catch(() => undefined); }, 60_000);
+  }
+  onModuleDestroy() { if (this.sweep) clearInterval(this.sweep); }
+  private holdMinutes() {
+    const minutes = Number(process.env.RESERVATION_MINUTES || '30');
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) throw new BadRequestException('RESERVATION_MINUTES debe estar entre 1 y 1440.');
+    return minutes;
+  }
+  async reconcileExpired() {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.orders.updateMany({ where: { status: 'ESPERANDO_PAGO', reservation_expires_at: { lte: new Date() }, payment_receipts: { none: {} } }, data: { status: 'EXPIRADA', updated_at: new Date() } });
+      await tx.tickets.updateMany({ where: { status: 'PENDIENTE', orders: { status: 'EXPIRADA' } }, data: { status: 'CANCELADA', updated_at: new Date() } });
+    });
+  }
+
   async availability(eventId: bigint) {
+    await this.reconcileExpired();
     const event = await this.prisma.events.findFirst({
       where: { id: eventId, status: { in: ['PROGRAMADO', 'ACTIVO'] }, end_at: { gt: new Date() } },
       include: { ticket_types: { where: { is_active: true }, orderBy: { created_at: 'asc' } } },
@@ -18,13 +37,14 @@ export class CheckoutService {
     if (!event) throw new NotFoundException('Evento no disponible.');
     const capacity = await this.events.capacity(eventId);
     const types = await Promise.all(event.ticket_types.map(async (type) => {
-      const taken = await this.prisma.tickets.count({ where: { ticket_type_id: type.id, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: { status: { in: ['ESPERANDO_PAGO', 'PENDIENTE_APROBACION', 'APROBADA'] } } } });
+      const taken = await this.prisma.tickets.count({ where: { ticket_type_id: type.id, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: { OR: [{ status: 'APROBADA' }, { status: 'PENDIENTE_APROBACION' }, { status: 'ESPERANDO_PAGO', reservation_expires_at: { gt: new Date() } }] } } });
       return { id: type.id.toString(), name: type.name, description: type.description, price: type.price.toString(), quota: type.quota, available: Math.max(0, Math.min(capacity.available, (type.quota ?? capacity.total) - taken)), sale_start_at: type.sale_start_at, sale_end_at: type.sale_end_at };
     }));
     return { event: { id: event.id.toString(), name: event.name }, capacity, types };
   }
 
   async create(userId: bigint, eventId: bigint, dto: CreateOrderDto) {
+    await this.reconcileExpired();
     const beneficiaries = dto.beneficiaries;
     const quantity = beneficiaries?.length ?? 0;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) throw new BadRequestException('Selecciona entre 1 y 20 beneficiarios.');
@@ -37,11 +57,11 @@ export class CheckoutService {
       const now = new Date();
       if ((type.sale_start_at && type.sale_start_at > now) || (type.sale_end_at && type.sale_end_at <= now)) throw new BadRequestException('Este tipo de entrada está fuera de su periodo de venta.');
       await this.events.assertCapacity(eventId, quantity, tx);
-      const typeTaken = await tx.tickets.count({ where: { ticket_type_id: type.id, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: { status: { in: ['ESPERANDO_PAGO', 'PENDIENTE_APROBACION', 'APROBADA'] } } } });
+      const typeTaken = await tx.tickets.count({ where: { ticket_type_id: type.id, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: { OR: [{ status: 'APROBADA' }, { status: 'PENDIENTE_APROBACION' }, { status: 'ESPERANDO_PAGO', reservation_expires_at: { gt: new Date() } }] } } });
       if (typeTaken + quantity > (type.quota ?? event.max_capacity)) throw new ConflictException('No quedan suficientes entradas de este tipo.');
       const user = await tx.users.findUnique({ where: { id: userId }, select: { email: true } });
       if (!user) throw new NotFoundException('Usuario no encontrado.');
-      const expiresAt = new Date(Date.now() + 30 * 60_000);
+      const expiresAt = new Date(Date.now() + this.holdMinutes() * 60_000);
       const order = await tx.orders.create({ data: { event_id: eventId, buyer_user_id: userId, status: 'ESPERANDO_PAGO', reserved_quantity: quantity, reservation_expires_at: expiresAt, total_amount: type.price.mul(quantity) } });
       for (const beneficiary of beneficiaries) {
         const email = beneficiary.email.trim().toLowerCase();
