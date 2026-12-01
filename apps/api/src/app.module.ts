@@ -18,6 +18,7 @@ import { SalesReportModule } from './sales-report/sales-report.module';
 import { AuditModule } from './audit/audit.module';
 import { WalletRefundModule } from './wallet/wallet-refund.module';
 import { WalletWithdrawalModule } from './wallet/wallet-withdrawal.module';
+import { OrganizerFinancialReportModule } from './organizer-financial-report/organizer-financial-report.module';
 
 
 @Module({
@@ -41,6 +42,7 @@ import { WalletWithdrawalModule } from './wallet/wallet-withdrawal.module';
     AuditModule,
     WalletRefundModule,
     WalletWithdrawalModule,
+    OrganizerFinancialReportModule,
   ],
 })
 export class AppModule {}
