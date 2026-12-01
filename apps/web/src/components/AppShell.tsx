@@ -9,6 +9,7 @@ import {
   Layers3,
   PackageCheck,
   DoorOpen,
+  Wallet,
 } from "lucide-react";
 import { useCurrentUser, useLogout } from "../api/queries";
 import { Logo } from "./PublicNav";
@@ -52,6 +53,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <CalendarDays />
             Explorar eventos
           </NavLink>
+          <NavLink to="/wallet"><Wallet/>Mi billetera</NavLink>
           {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/access-mode"><QrCode/>Modalidad de acceso</NavLink>}
           {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/qr-batches"><Layers3/>Lotes QR</NavLink>}
           {data?.currentAssignment?.role === 'SUPERVISOR' && ['MANILLAS','AMBOS'].includes(data.currentAssignment.scope || '') && <NavLink to="/supervisor/wristbands"><PackageCheck/>Asignar manillas</NavLink>}

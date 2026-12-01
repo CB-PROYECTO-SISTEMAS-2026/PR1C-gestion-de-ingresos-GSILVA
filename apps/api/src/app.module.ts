@@ -10,6 +10,7 @@ import { HealthController } from './health.controller';
 import { PublicEventsModule } from './public-events/public-events.module';
 import { AccessModeModule } from './access-mode/access-mode.module';
 import { QrBatchesModule } from './qr-batches/qr-batches.module';
+import { WalletHistoryModule } from './wallet/wallet-history.module';
 
 
 @Module({
@@ -25,6 +26,7 @@ import { QrBatchesModule } from './qr-batches/qr-batches.module';
     PublicEventsModule,
     AccessModeModule,
     QrBatchesModule,
+    WalletHistoryModule,
   ],
 })
 export class AppModule {}
