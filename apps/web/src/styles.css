@@ -2058,4 +2058,9 @@ button:focus-visible {
 .access-mode-list label.selected { border-color: #7c5cfc; background: rgba(124,92,252,.1); }
 .access-mode-list label input { accent-color: #7c5cfc; }
 .access-mode-list label svg { width: 18px; }
+.access-mode-list .cutoff-setting { display: grid; grid-template-columns: minmax(200px,1fr) auto; gap: 10px; grid-column: 1 / -1; align-items: end; padding-top: 12px; border-top: 1px solid var(--line); }
+.cutoff-setting label { display: grid; gap: 7px; border: 0; padding: 0; color: var(--muted); }
+.cutoff-setting input { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #0b111f; color: #fff; }
+.cutoff-setting button { padding: 10px 14px; border: 0; border-radius: 8px; background: #7c5cfc; color: #fff; }
+.cutoff-setting small { grid-column: 1 / -1; color: var(--muted); }
 @media(max-width:720px){.access-mode-list article{grid-template-columns:1fr}.access-mode-list label{min-height:44px}}

@@ -9,5 +9,5 @@ import { UpdateAccessModeDto } from './access-mode.dto';
 export class AccessModeController {
   constructor(private readonly accessMode: AccessModeService) {}
   @Get() list(@CurrentUser() session: any) { return this.accessMode.list(session); }
-  @Patch(':eventId') update(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number, @Body() dto: UpdateAccessModeDto) { return this.accessMode.update(session, BigInt(eventId), dto.accessMode); }
+  @Patch(':eventId') update(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number, @Body() dto: UpdateAccessModeDto) { return this.accessMode.update(session, BigInt(eventId), dto.accessMode, dto.wristbandCutoffAt); }
 }
