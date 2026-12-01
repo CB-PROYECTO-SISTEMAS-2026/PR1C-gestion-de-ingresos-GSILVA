@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { CheckoutService } from './checkout.service';
 
 describe('CheckoutService', () => {
-  const event = { id: 10n, name: 'Neon Pulse', max_capacity: 4, status: 'PROGRAMADO', end_at: new Date(Date.now() + 86_400_000) };
+  const event = { id: 10n, name: 'Neon Pulse', max_capacity: 4, status: 'PROGRAMADO', end_at: new Date(Date.now() + 86_400_000), bank_qr_asset_id: 50n };
   const ticketType = { id: 21n, event_id: 10n, name: 'General', price: new Prisma.Decimal(50), quota: 4, is_active: true };
   function setup() {
     const tx: any = {
@@ -17,7 +17,7 @@ describe('CheckoutService', () => {
     const prisma: any = {
       $transaction: jest.fn((callback) => callback(tx)),
       users: { findUnique: jest.fn().mockResolvedValue({ id: 5n, email: 'ana@uma.bo', status: 'ACTIVE' }) },
-      events: { findFirst: jest.fn().mockResolvedValue({ id: 10n, max_capacity: 4, ticket_types: [ticketType] }) },
+      events: { findFirst: jest.fn().mockResolvedValue({ id: 10n, max_capacity: 4, bank_instructions: 'Paga en la cuenta indicada', media_assets_events_bank_qr_asset_idTomedia_assets: { url: 'https://qr.example/1.png' }, ticket_types: [ticketType] }) },
       tickets: { count: jest.fn().mockResolvedValue(0) },
     };
     const mail = { sendTicketInvitation: jest.fn().mockResolvedValue(undefined) } as any;
@@ -26,7 +26,7 @@ describe('CheckoutService', () => {
 
   it('returns ticket availability by event and ticket type', async () => {
     const { service, prisma } = setup();
-    await expect(service.availability(10n)).resolves.toMatchObject({ eventId: '10', eventAvailable: 4, types: [{ id: '21', name: 'General', quota: 4, available: 4 }] });
+    await expect(service.availability(10n)).resolves.toMatchObject({ eventId: '10', eventAvailable: 4, bankQrUrl: 'https://qr.example/1.png', usesExternalPayment: true, types: [{ id: '21', name: 'General', quota: 4, available: 4 }] });
     expect(prisma.tickets.count).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ orders: { OR: expect.arrayContaining([expect.objectContaining({ status: 'ESPERANDO_PAGO', reservation_expires_at: { gt: expect.any(Date) } })]) } }) }));
   });
 

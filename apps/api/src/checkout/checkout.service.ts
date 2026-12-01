@@ -18,7 +18,7 @@ export class CheckoutService {
   async availability(eventId: bigint) {
     const event = await this.prisma.events.findFirst({
       where: { id: eventId, status: { in: ['PROGRAMADO', 'ACTIVO'] }, end_at: { gt: new Date() } },
-      select: { id: true, max_capacity: true, ticket_types: { where: { is_active: true }, orderBy: { created_at: 'asc' } } },
+      select: { id: true, max_capacity: true, bank_instructions: true, media_assets_events_bank_qr_asset_idTomedia_assets: { select: { url: true } }, ticket_types: { where: { is_active: true }, orderBy: { created_at: 'asc' } } },
     });
     if (!event) throw new NotFoundException('Evento no disponible para compra.');
     const now = new Date();
@@ -29,7 +29,7 @@ export class CheckoutService {
       const quota = type.quota ?? event.max_capacity;
       return { id: type.id, name: type.name, description: type.description, price: type.price, quota, available: Math.max(0, Math.min(quota - taken, eventAvailable)) };
     }));
-    return serialize({ eventId, eventAvailable, types });
+    return serialize({ eventId, eventAvailable, bankQrUrl: event.media_assets_events_bank_qr_asset_idTomedia_assets?.url ?? null, bankInstructions: event.bank_instructions, usesExternalPayment: true, types });
   }
 
   async create(userId: bigint, eventId: bigint, dto: CreateOrderDto) {
@@ -47,8 +47,9 @@ export class CheckoutService {
 
     const invitationsToSend: Array<{ email: string; name: string; token: string }> = [];
     const order = await this.prisma.$transaction(async (tx) => {
-      const [event] = await tx.$queryRaw<{ id: bigint; name: string; max_capacity: number; status: string; end_at: Date }[]>`SELECT id, name, max_capacity, status, end_at FROM events WHERE id = ${eventId} FOR UPDATE`;
+      const [event] = await tx.$queryRaw<{ id: bigint; name: string; max_capacity: number; status: string; end_at: Date; bank_qr_asset_id: bigint | null }[]>`SELECT id, name, max_capacity, status, end_at, bank_qr_asset_id FROM events WHERE id = ${eventId} FOR UPDATE`;
       if (!event || !['PROGRAMADO', 'ACTIVO'].includes(event.status) || event.end_at <= new Date()) throw new NotFoundException('Evento no disponible para compra.');
+      if (!event.bank_qr_asset_id) throw new ConflictException('Este evento todavía no tiene un QR bancario configurado.');
       const typeIds = [...quantities.keys()].map((id) => BigInt(id));
       const types = await tx.ticket_types.findMany({ where: { event_id: eventId, id: { in: typeIds }, is_active: true } });
       const byId = new Map(types.map((type) => [type.id.toString(), type]));

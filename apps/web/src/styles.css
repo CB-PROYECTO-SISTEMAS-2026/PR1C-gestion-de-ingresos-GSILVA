@@ -1414,9 +1414,23 @@ button:focus-visible {
 .checkout-beneficiaries > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .checkout-beneficiaries label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
 .checkout-beneficiaries input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #0b111f; color: #fff; }
+.external-payment { display: flex; align-items: center; gap: 18px; padding: 18px; margin: 20px 0; border: 1px solid var(--line); border-radius: 14px; background: #0b111f; }
+.external-payment img { width: 148px; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: white; }
+.external-payment p { margin: 8px 0; }
+.external-payment small { color: var(--muted); }
+.bank-qr-editor { display: grid; grid-template-columns: 1fr minmax(260px, 1fr); gap: 24px; padding: 24px; margin: 26px 0; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.bank-qr-editor h2 { margin: 8px 0; font: 600 26px "Space Grotesk"; }
+.bank-qr-editor p { color: var(--muted); }
+.bank-qr-editor img { display: block; width: 150px; margin-top: 16px; padding: 8px; border-radius: 10px; background: white; }
+.bank-qr-editor form { display: grid; align-content: start; gap: 12px; }
+.bank-qr-editor label { display: grid; gap: 8px; }
+.bank-qr-editor textarea { min-height: 90px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #0b111f; color: white; }
+.bank-qr-file { padding: 13px; border: 1px dashed var(--line); border-radius: 10px; }
+.bank-qr-file input { max-width: 100%; }
 @media (max-width: 800px) { .event-admin-toolbar, .event-admin-layout { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .event-workspace-grid { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .checkout-ticket-type { grid-template-columns: 1fr auto; } .checkout-ticket-type > div:first-child { grid-column: 1 / -1; } .checkout-selection footer { align-items: stretch; flex-direction: column; } .checkout-beneficiaries > div { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .bank-qr-editor { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .checkout-ticket-type { grid-template-columns: 1fr auto; } .checkout-ticket-type > div:first-child { grid-column: 1 / -1; } .checkout-selection footer { align-items: stretch; flex-direction: column; } .checkout-beneficiaries > div { grid-template-columns: 1fr; } .external-payment { align-items: start; flex-direction: column; } }
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

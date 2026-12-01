@@ -170,6 +170,8 @@ model events {
   description                                       String?
   logo_asset_id                                     BigInt?
   banner_asset_id                                   BigInt?
+  bank_qr_asset_id                                  BigInt?
+  bank_instructions                                 String?
   start_at                                          DateTime               @db.Timestamptz(6)
   end_at                                            DateTime               @db.Timestamptz(6)
   location                                          String?                @db.VarChar(255)
@@ -187,6 +189,7 @@ model events {
   event_businesses                                  event_businesses[]
   event_stores                                      event_stores[]
   media_assets_events_banner_asset_idTomedia_assets media_assets?          @relation("events_banner_asset_idTomedia_assets", fields: [banner_asset_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  media_assets_events_bank_qr_asset_idTomedia_assets media_assets?         @relation("events_bank_qr_asset_idTomedia_assets", fields: [bank_qr_asset_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   media_assets_events_logo_asset_idTomedia_assets   media_assets?          @relation("events_logo_asset_idTomedia_assets", fields: [logo_asset_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   organizations                                     organizations          @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   helper_assignments                                helper_assignments[]
@@ -246,6 +249,7 @@ model media_assets {
   uploaded_by                                      BigInt?
   created_at                                       DateTime           @default(now()) @db.Timestamptz(6)
   events_events_banner_asset_idTomedia_assets      events[]           @relation("events_banner_asset_idTomedia_assets")
+  events_events_bank_qr_asset_idTomedia_assets     events[]           @relation("events_bank_qr_asset_idTomedia_assets")
   events_events_logo_asset_idTomedia_assets        events[]           @relation("events_logo_asset_idTomedia_assets")
   users_media_assets_uploaded_byTousers            users?             @relation("media_assets_uploaded_byTousers", fields: [uploaded_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_media_uploaded_by")
   payment_receipts                                 payment_receipts[]
