@@ -4,7 +4,7 @@ import { ApiBody, ApiConsumes, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { AuthService } from './auth.service';
-import { ClaimInvitationDto, ForgotPasswordDto, LoginDto, RegisterDto, ResetPasswordDto, SelectContextDto } from './auth.dto';
+import { ForgotPasswordDto, LoginDto, RegisterDto, ResetPasswordDto, SelectContextDto } from './auth.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { profilePhotoOptions } from '../storage/file-options';
 import { CurrentUser } from '../common/current-user.decorator';
@@ -37,6 +37,5 @@ export class AuthController {
     res.cookie('gi_context', dto.assignmentId, cookieOptions()); return this.auth.buildSession(BigInt(session.user.id), dto.assignmentId);
   }
   @Post('forgot-password') @HttpCode(200) @Throttle({ default: { limit: 4, ttl: 60_000 } }) forgot(@Body() dto: ForgotPasswordDto) { return this.auth.forgotPassword(dto); }
-  @Post('invitations/claim') @UseGuards(JwtAuthGuard) @HttpCode(200) claim(@Body() dto: ClaimInvitationDto, @CurrentUser() session: any) { return this.auth.claimInvitation(BigInt(session.user.id), session.user.email, dto.token); }
   @Post('reset-password') @HttpCode(200) @Throttle({ default: { limit: 5, ttl: 60_000 } }) reset(@Body() dto: ResetPasswordDto) { return this.auth.resetPassword(dto); }
 }
