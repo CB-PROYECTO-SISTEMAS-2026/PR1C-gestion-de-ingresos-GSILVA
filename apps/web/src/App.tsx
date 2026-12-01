@@ -8,6 +8,7 @@ import { ProtectedRoute, RoleGuard } from './components/ProtectedRoute';
 import AdminEvents from './pages/AdminEvents';
 import EventWorkspace from './pages/EventWorkspace';
 import CheckoutPage from './pages/CheckoutPage';
+import PaymentReviewPage from './pages/PaymentReviewPage';
 
 const operationalHomes = ['/organizer', '/supervisor/access', '/supervisor/wristbands', '/recharger', '/business', '/helper', '/refunds'];
 
@@ -26,6 +27,7 @@ export default function App() {
     <Route path="/login" element={<Login />} />
     <Route path="/admin/events" element={<ProtectedRoute><RoleGuard path="/admin"><AdminEvents /></RoleGuard></ProtectedRoute>} />
     <Route path="/admin/events/:eventId" element={<ProtectedRoute><RoleGuard path="/admin"><EventWorkspace /></RoleGuard></ProtectedRoute>} />
+    <Route path="/admin/payments" element={<ProtectedRoute><RoleGuard path="/admin"><PaymentReviewPage /></RoleGuard></ProtectedRoute>} />
     {operationalHomes.map((path) => <Route key={path} path={path} element={<ProtectedRoute><RoleGuard path={path}><Dashboard path={path} /></RoleGuard></ProtectedRoute>} />)}
     <Route path="*" element={<main className="public-page"><h1>Página no encontrada</h1></main>} />
   </Routes>;

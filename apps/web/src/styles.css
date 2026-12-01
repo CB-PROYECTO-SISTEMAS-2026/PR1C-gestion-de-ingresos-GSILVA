@@ -1430,9 +1430,29 @@ button:focus-visible {
 .bank-qr-editor textarea { min-height: 90px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #0b111f; color: white; }
 .bank-qr-file { padding: 13px; border: 1px dashed var(--line); border-radius: 10px; }
 .bank-qr-file input { max-width: 100%; }
+.payment-review-page { width: min(1180px, 100%); min-height: 85vh; padding: 48px clamp(18px, 5vw, 60px); margin: auto; }
+.payment-review-page > header { margin-bottom: 28px; }
+.payment-review-page > header > span, .payment-review-info > span { color: #b5a5ff; font-size: 11px; letter-spacing: .12em; }
+.payment-review-page h1 { margin: 12px 0; font: 600 clamp(38px, 5vw, 60px)/1 "Space Grotesk"; }
+.payment-review-page > header p, .payment-review-info p { color: var(--muted); }
+.payment-review-list { display: grid; gap: 18px; }
+.payment-review-card { display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(240px, .8fr); gap: 22px; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.payment-review-info h2 { margin: 10px 0 2px; }
+.payment-review-info ul { padding-left: 20px; color: var(--muted); }
+.payment-review-proof a { display: grid; gap: 8px; color: #c9bdff; }
+.payment-review-proof img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; background: #fff; }
+.payment-review-proof a span { display: flex; align-items: center; gap: 5px; }
+.payment-review-proof small { display: block; margin-top: 8px; color: var(--muted); }
+.payment-review-actions { display: grid; align-content: start; gap: 14px; }
+.payment-review-actions label { display: grid; gap: 8px; color: var(--muted); font-size: 13px; }
+.payment-review-actions textarea { min-height: 90px; resize: vertical; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #0b111f; color: #fff; }
+.payment-review-actions > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.payment-review-actions .secondary { background: #3a2429; }
 @media (max-width: 800px) { .event-admin-toolbar, .event-admin-layout { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .event-workspace-grid { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { .bank-qr-editor { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .payment-review-card { grid-template-columns: 1fr 180px; } .payment-review-actions { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .payment-review-card { grid-template-columns: 1fr; } .payment-review-actions { grid-column: auto; } }
 @media (max-width: 560px) { .checkout-ticket-type { grid-template-columns: 1fr auto; } .checkout-ticket-type > div:first-child { grid-column: 1 / -1; } .checkout-selection footer { align-items: stretch; flex-direction: column; } .checkout-beneficiaries > div { grid-template-columns: 1fr; } .external-payment { align-items: start; flex-direction: column; } }
 .metrics {
   display: grid;
