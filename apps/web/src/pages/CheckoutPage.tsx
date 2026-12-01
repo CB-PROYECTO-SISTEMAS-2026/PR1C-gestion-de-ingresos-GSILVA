@@ -33,6 +33,11 @@ export default function CheckoutPage() {
     onSuccess: (result) => setOrder(result),
     onError: (error) => toast.error(error instanceof ApiError ? error.message : 'No se pudo registrar la compra.'),
   });
+  const receiptUpload = useMutation({
+    mutationFn: (file: File) => { const body = new FormData(); body.set('file', file); return api<{ status: string }>(`/checkout/orders/${order?.id}/receipt`, { method: 'POST', body }); },
+    onSuccess: (result) => { setOrder((current) => current ? { ...current, status: result.status } : current); toast.success('Comprobante enviado para revisión.'); },
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : 'No se pudo subir el comprobante.'),
+  });
   if (event.isLoading || availability.isLoading) return <AppShell><State/></AppShell>;
   if (event.isError || availability.isError || !event.data || !availability.data) return <AppShell><State type="error">No se pudo cargar el evento y sus entradas disponibles.</State></AppShell>;
   function setQuantity(type: TicketType, value: number) {
@@ -49,7 +54,7 @@ export default function CheckoutPage() {
       return { ...current, [typeId]: people };
     });
   }
-  if (order) return <AppShell><main className="checkout-page"><section className="checkout-confirmation"><Ticket/><span>COMPRA REGISTRADA</span><h1>{order.eventName}</h1><p>Orden #{order.id} · {order.quantity} entrada(s) · {Number(order.totalAmount).toFixed(2)} Bs</p><p>Estado: <strong>{order.status}</strong>. Continúa con las instrucciones de pago que se habilitarán en la siguiente parte del flujo.</p>{order.reservationExpiresAt&&<p>Los cupos se reservan hasta {new Intl.DateTimeFormat('es-BO',{dateStyle:'medium',timeStyle:'short'}).format(new Date(order.reservationExpiresAt))}.</p>}{order.invitationWarning&&<p role="alert">{order.invitationWarning}</p>}<Link to={`/events/${id}`}>Volver al evento</Link></section></main></AppShell>;
+  if (order) return <AppShell><main className="checkout-page"><section className="checkout-confirmation"><Ticket/><span>COMPRA REGISTRADA</span><h1>{order.eventName}</h1><p>Orden #{order.id} · {order.quantity} entrada(s) · {Number(order.totalAmount).toFixed(2)} Bs</p><p>Estado: <strong>{order.status}</strong>.</p>{order.reservationExpiresAt&&<p>Los cupos se reservan hasta {new Intl.DateTimeFormat('es-BO',{dateStyle:'medium',timeStyle:'short'}).format(new Date(order.reservationExpiresAt))}.</p>}{availability.data.bankQrUrl&&<aside className="external-payment"><img src={availability.data.bankQrUrl} alt="QR bancario externo del evento"/><div><strong>Pago bancario externo</strong><p>{availability.data.bankInstructions||'Escanea el QR desde tu aplicación bancaria.'}</p><small>UMA no procesa pagos: no hay pasarela bancaria integrada.</small></div></aside>}{order.status==='ESPERANDO_PAGO'&&<form className="receipt-upload" onSubmit={(e)=>{e.preventDefault();const file=(e.currentTarget.elements.namedItem('receipt') as HTMLInputElement).files?.[0];if(file)receiptUpload.mutate(file);}}><label>Sube tu comprobante (JPG, PNG o WEBP, máximo 8 MB)<input type="file" name="receipt" accept="image/jpeg,image/png,image/webp" required/></label><Button type="submit" busy={receiptUpload.isPending}>Enviar comprobante</Button></form>}{order.invitationWarning&&<p role="alert">{order.invitationWarning}</p>}<Link to={`/events/${id}`}>Volver al evento</Link></section></main></AppShell>;
 
   return <AppShell><main className="checkout-page">
     <Link className="checkout-back" to={`/events/${id}`}><ArrowLeft size={18}/> Volver al evento</Link>

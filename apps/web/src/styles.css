@@ -1418,6 +1418,9 @@ button:focus-visible {
 .external-payment img { width: 148px; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: white; }
 .external-payment p { margin: 8px 0; }
 .external-payment small { color: var(--muted); }
+.receipt-upload { display: grid; width: 100%; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; text-align: left; }
+.receipt-upload label { display: grid; gap: 8px; color: var(--muted); }
+.receipt-upload input { max-width: 100%; }
 .bank-qr-editor { display: grid; grid-template-columns: 1fr minmax(260px, 1fr); gap: 24px; padding: 24px; margin: 26px 0; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
 .bank-qr-editor h2 { margin: 8px 0; font: 600 26px "Space Grotesk"; }
 .bank-qr-editor p { color: var(--muted); }
