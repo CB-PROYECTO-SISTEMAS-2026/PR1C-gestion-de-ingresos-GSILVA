@@ -9,6 +9,7 @@ import { HealthController } from './health.controller';
 
 import { PublicEventsModule } from './public-events/public-events.module';
 import { AccessModeModule } from './access-mode/access-mode.module';
+import { QrBatchesModule } from './qr-batches/qr-batches.module';
 
 
 @Module({
@@ -23,6 +24,7 @@ import { AccessModeModule } from './access-mode/access-mode.module';
 
     PublicEventsModule,
     AccessModeModule,
+    QrBatchesModule,
   ],
 })
 export class AppModule {}

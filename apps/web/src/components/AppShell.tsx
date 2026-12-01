@@ -6,6 +6,7 @@ import {
   LogOut,
   UserRound,
   QrCode,
+  Layers3,
 } from "lucide-react";
 import { useCurrentUser, useLogout } from "../api/queries";
 import { Logo } from "./PublicNav";
@@ -50,6 +51,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             Explorar eventos
           </NavLink>
           {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/access-mode"><QrCode/>Modalidad de acceso</NavLink>}
+          {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/qr-batches"><Layers3/>Lotes QR</NavLink>}
         </nav>
         <button className="logout" onClick={exit}>
           <LogOut />
