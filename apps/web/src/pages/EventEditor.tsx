@@ -9,6 +9,7 @@ import TicketTypeEditor from '../components/TicketTypeEditor';
 import OrganizerAssigner from '../components/OrganizerAssigner';
 import EventStaffAssigner from '../components/EventStaffAssigner';
 import BusinessAssigner from '../components/BusinessAssigner';
+import HelperStoreAssigner from '../components/HelperStoreAssigner';
 import { Button, Field, State } from '../components/ui';
 
 type EventRecord = { id: string; name: string; description: string | null; start_at: string; end_at: string; location: string | null; max_capacity: number; access_mode: 'VIRTUAL_QR' | 'PHYSICAL_WRISTBAND' };
@@ -60,5 +61,6 @@ export default function EventEditor() {
     {eventId && <OrganizerAssigner eventId={eventId}/>}
     {eventId && <EventStaffAssigner eventId={eventId}/>}
     {eventId && <BusinessAssigner eventId={eventId}/>}
+    {eventId && <HelperStoreAssigner eventId={eventId}/>}
   </main></AppShell>;
 }

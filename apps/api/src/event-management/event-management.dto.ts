@@ -45,3 +45,8 @@ export class AssignOrganizerDto {
 export class AssignBusinessDto {
   @IsString() @Matches(/^\d+$/) businessId!: string;
 }
+
+export class AssignHelperDto {
+  @IsEmail() @MaxLength(255) email!: string;
+  @IsString() @Matches(/^\d+$/) storeId!: string;
+}

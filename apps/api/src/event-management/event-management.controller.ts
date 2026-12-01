@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, UseGuards } fr
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../common/current-user.decorator';
-import { AssignBusinessDto, AssignOrganizerDto, CreateEventDto, TicketTypeDto, UpdateEventDto, UpdateTicketTypeDto } from './event-management.dto';
+import { AssignBusinessDto, AssignHelperDto, AssignOrganizerDto, CreateEventDto, TicketTypeDto, UpdateEventDto, UpdateTicketTypeDto } from './event-management.dto';
 import { EventManagementService } from './event-management.service';
 
 @ApiTags('Gestión de eventos')
@@ -64,4 +64,7 @@ export class EventManagementController {
   assignBusiness(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number, @Body() dto: AssignBusinessDto) {
     return this.events.assignBusiness(session, BigInt(eventId), dto);
   }
+
+  @Get(':eventId/helpers') helpers(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number) { return this.events.helpers(session, BigInt(eventId)); }
+  @Post(':eventId/helpers') assignHelper(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number, @Body() dto: AssignHelperDto) { return this.events.assignHelper(session, BigInt(eventId), dto); }
 }

@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
-import { AssignBusinessDto, AssignOrganizerDto, CreateEventDto, TicketTypeDto, UpdateEventDto, UpdateTicketTypeDto } from './event-management.dto';
+import { AssignBusinessDto, AssignHelperDto, AssignOrganizerDto, CreateEventDto, TicketTypeDto, UpdateEventDto, UpdateTicketTypeDto } from './event-management.dto';
 
 @Injectable()
 export class EventManagementService {
@@ -163,6 +163,33 @@ export class EventManagementService {
       }
     });
     return { eventId: eventId.toString(), businessId: business.id.toString(), storeCount: business.stores.length };
+  }
+
+  async helpers(session: any, eventId: bigint) {
+    this.assertAdmin(session);
+    const event = await this.prisma.events.findUnique({ where: { id: eventId }, select: { id: true } });
+    if (!event) throw new NotFoundException('Evento no encontrado.');
+    return serialize(await this.prisma.helper_assignments.findMany({ where: { event_id: eventId }, include: { users: { select: { id: true, first_name: true, last_name: true, email: true } }, stores: { select: { id: true, name: true } } }, orderBy: { start_date: 'desc' } }));
+  }
+
+  async assignHelper(session: any, eventId: bigint, dto: AssignHelperDto) {
+    this.assertAdmin(session);
+    const storeId = BigInt(dto.storeId);
+    const [event, store] = await Promise.all([
+      this.prisma.events.findUnique({ where: { id: eventId }, select: { id: true } }),
+      this.prisma.event_stores.findFirst({ where: { event_id: eventId, store_id: storeId }, include: { stores: { select: { id: true, name: true } } } }),
+    ]);
+    if (!event) throw new NotFoundException('Evento no encontrado.');
+    if (!store) throw new BadRequestException('La tienda no está asignada a este evento.');
+    const user = await this.prisma.users.findFirst({ where: { email: { equals: dto.email.trim().toLowerCase(), mode: 'insensitive' }, status: 'ACTIVE' }, select: { id: true, first_name: true, last_name: true, email: true } });
+    if (!user) throw new NotFoundException('No se encontró una cuenta activa con ese correo.');
+    return serialize(await this.prisma.$transaction(async (tx) => {
+      let assignment = await tx.event_assignments.findFirst({ where: { event_id: eventId, user_id: user.id, role: 'HELPER', status: 'ACTIVA' }, select: { id: true } });
+      if (!assignment) assignment = await tx.event_assignments.create({ data: { event_id: eventId, user_id: user.id, role: 'HELPER', status: 'ACTIVA' }, select: { id: true } });
+      const existing = await tx.helper_assignments.findFirst({ where: { event_id: eventId, user_id: user.id, store_id: storeId, status: 'ACTIVA' } });
+      if (existing) return { ...existing, users: user, stores: store.stores };
+      return tx.helper_assignments.create({ data: { event_id: eventId, user_id: user.id, store_id: storeId, status: 'ACTIVA' }, include: { users: { select: { id: true, first_name: true, last_name: true, email: true } }, stores: { select: { id: true, name: true } } } });
+    }));
   }
 
   private async occupiedCapacity(db: any, eventId: bigint) {

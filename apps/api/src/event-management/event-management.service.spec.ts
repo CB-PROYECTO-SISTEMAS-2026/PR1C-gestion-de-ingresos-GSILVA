@@ -15,13 +15,17 @@ describe('EventManagementService', () => {
       ticket_types: { aggregate: jest.fn().mockResolvedValue({ _sum: { quota: 20 } }), create: jest.fn().mockResolvedValue({ id: 15n }), findFirst: jest.fn().mockResolvedValue({ id: 6n, quota: 30 }), update: jest.fn().mockResolvedValue({ id: 6n, quota: 50 }) },
       event_businesses: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue({ id: 2n }), findMany: jest.fn().mockResolvedValue([]) },
       event_stores: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue({ id: 3n }) },
+      helper_assignments: { findFirst: jest.fn().mockResolvedValue(null), findMany: jest.fn().mockResolvedValue([]), create: jest.fn().mockResolvedValue({ id: 21n }) },
+      event_assignments: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue({ id: 18n }) },
     };
     const prisma: any = {
       $transaction: jest.fn((callback) => callback(tx)),
       events: { findUnique: jest.fn(), update: jest.fn() },
       tickets: { count: jest.fn() },
       users: { findFirst: jest.fn().mockResolvedValue({ id: 17n }) },
+      event_stores: { findFirst: jest.fn() },
       event_assignments: { findMany: jest.fn().mockResolvedValue([]), findFirst: jest.fn(), create: jest.fn().mockResolvedValue({ id: 18n, user_id: 17n, event_id: 5n, role: 'ORGANIZER' }) },
+      helper_assignments: { findMany: jest.fn().mockResolvedValue([]) },
       businesses: { findMany: jest.fn().mockResolvedValue([]), findUnique: jest.fn().mockResolvedValue({ id: 4n, stores: [{ id: 8n }, { id: 9n }] }) },
     };
     return { tx, prisma, service: new EventManagementService(prisma) };
@@ -53,6 +57,23 @@ describe('EventManagementService', () => {
     prisma.events.findUnique.mockResolvedValue({ max_capacity: 100 });
     prisma.tickets.count.mockResolvedValueOnce(30).mockResolvedValueOnce(12);
     await expect(service.capacity({ user: { globalRole: 'ADMIN' } }, 5n)).resolves.toMatchObject({ total: 100, confirmed: 30, reserved: 12, available: 58 });
+  });
+
+  it('assigns an active helper only to a store attached to the event', async () => {
+    const { tx, prisma, service } = setup();
+    prisma.events.findUnique.mockResolvedValue({ id: 5n });
+    prisma.event_stores.findFirst = jest.fn().mockResolvedValue({ id: 30n, stores: { id: 8n, name: 'Tienda Norte' } });
+    prisma.users.findFirst.mockResolvedValue({ id: 17n, first_name: 'Ana', last_name: 'Rojas', email: 'ana@example.com' });
+    await service.assignHelper({ user: { globalRole: 'ADMIN' } }, 5n, { email: 'ana@example.com', storeId: '8' });
+    expect(tx.event_assignments.create).toHaveBeenCalledWith({ data: { event_id: 5n, user_id: 17n, role: 'HELPER', status: 'ACTIVA' }, select: { id: true } });
+    expect(tx.helper_assignments.create).toHaveBeenCalledWith(expect.objectContaining({ data: { event_id: 5n, user_id: 17n, store_id: 8n, status: 'ACTIVA' } }));
+  });
+
+  it('rejects assigning a helper to a store outside the event', async () => {
+    const { prisma, service } = setup();
+    prisma.events.findUnique.mockResolvedValue({ id: 5n });
+    prisma.event_stores.findFirst = jest.fn().mockResolvedValue(null);
+    await expect(service.assignHelper({ user: { globalRole: 'ADMIN' } }, 5n, { email: 'ana@example.com', storeId: '999' })).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it('prevents an aforo reduction below confirmed tickets and active reservations', async () => {
