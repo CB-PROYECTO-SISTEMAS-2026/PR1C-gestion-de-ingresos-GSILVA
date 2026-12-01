@@ -31,6 +31,8 @@ export default function App() {
       <Route path="/business" element={privateRoute("/business")} />
       <Route path="/helper" element={privateRoute("/helper")} />
       <Route path="/refunds" element={privateRoute("/refunds")} />
+      <Route path="/profile" element={protectedPage(<Profile />)} />
+      <Route path="/mi-cuenta" element={protectedPage(<Profile />)} />
       <Route path="/select-event" element={protectedPage(<SelectEvent />)} />
       <Route path="*" element={<main />} />
     </Routes>;
