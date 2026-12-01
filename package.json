@@ -11,6 +11,7 @@
     "prisma:generate": "prisma generate",
     "prisma:pull": "prisma db pull",
     "prisma:studio": "prisma studio",
+    "seed": "tsx prisma/seed.ts",
     "security:scan": "node scripts/secret-scan.mjs"
   },
   "dependencies": {
