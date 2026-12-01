@@ -30,7 +30,7 @@ export default function PublicNav() {
       <NavLink to="/contact">Contacto</NavLink>
       {!isLoading && (session ? <>
         <span className="nav-user">{session.user.firstName}</span>
-        
+        <button type="button" className="nav-logout" onClick={exit} disabled={logout.isPending}>Cerrar sesión</button>
       </> : <>
         <Link className="nav-login" to="/login">Iniciar sesión</Link>
         <Link to="/register">Crear cuenta</Link>
