@@ -14,6 +14,7 @@ import { WalletHistoryModule } from './wallet/wallet-history.module';
 import { WalletReversalModule } from './wallet/wallet-reversal.module';
 import { BusinessProductsModule } from './business-products/business-products.module';
 import { SalesModule } from './sales/sales.module';
+import { WalletExpirationModule } from './wallet/wallet-expiration.module';
 
 
 @Module({
@@ -33,6 +34,7 @@ import { SalesModule } from './sales/sales.module';
     WalletReversalModule,
     BusinessProductsModule,
     SalesModule,
+    WalletExpirationModule,
   ],
 })
 export class AppModule {}
