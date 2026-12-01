@@ -1,0 +1,34 @@
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBody, ApiConsumes, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CurrentUser } from '../common/current-user.decorator';
+import { eventImageOptions, isSupportedImage } from '../storage/file-options';
+import { StorageService } from '../storage/storage.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { BusinessInput, CreateEventDto, NewOrganizationInput, StaffInput, TicketTypeInput, UpdateEventDto } from './event-management.dto';
+import { EventManagementService, idOf } from './event-management.service';
+
+@ApiTags('Gestión de eventos') @ApiCookieAuth('gi_session') @UseGuards(JwtAuthGuard) @Controller('management')
+export class EventManagementController {
+  constructor(private readonly events: EventManagementService, private readonly prisma: PrismaService, private readonly storage: StorageService) {}
+  @Get('catalogs') catalogs(@CurrentUser() user: any) { return this.events.catalogs(user); }
+  @Post('events') create(@CurrentUser() user: any, @Body() dto: CreateEventDto) { return this.events.create(user, dto); }
+  @Patch('events/:eventId') update(@CurrentUser() user: any, @Param('eventId') eventId: string, @Body() dto: UpdateEventDto) { return this.events.update(user, idOf(eventId), dto); }
+  @Post('organizations') async organization(@CurrentUser() user: any, @Body() dto: NewOrganizationInput) {
+    this.events.assertAdmin(user);
+    const result = await this.prisma.organizations.create({ data: { name: dto.name.trim(), tax_id: dto.taxId, contact_email: dto.contactEmail, contact_phone: dto.contactPhone } });
+    return { id: result.id.toString(), name: result.name };
+  }
+  @Post('assets') @UseInterceptors(FileInterceptor('file', eventImageOptions)) @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } } })
+  async asset(@CurrentUser() user: any, @UploadedFile() file?: Express.Multer.File) {
+    this.events.assertAdmin(user);
+    if (!file || !isSupportedImage(file)) throw new BadRequestException('Selecciona una imagen JPEG, PNG o WEBP válida.');
+    const uploaded = await this.storage.uploadEventImage(file);
+    try {
+      const asset = await this.prisma.media_assets.create({ data: { provider: uploaded.provider, public_id: uploaded.publicId, url: uploaded.secureUrl, mime_type: uploaded.mimeType, size_bytes: BigInt(uploaded.bytes), width: uploaded.width, height: uploaded.height, original_filename: uploaded.originalFilename, resource_type: 'image', uploaded_by: idOf(user.user.id) } });
+      return { id: asset.id.toString(), url: asset.url };
+    } catch (error) { await this.storage.remove(uploaded.publicId).catch(() => undefined); throw error; }
+  }
+}
