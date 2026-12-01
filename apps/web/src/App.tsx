@@ -14,6 +14,8 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
+      <Route path="/events" element={<EventsPage />} />
+      <Route path="/eventos" element={<EventsPage />} />
       <Route path="/select-event" element={protectedPage(<SelectEvent />)} />
       <Route path="*" element={<main />} />
     </Routes>;

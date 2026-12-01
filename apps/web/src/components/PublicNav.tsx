@@ -25,6 +25,7 @@ export default function PublicNav() {
     <Logo />
     <button className="nav-toggle" onClick={() => setOpen(!open)} aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open}>{open ? <X /> : <Menu />}</button>
     <nav className={open ? 'open' : ''} onClick={() => setOpen(false)}>
+      <NavLink to="/eventos">Eventos</NavLink>
       <NavLink to="/about">Nosotros</NavLink>
       <NavLink to="/contact">Contacto</NavLink>
       {!isLoading && (session ? <>
