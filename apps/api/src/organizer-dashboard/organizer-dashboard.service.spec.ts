@@ -26,4 +26,12 @@ describe('OrganizerDashboardService', () => {
     const report = await service.ticketCapacityReport({ user: { id: '2' }, currentAssignment: { id: '3', role: 'ORGANIZER', events: { id: '4' } } });
     expect(report).toMatchObject({ capacity: 900, tickets: 500, availableCapacity: 400, occupancyPercent: 55.6 });
   });
+
+  it('reports refunds and expired balances from their event ledger records', async () => {
+    prisma.refunds.aggregate.mockResolvedValueOnce({ _count: { _all: 3 }, _sum: { amount: '90.00' } });
+    prisma.wallet_transactions.aggregate.mockResolvedValueOnce({ _count: { _all: 30 }, _sum: { amount: '1200.00' } }).mockResolvedValueOnce({ _count: { _all: 2 }, _sum: { amount: '-12.50' } });
+    const report = await service.refundExpirationReport({ user: { id: '2' }, currentAssignment: { id: '3', role: 'ORGANIZER', events: { id: '4' } } });
+    expect(report).toMatchObject({ refunds: { count: 3, amount: '90.00' }, expiredBalances: { count: 2, amount: '12.50' } });
+    expect(prisma.wallet_transactions.aggregate).toHaveBeenCalledWith(expect.objectContaining({ where: { event_id: 4n, type: 'EXPIRACION', status: 'CONFIRMADA' } }));
+  });
 });

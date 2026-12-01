@@ -30,4 +30,14 @@ export class OrganizerDashboardService {
     const capacity = Number(dashboard.capacity), tickets = Number(dashboard.tickets);
     return serialize({ event: dashboard.event, capacity, tickets, availableCapacity: Math.max(0, capacity - tickets), occupancyPercent: capacity > 0 ? Math.min(100, Number(((tickets / capacity) * 100).toFixed(1))) : 0 });
   }
+
+  async refundExpirationReport(session: any) {
+    const dashboard: any = await this.get(session);
+    const eventId = BigInt(dashboard.event.id);
+    const [refunds, expirations] = await Promise.all([
+      this.prisma.refunds.aggregate({ where: { event_id: eventId }, _sum: { amount: true }, _count: { _all: true } }),
+      this.prisma.wallet_transactions.aggregate({ where: { event_id: eventId, type: 'EXPIRACION', status: 'CONFIRMADA' }, _sum: { amount: true }, _count: { _all: true } }),
+    ]);
+    return serialize({ event: dashboard.event, refunds: { count: refunds._count._all, amount: refunds._sum.amount ?? 0 }, expiredBalances: { count: expirations._count._all, amount: Math.abs(Number(expirations._sum.amount ?? 0)).toFixed(2) } });
+  }
 }
