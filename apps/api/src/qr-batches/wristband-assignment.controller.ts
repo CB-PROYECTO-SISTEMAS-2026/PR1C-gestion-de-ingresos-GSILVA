@@ -21,4 +21,8 @@ export class WristbandAssignmentController {
   @Post('tickets/:ticketId/assign') assign(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number, @Param('ticketId', ParseIntPipe) ticketId: number, @Body() dto: AssignWristbandDto) {
     return this.wristbands.assign(session, BigInt(eventId), BigInt(ticketId), dto.publicCode);
   }
+
+  @Post('tickets/:ticketId/replace') replace(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number, @Param('ticketId', ParseIntPipe) ticketId: number, @Body() dto: AssignWristbandDto) {
+    return this.wristbands.replace(session, BigInt(eventId), BigInt(ticketId), dto.publicCode);
+  }
 }

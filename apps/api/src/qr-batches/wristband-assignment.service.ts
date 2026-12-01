@@ -50,4 +50,27 @@ export class WristbandAssignmentService {
       return { ticketId: ticket.id, credentialId: credential.id, status: 'ASIGNADO' };
     }, { timeout: 30000 }));
   }
+
+  async replace(session: any, eventId: bigint, ticketId: bigint, publicCode: string) {
+    const userId = await this.assertSupervisor(session, eventId);
+    const code = publicCode.trim();
+    if (!code) throw new BadRequestException('Escanea o escribe el código QR de la manilla nueva.');
+    return serialize(await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM events WHERE id = ${eventId} FOR UPDATE`;
+      const ticket = await tx.tickets.findFirst({
+        where: { id: ticketId, event_id: eventId, status: 'APROBADO', beneficiary_user_id: { not: null } },
+        select: { id: true, beneficiary_user_id: true, access_credentials: { where: { status: { in: ['ASIGNADO', 'ACTIVO'] } }, orderBy: { id: 'desc' }, take: 1, select: { id: true, public_code: true } } },
+      });
+      const previous = ticket?.access_credentials[0];
+      if (!ticket || !previous) throw new NotFoundException('No se encontró una manilla activa para esta entrada.');
+      const next = await tx.access_credentials.findFirst({ where: { event_id: eventId, type: 'PHYSICAL', status: 'DISPONIBLE', ticket_id: null, OR: [{ public_code: code }, { token_hash: createHash('sha256').update(code).digest('hex') }] }, select: { id: true, public_code: true } });
+      if (!next) throw new ConflictException('El QR nuevo no existe, pertenece a otro evento o ya fue asignado.');
+      const claimed = await tx.access_credentials.updateMany({ where: { id: next.id, status: 'DISPONIBLE', ticket_id: null }, data: { status: 'ASIGNADO', ticket_id: ticket.id } });
+      if (claimed.count !== 1) throw new ConflictException('Otro operador acaba de asignar este QR.');
+      const invalidated = await tx.access_credentials.updateMany({ where: { id: previous.id, event_id: eventId, status: { in: ['ASIGNADO', 'ACTIVO'] }, ticket_id: ticket.id }, data: { status: 'INVALIDADO' } });
+      if (invalidated.count !== 1) throw new ConflictException('La manilla anterior cambió de estado; vuelve a cargar la entrada.');
+      await tx.credential_assignments.create({ data: { credential_id: next.id, ticket_id: ticket.id, user_id: ticket.beneficiary_user_id!, assigned_by: userId, previous_credential_id: previous.id, reason: 'Reposición de manilla' } });
+      return { ticketId: ticket.id, previousCredentialId: previous.id, previousCode: previous.public_code, credentialId: next.id, publicCode: next.public_code, status: 'ASIGNADO' };
+    }, { timeout: 30000 }));
+  }
 }

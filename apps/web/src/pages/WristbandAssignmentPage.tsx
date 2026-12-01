@@ -19,6 +19,7 @@ export default function WristbandAssignmentPage() {
   const video = useRef<HTMLVideoElement>(null);
   const search = useQuery({ queryKey: ['wristband-tickets', eventId, query], enabled: !!eventId && query.trim().length >= 2, queryFn: () => api<AttendeeTicket[]>(`/supervisor/wristbands/events/${eventId}/tickets?q=${encodeURIComponent(query)}`) });
   const assign = useMutation({ mutationFn: () => api(`/supervisor/wristbands/events/${eventId}/tickets/${selected!.id}/assign`, { method: 'POST', body: JSON.stringify({ publicCode: code }) }), onSuccess: () => { toast.success('Manilla asignada a la entrada.'); setCode(''); setSelected(null); client.invalidateQueries({ queryKey: ['wristband-tickets', eventId] }); }, onError: (error: Error) => toast.error(error.message || 'No se pudo asignar la manilla.') });
+  const replace = useMutation({ mutationFn: () => api(`/supervisor/wristbands/events/${eventId}/tickets/${selected!.id}/replace`, { method: 'POST', body: JSON.stringify({ publicCode: code }) }), onSuccess: () => { toast.success('Manilla repuesta. El QR anterior quedó invalidado.'); setCode(''); setSelected(null); client.invalidateQueries({ queryKey: ['wristband-tickets', eventId] }); }, onError: (error: Error) => toast.error(error.message || 'No se pudo reponer la manilla.') });
 
   useEffect(() => {
     if (!cameraOn) return;
@@ -55,7 +56,10 @@ export default function WristbandAssignmentPage() {
         {ticket.credential ? <small>QR asignado: {ticket.credential.public_code}</small> : <Ticket size={18}/>}
       </button>)}</section>}
       {selected && <section className="wristband-confirm"><h2>Verifica identidad y escanea el QR</h2><p>{selected.user.first_name} {selected.user.last_name} · CI {selected.user.document_number || 'sin CI'}</p>
-        {selected.credential ? <State type="empty">Esta entrada ya tiene una credencial asignada.</State> : <><label>Código de la manilla<input autoFocus value={code} onChange={e => setCode(e.target.value)} placeholder="Escanea con lector o ingresa el código QR"/></label><div className="wristband-scan-actions"><button type="button" className="button secondary" onClick={() => setCameraOn(value => !value)}>{cameraOn ? <CameraOff size={17}/> : <Camera size={17}/>} {cameraOn ? 'Detener cámara' : 'Escanear con cámara'}</button><button type="button" className="button" disabled={!code.trim() || assign.isPending} onClick={() => assign.mutate()}><CheckCircle2 size={17}/>{assign.isPending ? 'Asignando…' : 'Confirmar asignación'}</button></div>{cameraOn && <video className="qr-scanner-view" ref={video} muted playsInline aria-label="Vista de cámara para escanear QR"/>}</>}
+        {selected.credential && <p className="wristband-current-credential">QR actual: <strong>{selected.credential.public_code}</strong>. Al reponerlo, el actual será invalidado y la entrada conservará su historial.</p>}
+        <label>Código QR de la manilla<input autoFocus value={code} onChange={e => setCode(e.target.value)} placeholder="Escanea con lector o ingresa el código QR"/></label>
+        <div className="wristband-scan-actions"><button type="button" className="button secondary" onClick={() => setCameraOn(value => !value)}>{cameraOn ? <CameraOff size={17}/> : <Camera size={17}/>} {cameraOn ? 'Detener cámara' : 'Escanear con cámara'}</button>{selected.credential ? <button type="button" className="button" disabled={!code.trim() || replace.isPending} onClick={() => replace.mutate()}><CheckCircle2 size={17}/>{replace.isPending ? 'Reponiendo…' : 'Invalidar anterior y reponer'}</button> : <button type="button" className="button" disabled={!code.trim() || assign.isPending} onClick={() => assign.mutate()}><CheckCircle2 size={17}/>{assign.isPending ? 'Asignando…' : 'Confirmar asignación'}</button>}</div>
+        {cameraOn && <video className="qr-scanner-view" ref={video} muted playsInline aria-label="Vista de cámara para escanear QR"/>}
       </section>}
     </>}</main></AppShell>;
 }

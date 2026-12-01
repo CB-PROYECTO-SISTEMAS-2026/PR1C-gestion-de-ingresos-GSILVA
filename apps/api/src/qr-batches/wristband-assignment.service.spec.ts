@@ -33,4 +33,12 @@ describe('WristbandAssignmentService', () => {
     await expect(service.assign(session, 3n, 45n, 'UMA-QR-TOKEN')).rejects.toBeInstanceOf(ConflictException);
     expect(tx.credential_assignments.create).not.toHaveBeenCalled();
   });
+
+  it('replaces a wristband while preserving the ticket and linking the old credential', async () => {
+    tx.tickets.findFirst.mockResolvedValue({ id: 45n, beneficiary_user_id: 17n, access_credentials: [{ id: 70n, public_code: 'OLD-QR' }] });
+    tx.access_credentials.findFirst.mockResolvedValue({ id: 71n, public_code: 'NEW-QR' });
+    await expect(service.replace(session, 3n, 45n, 'NEW-QR')).resolves.toMatchObject({ ticketId: '45', previousCredentialId: '70', previousCode: 'OLD-QR', publicCode: 'NEW-QR', status: 'ASIGNADO' });
+    expect(tx.credential_assignments.create).toHaveBeenCalledWith({ data: { credential_id: 71n, ticket_id: 45n, user_id: 17n, assigned_by: 9n, previous_credential_id: 70n, reason: 'Reposición de manilla' } });
+    expect(tx.access_credentials.updateMany).toHaveBeenLastCalledWith({ where: { id: 70n, event_id: 3n, status: { in: ['ASIGNADO', 'ACTIVO'] }, ticket_id: 45n }, data: { status: 'INVALIDADO' } });
+  });
 });
