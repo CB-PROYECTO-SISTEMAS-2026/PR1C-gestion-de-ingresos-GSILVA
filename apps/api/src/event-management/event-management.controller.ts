@@ -12,6 +12,7 @@ import { EventManagementService, idOf } from './event-management.service';
 @ApiTags('Gestión de eventos') @ApiCookieAuth('gi_session') @UseGuards(JwtAuthGuard) @Controller('management')
 export class EventManagementController {
   constructor(private readonly events: EventManagementService, private readonly prisma: PrismaService, private readonly storage: StorageService) {}
+  @Get('events') list(@CurrentUser() user: any, @Query('status') status?: string, @Query('search') search?: string) { return this.events.list(user, status, search); }
   @Get('catalogs') catalogs(@CurrentUser() user: any) { return this.events.catalogs(user); }
   @Post('events') create(@CurrentUser() user: any, @Body() dto: CreateEventDto) { return this.events.create(user, dto); }
   @Patch('events/:eventId') update(@CurrentUser() user: any, @Param('eventId') eventId: string, @Body() dto: UpdateEventDto) { return this.events.update(user, idOf(eventId), dto); }

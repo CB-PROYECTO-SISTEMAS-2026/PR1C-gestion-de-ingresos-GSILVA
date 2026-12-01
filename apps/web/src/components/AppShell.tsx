@@ -36,6 +36,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <nav>
+          {data?.user.globalRole === "ADMIN" && <NavLink to="/admin/events"><CalendarDays />Mis eventos</NavLink>}
           <NavLink to={data?.homeRoute || "/app"}>
             <Home />
             Inicio
@@ -63,6 +64,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </header>
         {children}
         <nav className="mobile-nav">
+          {data?.user.globalRole === "ADMIN" && <NavLink to="/admin/events"><CalendarDays /><span>Eventos</span></NavLink>}
           <NavLink to={data?.homeRoute || "/app"}>
             <Home />
             <span>Inicio</span>

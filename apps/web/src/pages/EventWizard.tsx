@@ -8,726 +8,1532 @@ import { useCurrentUser } from "../api/queries";
 import AppShell from "../components/AppShell";
 import { Badge, State } from "../components/ui";
 
-type TicketType = {
-  id: string;
-  name: string;
-  description?: string;
-  price: string;
-  quota: number | null;
-  is_active: boolean;
-  sale_start_at?: string | null;
-  sale_end_at?: string | null;
-  available?: number;
-};
-type Business = {
-  id: string;
-  name: string;
-  stores: { id: string; name: string }[];
-};
-type Catalogs = {
-  organizations: { id: string; name: string }[];
-  businesses: Business[];
-  users: { id: string; first_name: string; last_name: string; email: string }[];
-};
-type Event = {
-  id: string;
-  name: string;
-  description?: string;
-  start_at: string;
-  end_at: string;
-  location: string;
-  max_capacity: number;
-  status: string;
-  access_mode: string;
-  physicalTicketCount?: number;
-  wristband_cutoff_at?: string;
-  primary_color?: string;
-  accent_color?: string;
-  bank_instructions?: string;
-  bank_qr_asset_id?: string;
-  organizations: { id: string; name: string };
-  ticket_types: TicketType[];
-  event_assignments: {
-    id: string;
-    role: string;
-    scope?: string;
-    status: string;
-    users: { id: string; first_name: string; last_name: string; email: string };
-  }[];
-  event_businesses: { businesses: { id: string; name: string } }[];
-  event_stores: { stores: { id: string; name: string } }[];
-  capacity: {
-    total: number;
-    confirmed: number;
-    reserved: number;
-    available: number;
-  };
-  media_assets_events_banner_asset_idTomedia_assets?: { url: string };
-  media_assets_events_logo_asset_idTomedia_assets?: { url: string };
-  media_assets_events_bank_qr_asset_idTomedia_assets?: { url: string };
-};
-const money = (v: string | number) =>
-  new Intl.NumberFormat("es-BO", { style: "currency", currency: "BOB" }).format(
-    Number(v),
-  );
-const date = (v: string) =>
-  new Intl.DateTimeFormat("es-BO", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(v));
-const error = (e: unknown) =>
-  e instanceof ApiError ? e.message : "No se pudo completar la operación.";
-const input = (
-  label: string,
-  value: string | number,
-  onChange: (v: string) => void,
-  type = "text",
-  required = false,
-) => (
-  <label className="s2-field">
-    <span>{label}</span>
-    <input
-      type={type}
-      required={required}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    />
-  </label>
-);
-const select = (
-  label: string,
-  value: string,
-  onChange: (v: string) => void,
-  options: { value: string; label: string }[],
-) => (
-  <label className="s2-field">
-    <span>{label}</span>
-    <select value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">Seleccionar</option>
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
-  </label>
-);
-const stamp = (s: string) => s.replaceAll("_", " ");
-const upload = async (file: File) => {
-  const f = new FormData();
-  f.set("file", file);
-  return api<{ id: string; url: string }>("/management/assets", {
-    method: "POST",
-    body: f,
-  });
-};
-function useObjectUrl(file?: File) {
-  const [url, setUrl] = useState<string>();
-  useEffect(() => {
-    if (!file) { setUrl(undefined); return; }
-    const next = URL.createObjectURL(file);
-    setUrl(next);
-    return () => URL.revokeObjectURL(next);
-  }, [file]);
-  return url;
-}
-
-type Draft = {
-  name: string;
-  description: string;
-  organizationId: string;
-  newOrganizationName: string;
-  startAt: string;
-  endAt: string;
-  location: string;
-  maxCapacity: string;
-  accessMode: string;
-  wristbandCutoffAt: string;
-  primaryColor: string;
-  accentColor: string;
-  ticketTypes: {
-    name: string;
-    description: string;
-    price: string;
-    quota: string;
-    isActive: boolean;
-  }[];
-  businessIds: string[];
-  storeIds: string[];
-  staff: { userId: string; role: string; scope: string }[];
-  organizerUserIds: string[];
-};
-const emptyDraft: Draft = {
-  name: "",
-  description: "",
-  organizationId: "",
-  newOrganizationName: "",
-  startAt: "",
-  endAt: "",
-  location: "",
-  maxCapacity: "",
-  accessMode: "VIRTUAL_QR",
-  wristbandCutoffAt: "",
-  primaryColor: "#7c5cfc",
-  accentColor: "#25d6e9",
-  ticketTypes: [
-    { name: "General", description: "", price: "", quota: "", isActive: true },
-  ],
-  businessIds: [],
-  storeIds: [],
-  staff: [],
-  organizerUserIds: [],
-};
-const iso = (v: string) => (v ? new Date(v).toISOString() : undefined);
-export function EventWizard() {
+type TicketType = {
+
+  id: string;
+
+  name: string;
+
+  description?: string;
+
+  price: string;
+
+  quota: number | null;
+
+  is_active: boolean;
+
+  sale_start_at?: string | null;
+
+  sale_end_at?: string | null;
+
+  available?: number;
+
+};
+
+type Business = {
+
+  id: string;
+
+  name: string;
+
+  stores: { id: string; name: string }[];
+
+};
+
+type Catalogs = {
+
+  organizations: { id: string; name: string }[];
+
+  businesses: Business[];
+
+  users: { id: string; first_name: string; last_name: string; email: string }[];
+
+};
+
+type Event = {
+
+  id: string;
+
+  name: string;
+
+  description?: string;
+
+  start_at: string;
+
+  end_at: string;
+
+  location: string;
+
+  max_capacity: number;
+
+  status: string;
+
+  access_mode: string;
+
+  physicalTicketCount?: number;
+
+  wristband_cutoff_at?: string;
+
+  primary_color?: string;
+
+  accent_color?: string;
+
+  bank_instructions?: string;
+
+  bank_qr_asset_id?: string;
+
+  organizations: { id: string; name: string };
+
+  ticket_types: TicketType[];
+
+  event_assignments: {
+
+    id: string;
+
+    role: string;
+
+    scope?: string;
+
+    status: string;
+
+    users: { id: string; first_name: string; last_name: string; email: string };
+
+  }[];
+
+  event_businesses: { businesses: { id: string; name: string } }[];
+
+  event_stores: { stores: { id: string; name: string } }[];
+
+  capacity: {
+
+    total: number;
+
+    confirmed: number;
+
+    reserved: number;
+
+    available: number;
+
+  };
+
+  media_assets_events_banner_asset_idTomedia_assets?: { url: string };
+
+  media_assets_events_logo_asset_idTomedia_assets?: { url: string };
+
+  media_assets_events_bank_qr_asset_idTomedia_assets?: { url: string };
+
+};
+
+const money = (v: string | number) =>
+
+  new Intl.NumberFormat("es-BO", { style: "currency", currency: "BOB" }).format(
+
+    Number(v),
+
+  );
+
+const date = (v: string) =>
+
+  new Intl.DateTimeFormat("es-BO", {
+
+    dateStyle: "medium",
+
+    timeStyle: "short",
+
+  }).format(new Date(v));
+
+const error = (e: unknown) =>
+
+  e instanceof ApiError ? e.message : "No se pudo completar la operación.";
+
+const input = (
+
+  label: string,
+
+  value: string | number,
+
+  onChange: (v: string) => void,
+
+  type = "text",
+
+  required = false,
+
+) => (
+
+  <label className="s2-field">
+
+    <span>{label}</span>
+
+    <input
+
+      type={type}
+
+      required={required}
+
+      value={value}
+
+      onChange={(e) => onChange(e.target.value)}
+
+    />
+
+  </label>
+
+);
+
+const select = (
+
+  label: string,
+
+  value: string,
+
+  onChange: (v: string) => void,
+
+  options: { value: string; label: string }[],
+
+) => (
+
+  <label className="s2-field">
+
+    <span>{label}</span>
+
+    <select value={value} onChange={(e) => onChange(e.target.value)}>
+
+      <option value="">Seleccionar</option>
+
+      {options.map((o) => (
+
+        <option key={o.value} value={o.value}>
+
+          {o.label}
+
+        </option>
+
+      ))}
+
+    </select>
+
+  </label>
+
+);
+
+const stamp = (s: string) => s.replaceAll("_", " ");
+
+const upload = async (file: File) => {
+
+  const f = new FormData();
+
+  f.set("file", file);
+
+  return api<{ id: string; url: string }>("/management/assets", {
+
+    method: "POST",
+
+    body: f,
+
+  });
+
+};
+
+function useObjectUrl(file?: File) {
+
+  const [url, setUrl] = useState<string>();
+
+  useEffect(() => {
+
+    if (!file) { setUrl(undefined); return; }
+
+    const next = URL.createObjectURL(file);
+
+    setUrl(next);
+
+    return () => URL.revokeObjectURL(next);
+
+  }, [file]);
+
+  return url;
+
+}
+
+
+
+type Draft = {
+
+  name: string;
+
+  description: string;
+
+  organizationId: string;
+
+  newOrganizationName: string;
+
+  startAt: string;
+
+  endAt: string;
+
+  location: string;
+
+  maxCapacity: string;
+
+  accessMode: string;
+
+  wristbandCutoffAt: string;
+
+  primaryColor: string;
+
+  accentColor: string;
+
+  ticketTypes: {
+
+    name: string;
+
+    description: string;
+
+    price: string;
+
+    quota: string;
+
+    isActive: boolean;
+
+  }[];
+
+  businessIds: string[];
+
+  storeIds: string[];
+
+  staff: { userId: string; role: string; scope: string }[];
+
+  organizerUserIds: string[];
+
+};
+
+const emptyDraft: Draft = {
+
+  name: "",
+
+  description: "",
+
+  organizationId: "",
+
+  newOrganizationName: "",
+
+  startAt: "",
+
+  endAt: "",
+
+  location: "",
+
+  maxCapacity: "",
+
+  accessMode: "VIRTUAL_QR",
+
+  wristbandCutoffAt: "",
+
+  primaryColor: "#7c5cfc",
+
+  accentColor: "#25d6e9",
+
+  ticketTypes: [
+
+    { name: "General", description: "", price: "", quota: "", isActive: true },
+
+  ],
+
+  businessIds: [],
+
+  storeIds: [],
+
+  staff: [],
+
+  organizerUserIds: [],
+
+};
+
+const iso = (v: string) => (v ? new Date(v).toISOString() : undefined);
+
+export function EventWizard() {
+
+  const { data: session } = useCurrentUser();
+
+  const nav = useNavigate();
+
+  const [step, setStep] = useState(0);
+
+  const [d, setD] = useState<Draft>(emptyDraft);
+
+  const [logo, setLogo] = useState<File>();
+
+  const [banner, setBanner] = useState<File>();
+
+  const q = useQueryClient();
+
+  const { data: catalogs } = useQuery({
+
+    queryKey: ["management", "catalogs"],
+
+    queryFn: () => api<Catalogs>("/management/catalogs"),
+
+  });
+
+  const create = useMutation({
+
+    mutationFn: async () => {
+
+      const logoAssetId = logo ? (await upload(logo)).id : undefined;
+
+      const bannerAssetId = banner ? (await upload(banner)).id : undefined;
+
+      return api<Event>("/management/events", {
+
+        method: "POST",
+
+        body: JSON.stringify({
+
+          name: d.name,
+
+          description: d.description,
+
+          organizationId: d.organizationId || undefined,
+
+          newOrganization: d.newOrganizationName
+
+            ? { name: d.newOrganizationName }
+
+            : undefined,
+
+          startAt: iso(d.startAt),
+
+          endAt: iso(d.endAt),
+
+          location: d.location,
+
+          maxCapacity: Number(d.maxCapacity),
+
+          accessMode: d.accessMode,
+
+          wristbandCutoffAt:
+
+            d.accessMode === "PHYSICAL_WRISTBAND"
+
+              ? iso(d.wristbandCutoffAt)
+
+              : undefined,
+
+          primaryColor: d.primaryColor,
+
+          accentColor: d.accentColor,
+
+          logoAssetId,
+
+          bannerAssetId,
+
+          ticketTypes: d.ticketTypes.map((t) => ({
+
+            name: t.name,
+
+            description: t.description,
+
+            price: Number(t.price),
+
+            quota: Number(t.quota),
+
+            isActive: t.isActive,
+
+          })),
+
+          businessIds: d.businessIds,
+
+          storeIds: d.storeIds,
+
+          staff: d.staff.map((s) => ({
+
+            userId: s.userId,
+
+            role: s.role,
+
+            scope: s.role === "SUPERVISOR" ? s.scope : undefined,
+
+          })),
+
+          organizerUserIds: d.organizerUserIds,
+
+        }),
+
+      });
+
+    },
+
+    onSuccess: (e) => {
+
+      q.invalidateQueries({ queryKey: ["management", "events"] });
+
+      toast.success("Evento programado.");
+
+      nav(`/admin/events/${e.id}`);
+
+    },
+
+    onError: (e) => toast.error(error(e)),
+
+  });
+
+  if (session && session.user.globalRole !== "ADMIN")
+
+    return <Navigate to={session.homeRoute} />;
+
+  const set = (key: keyof Draft, value: any) =>
+
+    setD((v) => ({ ...v, [key]: value }));
+
+  const steps = [
+
+    "Información",
+
+    "Entradas",
+
+    "Acceso",
+
+    "Negocios",
+
+    "Personal",
+
+    "Confirmación",
+
+  ];
+
+  const next = () => {
+
+    if (
+
+      step === 0 &&
+
+      (!d.name ||
+
+        !d.location ||
+
+        !d.startAt ||
+
+        !d.endAt ||
+
+        !d.maxCapacity ||
+
+        (!d.organizationId && !d.newOrganizationName))
+
+    )
+
+      return toast.error("Completa los datos obligatorios del evento.");
+
+    if (step === 0 && new Date(d.endAt) <= new Date(d.startAt))
+
+      return toast.error("La fecha de fin debe ser posterior al inicio.");
+
+    if (
+
+      step === 1 &&
+
+      (d.ticketTypes.some((t) => !t.name || !t.quota || t.price === "") ||
+
+        d.ticketTypes.reduce((n, t) => n + Number(t.quota), 0) >
+
+          Number(d.maxCapacity))
+
+    )
+
+      return toast.error(
+
+        "Revisa nombres, precios y cupos; la suma no puede superar el aforo.",
+
+      );
+
+    if (
+
+      step === 2 &&
+
+      d.accessMode === "PHYSICAL_WRISTBAND" &&
+
+      !d.wristbandCutoffAt
+
+    )
+
+      return toast.error("Indica el límite de manilla física.");
+
+    if (step === 2 && d.accessMode === "PHYSICAL_WRISTBAND" && new Date(d.wristbandCutoffAt) > new Date(d.endAt))
+
+      return toast.error("El límite de manilla debe ser anterior al fin del evento.");
+
+    setStep(step + 1);
+
+  };
+
+  return (
+
+    <AppShell>
+
+      <div className="s2-page">
+
+        <Link className="s2-back" to="/admin/events">
+
+          <ArrowLeft size={17} /> Mis eventos
+
+        </Link>
+
+        <header className="s2-heading">
+
+          <div>
+
+            <span>
+
+              NUEVA EXPERIENCIA / {String(step + 1).padStart(2, "0")} DE 06
+
+            </span>
+
+            <h1>Crear evento</h1>
+
+            <p>
+
+              Los datos se guardan al confirmar. El evento comenzará en estado
+
+              PROGRAMADO.
+
+            </p>
+
+          </div>
+
+        </header>
+
+        <div className="s2-steps">
+
+          {steps.map((s, i) => (
+
+            <button
+
+              key={s}
+
+              type="button"
+
+              className={i === step ? "active" : ""}
+
+              onClick={() => i < step && setStep(i)}
+
+            >
+
+              <b>{i + 1}</b>
+
+              <span>{s}</span>
+
+            </button>
+
+          ))}
+
+        </div>
+
+        <div className="s2-panel">
+
+          {step === 0 && (
+
+            <div className="s2-form-grid">
+
+              {input(
+
+                "Nombre del evento",
+
+                d.name,
+
+                (v) => set("name", v),
+
+                "text",
+
+                true,
+
+              )}
+
+              {input(
+
+                "Ubicación",
+
+                d.location,
+
+                (v) => set("location", v),
+
+                "text",
+
+                true,
+
+              )}
+
+              <label className="s2-field s2-wide">
+
+                <span>Descripción</span>
+
+                <textarea
+
+                  value={d.description}
+
+                  onChange={(e) => set("description", e.target.value)}
+
+                />
+
+              </label>
+
+              {select(
+
+                "Organizador existente",
+
+                d.organizationId,
+
+                (v) => {
+
+                  set("organizationId", v);
+
+                  set("newOrganizationName", "");
+
+                },
+
+                catalogs?.organizations.map((o) => ({
+
+                  value: o.id,
+
+                  label: o.name,
+
+                })) || [],
+
+              )}
+
+              {input(
+
+                "O registra un organizador nuevo",
+
+                d.newOrganizationName,
+
+                (v) => {
+
+                  set("newOrganizationName", v);
+
+                  set("organizationId", "");
+
+                },
+
+              )}
+
+              {input(
+
+                "Inicio",
+
+                d.startAt,
+
+                (v) => set("startAt", v),
+
+                "datetime-local",
+
+                true,
+
+              )}
+
+              {input(
+
+                "Fin",
+
+                d.endAt,
+
+                (v) => set("endAt", v),
+
+                "datetime-local",
+
+                true,
+
+              )}
+
+              {input(
+
+                "Aforo máximo",
+
+                d.maxCapacity,
+
+                (v) => set("maxCapacity", v),
+
+                "number",
+
+                true,
+
+              )}
+
+              {input(
+
+                "Color principal",
+
+                d.primaryColor,
+
+                (v) => set("primaryColor", v),
+
+                "color",
+
+              )}
+
+              {input(
+
+                "Color de acento",
+
+                d.accentColor,
+
+                (v) => set("accentColor", v),
+
+                "color",
+
+              )}
+
+              <label className="s2-field">
+
+                <span>Logo (JPEG, PNG, WEBP)</span>
+
+                <input
+
+                  type="file"
+
+                  accept="image/jpeg,image/png,image/webp"
+
+                  onChange={(e) => setLogo(e.target.files?.[0])}
+
+                />
+
+              </label>
+
+              <label className="s2-field">
+
+                <span>Banner (JPEG, PNG, WEBP)</span>
+
+                <input
+
+                  type="file"
+
+                  accept="image/jpeg,image/png,image/webp"
+
+                  onChange={(e) => setBanner(e.target.files?.[0])}
+
+                />
+
+              </label>
+
+            </div>
+
+          )}
+
+          {step === 1 && (
+
+            <div className="s2-stack">
+
+              <p>
+
+                Define cupos por tipo. La suma debe ser menor o igual al aforo
+
+                de {d.maxCapacity || "—"} personas.
+
+              </p>
+
+              {d.ticketTypes.map((t, i) => (
+
+                <div className="s2-line" key={i}>
+
+                  {input("Tipo", t.name, (v) =>
+
+                    set(
+
+                      "ticketTypes",
+
+                      d.ticketTypes.map((x, j) =>
+
+                        j === i ? { ...x, name: v } : x,
+
+                      ),
+
+                    ),
+
+                  )}
+
+                  {input(
+
+                    "Precio (Bs)",
+
+                    t.price,
+
+                    (v) =>
+
+                      set(
+
+                        "ticketTypes",
+
+                        d.ticketTypes.map((x, j) =>
+
+                          j === i ? { ...x, price: v } : x,
+
+                        ),
+
+                      ),
+
+                    "number",
+
+                  )}
+
+                  {input(
+
+                    "Cupo",
+
+                    t.quota,
+
+                    (v) =>
+
+                      set(
+
+                        "ticketTypes",
+
+                        d.ticketTypes.map((x, j) =>
+
+                          j === i ? { ...x, quota: v } : x,
+
+                        ),
+
+                      ),
+
+                    "number",
+
+                  )}
+
+                  <button
+
+                    type="button"
+
+                    className="s2-icon"
+
+                    onClick={() =>
+
+                      set(
+
+                        "ticketTypes",
+
+                        d.ticketTypes.filter((_, j) => j !== i),
+
+                      )
+
+                    }
+
+                    disabled={d.ticketTypes.length === 1}
+
+                  >
+
+                    <XCircle />
+
+                  </button>
+
+                </div>
+
+              ))}
+
+              <button
+
+                type="button"
+
+                className="s2-outline"
+
+                onClick={() =>
+
+                  set("ticketTypes", [
+
+                    ...d.ticketTypes,
+
+                    {
+
+                      name: "",
+
+                      description: "",
+
+                      price: "",
+
+                      quota: "",
+
+                      isActive: true,
+
+                    },
+
+                  ])
+
+                }
+
+              >
+
+                <Plus size={17} /> Agregar tipo
+
+              </button>
+
+            </div>
+
+          )}
+
+          {step === 2 && (
+
+            <div className="s2-form-grid">
+
+              {select(
+
+                "Modalidad prevista",
+
+                d.accessMode,
+
+                (v) => set("accessMode", v),
+
+                [
+
+                  { value: "VIRTUAL_QR", label: "Virtual" },
+
+                  { value: "PHYSICAL_WRISTBAND", label: "Manilla física" },
+
+                ],
+
+              )}
+
+              {d.accessMode === "PHYSICAL_WRISTBAND" &&
+
+                input(
+
+                  "Límite para manilla física",
+
+                  d.wristbandCutoffAt,
+
+                  (v) => set("wristbandCutoffAt", v),
+
+                  "datetime-local",
+
+                  true,
+
+                )}
+
+              <p className="s2-wide s2-note">
+
+                Las entradas físicas aprobadas antes del límite reciben manilla.
+
+                Las aprobadas después reciben un QR virtual.
+
+              </p>
+
+            </div>
+
+          )}
+
+          {step === 3 && (
+
+            <div className="s2-stack">
+
+              <p>
+
+                Selecciona negocios y las tiendas específicas que participarán.
+
+              </p>
+
+              {catalogs?.businesses.map((b) => (
+
+                <div className="s2-choice" key={b.id}>
+
+                  <label>
+
+                    <input
+
+                      type="checkbox"
+
+                      checked={d.businessIds.includes(b.id)}
+
+                      onChange={(e) => {
+
+                        set(
+
+                          "businessIds",
+
+                          e.target.checked
+
+                            ? [...d.businessIds, b.id]
+
+                            : d.businessIds.filter((x) => x !== b.id),
+
+                        );
+
+                        if (!e.target.checked)
+
+                          set(
+
+                            "storeIds",
+
+                            d.storeIds.filter(
+
+                              (id) => !b.stores.some((s) => s.id === id),
+
+                            ),
+
+                          );
+
+                      }}
+
+                    />
+
+                    {b.name}
+
+                  </label>
+
+                  {d.businessIds.includes(b.id) && (
+
+                    <div className="s2-checks">
+
+                      {b.stores.map((s) => (
+
+                        <label key={s.id}>
+
+                          <input
+
+                            type="checkbox"
+
+                            checked={d.storeIds.includes(s.id)}
+
+                            onChange={(e) =>
+
+                              set(
+
+                                "storeIds",
+
+                                e.target.checked
+
+                                  ? [...d.storeIds, s.id]
+
+                                  : d.storeIds.filter((x) => x !== s.id),
+
+                              )
+
+                            }
+
+                          />
+
+                          {s.name}
+
+                        </label>
+
+                      ))}
+
+                    </div>
+
+                  )}
+
+                </div>
+
+              ))}
+
+              {!catalogs?.businesses.length && (
+
+                <p>No hay negocios registrados todavía.</p>
+
+              )}
+
+            </div>
+
+          )}
+
+          {step === 4 && (
+
+            <div className="s2-stack">
+
+              <p>
+
+                Asigna cuentas existentes. Las asignaciones pueden ajustarse
+
+                después.
+
+              </p>
+
+              {select(
+
+                "Representante del organizador",
+
+                d.organizerUserIds[0] || "",
+
+                (v) => set("organizerUserIds", v ? [v] : []),
+
+                catalogs?.users.map((u) => ({
+
+                  value: u.id,
+
+                  label: `${u.first_name} ${u.last_name} · ${u.email}`,
+
+                })) || [],
+
+              )}
+
+              {d.staff.map((s, i) => (
+
+                <div className="s2-line" key={i}>
+
+                  {select(
+
+                    "Cuenta",
+
+                    s.userId,
+
+                    (v) =>
+
+                      set(
+
+                        "staff",
+
+                        d.staff.map((x, j) =>
+
+                          j === i ? { ...x, userId: v } : x,
+
+                        ),
+
+                      ),
+
+                    catalogs?.users.map((u) => ({
+
+                      value: u.id,
+
+                      label: `${u.first_name} ${u.last_name}`,
+
+                    })) || [],
+
+                  )}
+
+                  {select(
+
+                    "Rol",
+
+                    s.role,
+
+                    (v) =>
+
+                      set(
+
+                        "staff",
+
+                        d.staff.map((x, j) =>
+
+                          j === i
+
+                            ? {
+
+                                ...x,
+
+                                role: v,
+
+                                scope: v === "SUPERVISOR" ? "ACCESOS" : "",
+
+                              }
+
+                            : x,
+
+                        ),
+
+                      ),
+
+                    [
+
+                      { value: "SUPERVISOR", label: "Supervisor" },
+
+                      { value: "RECARGADOR", label: "Recargador" },
+
+                      { value: "REFUND_OPERATOR", label: "Devoluciones" },
+
+                    ],
+
+                  )}
+
+                  {s.role === "SUPERVISOR" &&
+
+                    select(
+
+                      "Especialidad",
+
+                      s.scope,
+
+                      (v) =>
+
+                        set(
+
+                          "staff",
+
+                          d.staff.map((x, j) =>
+
+                            j === i ? { ...x, scope: v } : x,
+
+                          ),
+
+                        ),
+
+                      [
+
+                        { value: "ACCESOS", label: "Accesos" },
+
+                        { value: "MANILLAS", label: "Manillas" },
+
+                      ],
+
+                    )}
+
+                  <button
+
+                    type="button"
+
+                    className="s2-icon"
+
+                    onClick={() =>
+
+                      set(
+
+                        "staff",
+
+                        d.staff.filter((_, j) => j !== i),
+
+                      )
+
+                    }
+
+                  >
+
+                    <XCircle />
+
+                  </button>
+
+                </div>
+
+              ))}
+
+              <button
+
+                type="button"
+
+                className="s2-outline"
+
+                onClick={() =>
+
+                  set("staff", [
+
+                    ...d.staff,
+
+                    { userId: "", role: "SUPERVISOR", scope: "ACCESOS" },
+
+                  ])
+
+                }
+
+              >
+
+                <Plus size={17} /> Agregar personal
+
+              </button>
+
+            </div>
+
+          )}
+
+          {step === 5 && (
+
+            <div className="s2-preview">
+
+              <Badge>PROGRAMADO</Badge>
+
+              <h2>{d.name}</h2>
+
+              <p>{d.description}</p>
+
+              <div className="s2-facts">
+
+                <span>
+
+                  <CalendarDays size={17} />
+
+                  {d.startAt && date(d.startAt)}
+
+                </span>
+
+                <span>
+
+                  <MapPin size={17} />
+
+                  {d.location}
+
+                </span>
+
+                <span>
+
+                  <Users size={17} />
+
+                  Aforo {d.maxCapacity}
+
+                </span>
+
+              </div>
+
+              <hr />
+
+              <p>
+
+                Organizador:{" "}
+
+                {d.newOrganizationName ||
+
+                  catalogs?.organizations.find((o) => o.id === d.organizationId)
+
+                    ?.name}
+
+              </p>
+
+              <p>
+
+                Acceso: {stamp(d.accessMode)} · {d.ticketTypes.length} tipo(s) ·{" "}
+
+                {d.businessIds.length} negocio(s) · {d.staff.length}{" "}
+
+                operador(es)
+
+              </p>
+
+            </div>
+
+          )}
+
+        </div>
+
+        <div className="s2-actions">
+
+          <button
+
+            type="button"
+
+            className="s2-outline"
+
+            onClick={() => (step ? setStep(step - 1) : nav("/admin/events"))}
+
+          >
+
+            {step ? "Anterior" : "Cancelar"}
+
+          </button>
+
+          {step < 5 ? (
+
+            <button type="button" className="button" onClick={next}>
+
+              Continuar <ArrowRight size={17} />
+
+            </button>
+
+          ) : (
+
+            <button
+
+              type="button"
+
+              className="button"
+
+              disabled={create.isPending}
+
+              onClick={() => {
+
+                if (!d.staff.every((s) => s.userId))
+
+                  return toast.error("Selecciona la cuenta de cada operador.");
+
+                create.mutate();
+
+              }}
+
+            >
+
+              {create.isPending ? "Guardando…" : "Confirmar y crear"}
+
+            </button>
+
+          )}
+
+        </div>
+
+      </div>
+
+    </AppShell>
+
+  );
+
+}
+
+
+
+
+
+export function AdminEvents() {
   const { data: session } = useCurrentUser();
-  const nav = useNavigate();
-  const [step, setStep] = useState(0);
-  const [d, setD] = useState<Draft>(emptyDraft);
-  const [logo, setLogo] = useState<File>();
-  const [banner, setBanner] = useState<File>();
-  const q = useQueryClient();
-  const { data: catalogs } = useQuery({
-    queryKey: ["management", "catalogs"],
-    queryFn: () => api<Catalogs>("/management/catalogs"),
-  });
-  const create = useMutation({
-    mutationFn: async () => {
-      const logoAssetId = logo ? (await upload(logo)).id : undefined;
-      const bannerAssetId = banner ? (await upload(banner)).id : undefined;
-      return api<Event>("/management/events", {
-        method: "POST",
-        body: JSON.stringify({
-          name: d.name,
-          description: d.description,
-          organizationId: d.organizationId || undefined,
-          newOrganization: d.newOrganizationName
-            ? { name: d.newOrganizationName }
-            : undefined,
-          startAt: iso(d.startAt),
-          endAt: iso(d.endAt),
-          location: d.location,
-          maxCapacity: Number(d.maxCapacity),
-          accessMode: d.accessMode,
-          wristbandCutoffAt:
-            d.accessMode === "PHYSICAL_WRISTBAND"
-              ? iso(d.wristbandCutoffAt)
-              : undefined,
-          primaryColor: d.primaryColor,
-          accentColor: d.accentColor,
-          logoAssetId,
-          bannerAssetId,
-          ticketTypes: d.ticketTypes.map((t) => ({
-            name: t.name,
-            description: t.description,
-            price: Number(t.price),
-            quota: Number(t.quota),
-            isActive: t.isActive,
-          })),
-          businessIds: d.businessIds,
-          storeIds: d.storeIds,
-          staff: d.staff.map((s) => ({
-            userId: s.userId,
-            role: s.role,
-            scope: s.role === "SUPERVISOR" ? s.scope : undefined,
-          })),
-          organizerUserIds: d.organizerUserIds,
-        }),
-      });
-    },
-    onSuccess: (e) => {
-      q.invalidateQueries({ queryKey: ["management", "events"] });
-      toast.success("Evento programado.");
-      nav(`/admin/events/${e.id}`);
-    },
-    onError: (e) => toast.error(error(e)),
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["management", "events", status, search],
+    queryFn: () =>
+      api<Event[]>(
+        `/management/events?status=${encodeURIComponent(status)}&search=${encodeURIComponent(search)}`,
+      ),
+    enabled: session?.user.globalRole === "ADMIN",
   });
   if (session && session.user.globalRole !== "ADMIN")
     return <Navigate to={session.homeRoute} />;
-  const set = (key: keyof Draft, value: any) =>
-    setD((v) => ({ ...v, [key]: value }));
-  const steps = [
-    "Información",
-    "Entradas",
-    "Acceso",
-    "Negocios",
-    "Personal",
-    "Confirmación",
-  ];
-  const next = () => {
-    if (
-      step === 0 &&
-      (!d.name ||
-        !d.location ||
-        !d.startAt ||
-        !d.endAt ||
-        !d.maxCapacity ||
-        (!d.organizationId && !d.newOrganizationName))
-    )
-      return toast.error("Completa los datos obligatorios del evento.");
-    if (step === 0 && new Date(d.endAt) <= new Date(d.startAt))
-      return toast.error("La fecha de fin debe ser posterior al inicio.");
-    if (
-      step === 1 &&
-      (d.ticketTypes.some((t) => !t.name || !t.quota || t.price === "") ||
-        d.ticketTypes.reduce((n, t) => n + Number(t.quota), 0) >
-          Number(d.maxCapacity))
-    )
-      return toast.error(
-        "Revisa nombres, precios y cupos; la suma no puede superar el aforo.",
-      );
-    if (
-      step === 2 &&
-      d.accessMode === "PHYSICAL_WRISTBAND" &&
-      !d.wristbandCutoffAt
-    )
-      return toast.error("Indica el límite de manilla física.");
-    if (step === 2 && d.accessMode === "PHYSICAL_WRISTBAND" && new Date(d.wristbandCutoffAt) > new Date(d.endAt))
-      return toast.error("El límite de manilla debe ser anterior al fin del evento.");
-    setStep(step + 1);
-  };
   return (
     <AppShell>
       <div className="s2-page">
-        <Link className="s2-back" to="/admin/events">
-          <ArrowLeft size={17} /> Mis eventos
-        </Link>
         <header className="s2-heading">
           <div>
-            <span>
-              NUEVA EXPERIENCIA / {String(step + 1).padStart(2, "0")} DE 06
-            </span>
-            <h1>Crear evento</h1>
-            <p>
-              Los datos se guardan al confirmar. El evento comenzará en estado
-              PROGRAMADO.
-            </p>
+            <span>ADMINISTRACIÓN / EVENTOS</span>
+            <h1>Mis eventos</h1>
+            <p>Controla cada experiencia desde su propio espacio.</p>
           </div>
+          <Link className="button" to="/admin/events/new">
+            <Plus size={18} /> Crear evento
+          </Link>
         </header>
-        <div className="s2-steps">
-          {steps.map((s, i) => (
-            <button
-              key={s}
-              type="button"
-              className={i === step ? "active" : ""}
-              onClick={() => i < step && setStep(i)}
-            >
-              <b>{i + 1}</b>
-              <span>{s}</span>
-            </button>
-          ))}
-        </div>
-        <div className="s2-panel">
-          {step === 0 && (
-            <div className="s2-form-grid">
-              {input(
-                "Nombre del evento",
-                d.name,
-                (v) => set("name", v),
-                "text",
-                true,
-              )}
-              {input(
-                "Ubicación",
-                d.location,
-                (v) => set("location", v),
-                "text",
-                true,
-              )}
-              <label className="s2-field s2-wide">
-                <span>Descripción</span>
-                <textarea
-                  value={d.description}
-                  onChange={(e) => set("description", e.target.value)}
-                />
-              </label>
-              {select(
-                "Organizador existente",
-                d.organizationId,
-                (v) => {
-                  set("organizationId", v);
-                  set("newOrganizationName", "");
-                },
-                catalogs?.organizations.map((o) => ({
-                  value: o.id,
-                  label: o.name,
-                })) || [],
-              )}
-              {input(
-                "O registra un organizador nuevo",
-                d.newOrganizationName,
-                (v) => {
-                  set("newOrganizationName", v);
-                  set("organizationId", "");
-                },
-              )}
-              {input(
-                "Inicio",
-                d.startAt,
-                (v) => set("startAt", v),
-                "datetime-local",
-                true,
-              )}
-              {input(
-                "Fin",
-                d.endAt,
-                (v) => set("endAt", v),
-                "datetime-local",
-                true,
-              )}
-              {input(
-                "Aforo máximo",
-                d.maxCapacity,
-                (v) => set("maxCapacity", v),
-                "number",
-                true,
-              )}
-              {input(
-                "Color principal",
-                d.primaryColor,
-                (v) => set("primaryColor", v),
-                "color",
-              )}
-              {input(
-                "Color de acento",
-                d.accentColor,
-                (v) => set("accentColor", v),
-                "color",
-              )}
-              <label className="s2-field">
-                <span>Logo (JPEG, PNG, WEBP)</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => setLogo(e.target.files?.[0])}
-                />
-              </label>
-              <label className="s2-field">
-                <span>Banner (JPEG, PNG, WEBP)</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => setBanner(e.target.files?.[0])}
-                />
-              </label>
-            </div>
-          )}
-          {step === 1 && (
-            <div className="s2-stack">
-              <p>
-                Define cupos por tipo. La suma debe ser menor o igual al aforo
-                de {d.maxCapacity || "—"} personas.
-              </p>
-              {d.ticketTypes.map((t, i) => (
-                <div className="s2-line" key={i}>
-                  {input("Tipo", t.name, (v) =>
-                    set(
-                      "ticketTypes",
-                      d.ticketTypes.map((x, j) =>
-                        j === i ? { ...x, name: v } : x,
-                      ),
-                    ),
-                  )}
-                  {input(
-                    "Precio (Bs)",
-                    t.price,
-                    (v) =>
-                      set(
-                        "ticketTypes",
-                        d.ticketTypes.map((x, j) =>
-                          j === i ? { ...x, price: v } : x,
-                        ),
-                      ),
-                    "number",
-                  )}
-                  {input(
-                    "Cupo",
-                    t.quota,
-                    (v) =>
-                      set(
-                        "ticketTypes",
-                        d.ticketTypes.map((x, j) =>
-                          j === i ? { ...x, quota: v } : x,
-                        ),
-                      ),
-                    "number",
-                  )}
-                  <button
-                    type="button"
-                    className="s2-icon"
-                    onClick={() =>
-                      set(
-                        "ticketTypes",
-                        d.ticketTypes.filter((_, j) => j !== i),
-                      )
-                    }
-                    disabled={d.ticketTypes.length === 1}
-                  >
-                    <XCircle />
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                className="s2-outline"
-                onClick={() =>
-                  set("ticketTypes", [
-                    ...d.ticketTypes,
-                    {
-                      name: "",
-                      description: "",
-                      price: "",
-                      quota: "",
-                      isActive: true,
-                    },
-                  ])
-                }
-              >
-                <Plus size={17} /> Agregar tipo
-              </button>
-            </div>
-          )}
-          {step === 2 && (
-            <div className="s2-form-grid">
-              {select(
-                "Modalidad prevista",
-                d.accessMode,
-                (v) => set("accessMode", v),
-                [
-                  { value: "VIRTUAL_QR", label: "Virtual" },
-                  { value: "PHYSICAL_WRISTBAND", label: "Manilla física" },
-                ],
-              )}
-              {d.accessMode === "PHYSICAL_WRISTBAND" &&
-                input(
-                  "Límite para manilla física",
-                  d.wristbandCutoffAt,
-                  (v) => set("wristbandCutoffAt", v),
-                  "datetime-local",
-                  true,
-                )}
-              <p className="s2-wide s2-note">
-                Las entradas físicas aprobadas antes del límite reciben manilla.
-                Las aprobadas después reciben un QR virtual.
-              </p>
-            </div>
-          )}
-          {step === 3 && (
-            <div className="s2-stack">
-              <p>
-                Selecciona negocios y las tiendas específicas que participarán.
-              </p>
-              {catalogs?.businesses.map((b) => (
-                <div className="s2-choice" key={b.id}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={d.businessIds.includes(b.id)}
-                      onChange={(e) => {
-                        set(
-                          "businessIds",
-                          e.target.checked
-                            ? [...d.businessIds, b.id]
-                            : d.businessIds.filter((x) => x !== b.id),
-                        );
-                        if (!e.target.checked)
-                          set(
-                            "storeIds",
-                            d.storeIds.filter(
-                              (id) => !b.stores.some((s) => s.id === id),
-                            ),
-                          );
-                      }}
-                    />
-                    {b.name}
-                  </label>
-                  {d.businessIds.includes(b.id) && (
-                    <div className="s2-checks">
-                      {b.stores.map((s) => (
-                        <label key={s.id}>
-                          <input
-                            type="checkbox"
-                            checked={d.storeIds.includes(s.id)}
-                            onChange={(e) =>
-                              set(
-                                "storeIds",
-                                e.target.checked
-                                  ? [...d.storeIds, s.id]
-                                  : d.storeIds.filter((x) => x !== s.id),
-                              )
-                            }
-                          />
-                          {s.name}
-                        </label>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-              {!catalogs?.businesses.length && (
-                <p>No hay negocios registrados todavía.</p>
-              )}
-            </div>
-          )}
-          {step === 4 && (
-            <div className="s2-stack">
-              <p>
-                Asigna cuentas existentes. Las asignaciones pueden ajustarse
-                después.
-              </p>
-              {select(
-                "Representante del organizador",
-                d.organizerUserIds[0] || "",
-                (v) => set("organizerUserIds", v ? [v] : []),
-                catalogs?.users.map((u) => ({
-                  value: u.id,
-                  label: `${u.first_name} ${u.last_name} · ${u.email}`,
-                })) || [],
-              )}
-              {d.staff.map((s, i) => (
-                <div className="s2-line" key={i}>
-                  {select(
-                    "Cuenta",
-                    s.userId,
-                    (v) =>
-                      set(
-                        "staff",
-                        d.staff.map((x, j) =>
-                          j === i ? { ...x, userId: v } : x,
-                        ),
-                      ),
-                    catalogs?.users.map((u) => ({
-                      value: u.id,
-                      label: `${u.first_name} ${u.last_name}`,
-                    })) || [],
-                  )}
-                  {select(
-                    "Rol",
-                    s.role,
-                    (v) =>
-                      set(
-                        "staff",
-                        d.staff.map((x, j) =>
-                          j === i
-                            ? {
-                                ...x,
-                                role: v,
-                                scope: v === "SUPERVISOR" ? "ACCESOS" : "",
-                              }
-                            : x,
-                        ),
-                      ),
-                    [
-                      { value: "SUPERVISOR", label: "Supervisor" },
-                      { value: "RECARGADOR", label: "Recargador" },
-                      { value: "REFUND_OPERATOR", label: "Devoluciones" },
-                    ],
-                  )}
-                  {s.role === "SUPERVISOR" &&
-                    select(
-                      "Especialidad",
-                      s.scope,
-                      (v) =>
-                        set(
-                          "staff",
-                          d.staff.map((x, j) =>
-                            j === i ? { ...x, scope: v } : x,
-                          ),
-                        ),
-                      [
-                        { value: "ACCESOS", label: "Accesos" },
-                        { value: "MANILLAS", label: "Manillas" },
-                      ],
-                    )}
-                  <button
-                    type="button"
-                    className="s2-icon"
-                    onClick={() =>
-                      set(
-                        "staff",
-                        d.staff.filter((_, j) => j !== i),
-                      )
-                    }
-                  >
-                    <XCircle />
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                className="s2-outline"
-                onClick={() =>
-                  set("staff", [
-                    ...d.staff,
-                    { userId: "", role: "SUPERVISOR", scope: "ACCESOS" },
-                  ])
-                }
-              >
-                <Plus size={17} /> Agregar personal
-              </button>
-            </div>
-          )}
-          {step === 5 && (
-            <div className="s2-preview">
-              <Badge>PROGRAMADO</Badge>
-              <h2>{d.name}</h2>
-              <p>{d.description}</p>
-              <div className="s2-facts">
-                <span>
-                  <CalendarDays size={17} />
-                  {d.startAt && date(d.startAt)}
-                </span>
-                <span>
-                  <MapPin size={17} />
-                  {d.location}
-                </span>
-                <span>
-                  <Users size={17} />
-                  Aforo {d.maxCapacity}
-                </span>
-              </div>
-              <hr />
-              <p>
-                Organizador:{" "}
-                {d.newOrganizationName ||
-                  catalogs?.organizations.find((o) => o.id === d.organizationId)
-                    ?.name}
-              </p>
-              <p>
-                Acceso: {stamp(d.accessMode)} · {d.ticketTypes.length} tipo(s) ·{" "}
-                {d.businessIds.length} negocio(s) · {d.staff.length}{" "}
-                operador(es)
-              </p>
-            </div>
+        <div className="s2-toolbar">
+          {input("Buscar evento", search, setSearch)}
+          {select(
+            "Estado",
+            status,
+            setStatus,
+            ["PROGRAMADO", "ACTIVO", "FINALIZADO", "CANCELADO"].map((x) => ({
+              value: x,
+              label: x,
+            })),
           )}
         </div>
-        <div className="s2-actions">
-          <button
-            type="button"
-            className="s2-outline"
-            onClick={() => (step ? setStep(step - 1) : nav("/admin/events"))}
-          >
-            {step ? "Anterior" : "Cancelar"}
-          </button>
-          {step < 5 ? (
-            <button type="button" className="button" onClick={next}>
-              Continuar <ArrowRight size={17} />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="button"
-              disabled={create.isPending}
-              onClick={() => {
-                if (!d.staff.every((s) => s.userId))
-                  return toast.error("Selecciona la cuenta de cada operador.");
-                create.mutate();
-              }}
-            >
-              {create.isPending ? "Guardando…" : "Confirmar y crear"}
-            </button>
-          )}
-        </div>
+        {isLoading ? (
+          <State />
+        ) : isError ? (
+          <State type="error">No se pudieron cargar los eventos.</State>
+        ) : !data?.length ? (
+          <State type="empty">No hay eventos para estos filtros.</State>
+        ) : (
+          <div className="s2-event-grid">
+            {data.map((e) => (
+              <article className="s2-card" key={e.id}>
+                <Badge>{e.status}</Badge>
+                <h2>{e.name}</h2>
+                <p>{e.organizations.name}</p>
+                <div className="s2-facts">
+                  <span>
+                    <CalendarDays size={16} />
+                    {date(e.start_at)}
+                  </span>
+                  <span>
+                    <MapPin size={16} />
+                    {e.location || "Sin ubicación"}
+                  </span>
+                  <span>
+                    <Users size={16} />
+                    Aforo {e.max_capacity}
+                  </span>
+                  <span><Ticket size={16} />{stamp(e.access_mode)}</span>
+                </div>
+                <Link to={`/admin/events/${e.id}`}>
+                  Gestionar evento <ArrowRight size={17} />
+                </Link>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </AppShell>
   );

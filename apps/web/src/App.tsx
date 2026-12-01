@@ -6,7 +6,7 @@ import { About, Contact } from "./pages/StaticPages";
 import { Forgot, Login, Register, Reset } from "./pages/AuthPages";
 import { Dashboard, SelectEvent } from "./pages/Dashboards";
 import Profile from "./pages/Profile";
-import { EventWizard } from "./pages/EventWizard";
+import { AdminEvents, EventWizard } from "./pages/EventWizard";
 import { ProtectedRoute, RoleGuard } from "./components/ProtectedRoute";
 const privateRoute = (path: string) => <ProtectedRoute><RoleGuard path={path}><Dashboard path={path} /></RoleGuard></ProtectedRoute>;
 const protectedPage = (page: ReactNode) => <ProtectedRoute allowSelection={false}>{page}</ProtectedRoute>;
@@ -33,6 +33,7 @@ export default function App() {
       <Route path="/helper" element={privateRoute("/helper")} />
       <Route path="/refunds" element={privateRoute("/refunds")} />
       <Route path="/profile" element={protectedPage(<Profile />)} />
+      <Route path="/admin/events" element={protectedPage(<AdminEvents />)} />
       <Route path="/admin/events/new" element={protectedPage(<EventWizard />)} />
       <Route path="/mi-cuenta" element={protectedPage(<Profile />)} />
       <Route path="/select-event" element={protectedPage(<SelectEvent />)} />
