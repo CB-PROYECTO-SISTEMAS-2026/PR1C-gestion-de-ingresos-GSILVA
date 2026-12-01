@@ -13,6 +13,7 @@ vi.mock('./pages/StaticPages', () => ({
   Contact: () => <div>Contacto</div>,
 }));
 vi.mock('./pages/AuthPages', () => ({
+  Login: () => <div>Iniciar sesión</div>,
   Forgot: () => <div>Recuperar contraseña</div>,
   Reset: () => <div>Restablecer contraseña</div>,
 }));
