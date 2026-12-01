@@ -1625,11 +1625,15 @@ export function EventWorkspace() {
   const [typePrice, setTypePrice] = useState("0");
   const [typeQuota, setTypeQuota] = useState("1");
   const [typeDescription, setTypeDescription] = useState("");
+  const [staffUserId, setStaffUserId] = useState("");
+  const [staffRole, setStaffRole] = useState("SUPERVISOR");
+  const [staffScope, setStaffScope] = useState("ACCESOS");
   const { data: event, isLoading, isError } = useQuery({
     queryKey: ["management", "event", eventId],
     queryFn: () => api<Event>(`/management/events/${eventId}`),
     enabled: !!eventId,
   });
+  const { data: catalogs } = useQuery({ queryKey: ["management", "catalogs"], queryFn: () => api<Catalogs>("/management/catalogs") });
   const saveType = useMutation({
     mutationFn: () => api(`/management/events/${eventId}/ticket-types${typeId ? `/${typeId}` : ""}`, {
       method: typeId ? "PATCH" : "POST",
@@ -1640,6 +1644,16 @@ export function EventWorkspace() {
   });
   const disableType = useMutation({
     mutationFn: (id: string) => api(`/management/events/${eventId}/ticket-types/${id}`, { method: "DELETE" }),
+    onSuccess: () => q.invalidateQueries({ queryKey: ["management", "event", eventId] }),
+    onError: (e) => toast.error(error(e)),
+  });
+  const addStaff = useMutation({
+    mutationFn: () => api(`/management/events/${eventId}/staff`, { method: "POST", body: JSON.stringify({ userId: staffUserId, role: staffRole, ...(staffRole === "SUPERVISOR" ? { scope: staffScope } : {}) }) }),
+    onSuccess: async () => { await q.invalidateQueries({ queryKey: ["management", "event", eventId] }); setStaffUserId(""); toast.success("Personal asignado al evento."); },
+    onError: (e) => toast.error(error(e)),
+  });
+  const endStaff = useMutation({
+    mutationFn: (id: string) => api(`/management/events/${eventId}/staff/${id}`, { method: "DELETE" }),
     onSuccess: () => q.invalidateQueries({ queryKey: ["management", "event", eventId] }),
     onError: (e) => toast.error(error(e)),
   });
@@ -1664,6 +1678,18 @@ export function EventWorkspace() {
         <label className="s2-field"><span>Cantidad disponible</span><input required type="number" min="1" max={event.max_capacity} value={typeQuota} onChange={(e) => setTypeQuota(e.target.value)} /></label>
         <label className="s2-field"><span>Descripción</span><input value={typeDescription} onChange={(e) => setTypeDescription(e.target.value)} /></label>
         <button className="button" disabled={saveType.isPending}>{typeId ? "Guardar cambios" : "Agregar tipo"}</button>
+      </form>
+    </section>
+    <section className="s2-card"><h2>Personal del evento</h2>
+      {event.event_assignments.filter((a) => a.status === "ACTIVA").map((a) => <article className="s2-facts" key={a.id}>
+        <span>{a.users.first_name} {a.users.last_name} · {stamp(a.role)}{a.scope ? ` / ${stamp(a.scope)}` : ""}</span>
+        <button className="button button-secondary" type="button" onClick={() => endStaff.mutate(a.id)}>Quitar del evento</button>
+      </article>)}
+      <form className="s2-toolbar" onSubmit={(e) => { e.preventDefault(); addStaff.mutate(); }}>
+        <label className="s2-field"><span>Integrante</span><select required value={staffUserId} onChange={(e) => setStaffUserId(e.target.value)}><option value="">Seleccionar persona</option>{catalogs?.users.map((u) => <option key={u.id} value={u.id}>{u.first_name} {u.last_name} · {u.email}</option>)}</select></label>
+        <label className="s2-field"><span>Función</span><select value={staffRole} onChange={(e) => setStaffRole(e.target.value)}>{["ORGANIZER", "SUPERVISOR", "RECARGADOR", "BUSINESS_USER", "HELPER", "REFUND_OPERATOR"].map((role) => <option key={role} value={role}>{stamp(role)}</option>)}</select></label>
+        {staffRole === "SUPERVISOR" && <label className="s2-field"><span>Especialidad</span><select value={staffScope} onChange={(e) => setStaffScope(e.target.value)}><option value="ACCESOS">Accesos</option><option value="MANILLAS">Manillas</option><option value="AMBOS">Ambos</option></select></label>}
+        <button className="button" disabled={addStaff.isPending}>Asignar personal</button>
       </form>
     </section>
   </main></AppShell>;
