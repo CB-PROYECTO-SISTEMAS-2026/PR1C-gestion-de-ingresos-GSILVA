@@ -9,7 +9,10 @@ vi.mock('./pages/StaticPages', () => ({ About: () => <div>Nosotros</div>, Contac
 vi.mock('./pages/AuthPages', () => ({ Forgot: () => <div>Recuperar</div>, Reset: () => <div>Restablecer</div> }));
 vi.mock('./components/ProtectedRoute', () => ({ ProtectedRoute: ({ children }: { children: React.ReactNode }) => <>{children}</>, RoleGuard: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock('./components/AppShell', () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
-vi.mock('@tanstack/react-query', () => ({ useQuery: () => ({ isLoading: false, isError: false, data: [{ id: '5', name: 'Neon Pulse', description: 'Concierto UMA', start_at: '2027-02-01T20:00:00.000Z', end_at: '2027-02-01T23:00:00.000Z', location: 'La Paz', max_capacity: 300, access_mode: 'VIRTUAL_QR', status: 'PROGRAMADO', organizations: { id: '2', name: 'UMA' } }] }) }));
+vi.mock('@tanstack/react-query', () => ({ useQuery: ({ queryKey }: { queryKey: string[] }) => {
+  const event = { id: '5', name: 'Neon Pulse', description: 'Concierto UMA', start_at: '2027-02-01T20:00:00.000Z', end_at: '2027-02-01T23:00:00.000Z', location: 'La Paz', max_capacity: 300, access_mode: 'VIRTUAL_QR', status: 'PROGRAMADO', organizations: { id: '2', name: 'UMA' } };
+  return { isLoading: false, isError: false, data: queryKey[0] === 'management-events' ? [event] : event };
+} }));
 
 afterEach(cleanup);
 
@@ -22,5 +25,8 @@ describe('listado administrativo de eventos', () => {
     fireEvent.click(screen.getByRole('button', { name: /Neon Pulse/ }));
     expect(screen.getByText('Concierto UMA')).toBeTruthy();
     expect(screen.getByText('Organización')).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: /Abrir espacio del evento/ }));
+    expect(screen.getByText('ESPACIO DEL EVENTO · UMA')).toBeTruthy();
+    expect(screen.getByText('CONTEXTO DE ADMINISTRACIÓN')).toBeTruthy();
   });
 });

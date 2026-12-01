@@ -1377,7 +1377,14 @@ button:focus-visible {
 .event-admin-detail dd { margin: 0; }
 .event-admin-detail a { display: inline-flex; align-items: center; gap: 8px; color: #c9bdff; }
 .event-admin-empty { display: grid; min-height: 300px; place-content: center; justify-items: center; color: var(--dim); text-align: center; }
+.event-workspace-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 28px 0; }
+.event-workspace-grid article { display: grid; gap: 10px; min-height: 150px; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.event-workspace-grid article > svg { color: #b5a5ff; }
+.event-workspace-grid article > span, .event-workspace-grid article > small { color: var(--muted); }
+.event-workspace-grid article > strong { font: 600 19px/1.2 "Space Grotesk"; }
+.event-workspace-back { display: inline-flex; align-items: center; gap: 8px; color: #c9bdff; }
 @media (max-width: 800px) { .event-admin-toolbar, .event-admin-layout { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .event-workspace-grid { grid-template-columns: 1fr; } }
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

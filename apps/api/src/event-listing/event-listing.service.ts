@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
 
@@ -21,6 +21,16 @@ export class EventListingService {
       select: { id: true, name: true, description: true, start_at: true, end_at: true, location: true, max_capacity: true, access_mode: true, status: true, organizations: { select: { id: true, name: true } } },
       orderBy: { start_at: 'asc' },
     }));
+  }
+
+  async detail(session: any, eventId: bigint) {
+    this.assertAdmin(session);
+    const event = await this.prisma.events.findUnique({
+      where: { id: eventId },
+      select: { id: true, name: true, description: true, start_at: true, end_at: true, location: true, max_capacity: true, access_mode: true, status: true, organizations: { select: { id: true, name: true } } },
+    });
+    if (!event) throw new NotFoundException('Evento no encontrado.');
+    return serialize(event);
   }
 
   private assertAdmin(session: any) {
