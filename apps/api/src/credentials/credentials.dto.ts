@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, IsString, Max, Min } from 'class-validator';
+import { IsInt, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class BatchDto {
   @ApiProperty({ minimum: 0, maximum: 500 })
@@ -19,4 +19,10 @@ export class AssignCredentialDto {
   @ApiProperty({ description: 'Token opaco leído del QR físico' })
   @IsString()
   token: string;
+}
+
+export class ReplaceCredentialDto extends AssignCredentialDto {
+  @ApiProperty({ minLength: 3, maxLength: 255 })
+  @IsString() @MinLength(3) @MaxLength(255)
+  reason: string;
 }

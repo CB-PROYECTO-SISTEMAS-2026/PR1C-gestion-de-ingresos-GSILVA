@@ -4,7 +4,7 @@ import type { Response } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../common/current-user.decorator';
 import { idOf } from '../event-management/event-management.service';
-import { AssignCredentialDto, BatchDto } from './credentials.dto';
+import { AssignCredentialDto, BatchDto, ReplaceCredentialDto } from './credentials.dto';
 import { CredentialsService } from './credentials.service';
 
 @ApiTags('Lotes QR físicos')
@@ -41,5 +41,10 @@ export class CredentialsController {
   @Post('management/events/:eventId/wristbands/assign')
   assign(@CurrentUser() session: any, @Param('eventId') eventId: string, @Body() dto: AssignCredentialDto) {
     return this.credentials.assign(session, idOf(eventId), idOf(dto.ticketId), dto.token.trim());
+  }
+
+  @Post('management/events/:eventId/wristbands/replace')
+  replace(@CurrentUser() session: any, @Param('eventId') eventId: string, @Body() dto: ReplaceCredentialDto) {
+    return this.credentials.assign(session, idOf(eventId), idOf(dto.ticketId), dto.token.trim(), dto.reason);
   }
 }

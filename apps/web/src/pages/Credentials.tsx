@@ -15,6 +15,7 @@ type Candidate = {
   beneficiary_name: string | null;
   ticket_types: { name: string };
   users: { id: string; first_name: string; last_name: string; document_number: string | null; media_assets_users_profile_photo_asset_idTomedia_assets?: { url: string } | null };
+  access_credentials: { id: string; public_code: string }[];
 };
 
 export function PhysicalBatches({ eventId }: { eventId: string }) {
@@ -82,6 +83,7 @@ export function WristbandsPage() {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<Candidate>();
   const [token, setToken] = useState('');
+  const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const client = useQueryClient();
   const candidates = useQuery({
@@ -92,13 +94,16 @@ export function WristbandsPage() {
 
   async function assign() {
     if (!selected || !eventId || !token.trim()) return;
+    const replacing = selected.access_credentials.length > 0;
+    if (replacing && reason.trim().length < 3) return toast.error('Indica el motivo de reposición.');
     setBusy(true);
     try {
-      const result = await api<{ publicCode: string }>(`/management/events/${eventId}/wristbands/assign`, {
-        method: 'POST', body: JSON.stringify({ ticketId: selected.id, token: token.trim() }),
+      const result = await api<{ publicCode: string }>(`/management/events/${eventId}/wristbands/${replacing ? 'replace' : 'assign'}`, {
+        method: 'POST', body: JSON.stringify({ ticketId: selected.id, token: token.trim(), ...(replacing ? { reason } : {}) }),
       });
-      toast.success(`Manilla ${result.publicCode} asignada.`);
+      toast.success(replacing ? `Manilla ${result.publicCode} asignada; el QR anterior fue invalidado.` : `Manilla ${result.publicCode} asignada.`);
       setToken('');
+      setReason('');
       setSelected(undefined);
       await client.invalidateQueries({ queryKey: ['wristband-candidates', eventId] });
     } catch (error) { toast.error(message(error)); }
@@ -111,7 +116,7 @@ export function WristbandsPage() {
     {adminEvents.isLoading && <State />}
     {adminEvents.isError ? <State type="error">No se pudieron cargar los eventos.</State> : !adminEvents.isLoading && !availableEvents.length && <State type="empty">No tienes eventos disponibles para asignar manillas.</State>}
     <label className="s2-field"><span>Busca por nombre, correo o CI</span><input value={search} disabled={!eventId} onChange={(event) => { setSearch(event.target.value); setSelected(undefined); }} placeholder={eventId ? 'Escribe al menos 2 caracteres' : 'Selecciona primero un evento'} /></label>
-    {candidates.isLoading ? <State /> : candidates.isError ? <State type="error">No se pudo buscar asistentes.</State> : candidates.isFetched && !candidates.data?.length ? <State type="empty">No hay entradas físicas aprobadas y reclamadas que coincidan con la búsqueda.</State> : <div className="wristband-list">{candidates.data?.map((candidate) => <button type="button" key={candidate.id} className={selected?.id === candidate.id ? 'active' : ''} onClick={() => { setSelected(candidate); setToken(''); }}><span>{candidate.users.media_assets_users_profile_photo_asset_idTomedia_assets?.url && <img src={candidate.users.media_assets_users_profile_photo_asset_idTomedia_assets.url} alt="Fotografía de perfil" />}</span><span><strong>{candidate.users.first_name} {candidate.users.last_name}</strong><small>CI {candidate.users.document_number || 'no registrado'} · {candidate.ticket_types.name} · entrada #{candidate.id}</small></span><span className="badge">Pendiente</span></button>)}</div>}
-    {selected && <section className="s2-card wristband-confirm"><h2>Confirmar asignación</h2><p>Comprueba que la fotografía y el CI coincidan con la persona presente.</p><QrScanner onScan={setToken} disabled={busy} /><label className="s2-field"><span>Token del QR físico</span><input value={token} onChange={(event) => setToken(event.target.value)} placeholder="Escanea o ingresa el token opaco" /></label><button className="button" disabled={busy || !token.trim()} onClick={() => void assign()}>{busy ? 'Guardando…' : 'Asignar manilla'}</button></section>}
+    {candidates.isLoading ? <State /> : candidates.isError ? <State type="error">No se pudo buscar asistentes.</State> : candidates.isFetched && !candidates.data?.length ? <State type="empty">No hay entradas físicas aprobadas y reclamadas que coincidan con la búsqueda.</State> : <div className="wristband-list">{candidates.data?.map((candidate) => <button type="button" key={candidate.id} className={selected?.id === candidate.id ? 'active' : ''} onClick={() => { setSelected(candidate); setToken(''); setReason(''); }}><span>{candidate.users.media_assets_users_profile_photo_asset_idTomedia_assets?.url && <img src={candidate.users.media_assets_users_profile_photo_asset_idTomedia_assets.url} alt="Fotografía de perfil" />}</span><span><strong>{candidate.users.first_name} {candidate.users.last_name}</strong><small>CI {candidate.users.document_number || 'no registrado'} · {candidate.ticket_types.name} · entrada #{candidate.id}</small></span><span className="badge">{candidate.access_credentials.length ? `Manilla ${candidate.access_credentials[0].public_code}` : 'Pendiente'}</span></button>)}</div>}
+    {selected && <section className="s2-card wristband-confirm"><h2>{selected.access_credentials.length ? 'Reponer manilla' : 'Confirmar asignación'}</h2><p>Comprueba que la fotografía y el CI coincidan con la persona presente. {selected.access_credentials.length ? `QR actual: ${selected.access_credentials[0].public_code}.` : ''}</p><QrScanner onScan={setToken} disabled={busy} /><label className="s2-field"><span>Token del QR físico</span><input value={token} onChange={(event) => setToken(event.target.value)} placeholder="Escanea o ingresa el token opaco" /></label>{selected.access_credentials.length > 0 && <label className="s2-field"><span>Motivo de reposición</span><input required minLength={3} maxLength={255} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Ej. manilla extraviada" /></label>}<button className="button" disabled={busy || !token.trim() || (selected.access_credentials.length > 0 && reason.trim().length < 3)} onClick={() => void assign()}>{busy ? 'Guardando…' : selected.access_credentials.length ? 'Invalidar anterior y reponer' : 'Asignar manilla'}</button></section>}
   </main></AppShell>;
 }

@@ -113,7 +113,7 @@ export class CredentialsService {
     const tickets = await this.prisma.tickets.findMany({
       where: {
         event_id: eventId, status: 'VALIDA', access_mode: 'PHYSICAL', beneficiary_user_id: { not: null },
-        orders: { status: 'APROBADA' }, access_credentials: { none: { status: 'ACTIVO' } },
+        orders: { status: 'APROBADA' },
         OR: [
           { beneficiary_name: { contains: search, mode: 'insensitive' } },
           { beneficiary_email: { contains: search, mode: 'insensitive' } },
@@ -124,6 +124,7 @@ export class CredentialsService {
         id: true, beneficiary_name: true,
         users: { select: { id: true, first_name: true, last_name: true, document_number: true, media_assets_users_profile_photo_asset_idTomedia_assets: { select: { url: true } } } },
         ticket_types: { select: { name: true } },
+        access_credentials: { where: { status: 'ACTIVO', type: 'PHYSICAL' }, select: { id: true, public_code: true } },
       },
       take: 25,
       orderBy: { created_at: 'desc' },
@@ -131,9 +132,10 @@ export class CredentialsService {
     return serialize(tickets);
   }
 
-  async assign(session: SessionUser, eventId: bigint, ticketId: bigint, token: string) {
+  async assign(session: SessionUser, eventId: bigint, ticketId: bigint, token: string, reason?: string) {
     const assignmentId = await requireSupervisor(this.prisma, session, eventId, 'MANILLAS', 'Se requiere una asignación de Supervisor de Manillas para este evento.');
     if (!isCredentialToken(token)) throw new BadRequestException('El QR escaneado no es válido.');
+    if (reason !== undefined && (reason.trim().length < 3 || reason.length > 255)) throw new BadRequestException('Describe el motivo de reposición.');
     const actorUserId = BigInt(session.user.id);
     return serialize(await this.prisma.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM events WHERE id = ${eventId} FOR UPDATE`;
@@ -146,14 +148,17 @@ export class CredentialsService {
       if (!credential || credential.event_id !== eventId || credential.type !== 'PHYSICAL' || credential.status !== 'DISPONIBLE' || credential.ticket_id) {
         throw new ConflictException('Este QR no está disponible para este evento.');
       }
-      const active = await tx.access_credentials.findFirst({ where: { ticket_id: ticketId, status: 'ACTIVO' }, select: { id: true } });
-      if (active) throw new ConflictException('La entrada ya tiene una manilla activa.');
+      const previous = await tx.access_credentials.findFirst({ where: { ticket_id: ticketId, event_id: eventId, type: 'PHYSICAL', status: 'ACTIVO' } });
+      if (reason !== undefined && !previous) throw new ConflictException('La entrada no tiene una manilla activa que reemplazar.');
+      if (reason === undefined && previous) throw new ConflictException('La entrada ya tiene una manilla activa. Usa reposición.');
+      if (previous) await tx.access_credentials.update({ where: { id: previous.id }, data: { status: 'INVALIDADO' } });
       const updated = await tx.access_credentials.update({ where: { id: credential.id }, data: { ticket_id: ticketId, status: 'ACTIVO' } });
       await tx.credential_assignments.create({ data: {
         credential_id: updated.id, ticket_id: ticketId, user_id: ticket.beneficiary_user_id,
-        assigned_by: actorUserId, reason: 'Asignación inicial',
+        assigned_by: actorUserId, previous_credential_id: previous?.id,
+        reason: reason?.trim() || 'Asignación inicial',
       } });
-      return { id: updated.id, publicCode: updated.public_code, ticketId };
+      return { id: updated.id, publicCode: updated.public_code, ticketId, replaced: !!previous };
     }, { timeout: 60_000 }));
   }
 }
