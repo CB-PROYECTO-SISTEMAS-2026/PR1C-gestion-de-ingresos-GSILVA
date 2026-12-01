@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, Max, Min } from 'class-validator';
+import { IsInt, IsString, Max, Min } from 'class-validator';
 
 export class BatchDto {
   @ApiProperty({ minimum: 0, maximum: 500 })
@@ -9,4 +9,14 @@ export class BatchDto {
   @ApiProperty({ minimum: 20, maximum: 50, description: 'Lado del QR en milímetros' })
   @IsInt() @Min(20) @Max(50)
   sizeMm: number;
+}
+
+export class AssignCredentialDto {
+  @ApiProperty()
+  @IsString()
+  ticketId: string;
+
+  @ApiProperty({ description: 'Token opaco leído del QR físico' })
+  @IsString()
+  token: string;
 }

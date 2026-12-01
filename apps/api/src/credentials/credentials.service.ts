@@ -2,7 +2,8 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
-import { hashCredentialToken } from './credential-token';
+import { requireSupervisor, type SessionUser } from '../common/event-staff';
+import { hashCredentialToken, isCredentialToken } from './credential-token';
 import { calculateBatchQuantity, validateBatchQuantity } from './batch-rules';
 import { generateBatchPdf } from './batch-pdf';
 
@@ -103,5 +104,56 @@ export class CredentialsService {
       token: this.decrypt(credential.token_ciphertext),
     }));
     return generateBatchPdf(credentials, Number(batch.size_mm || 25));
+  }
+
+  async candidates(session: SessionUser, eventId: bigint, query: string) {
+    await requireSupervisor(this.prisma, session, eventId, 'MANILLAS', 'Se requiere una asignación de Supervisor de Manillas para este evento.');
+    const search = query?.trim();
+    if (!search || search.length < 2) throw new BadRequestException('Escribe al menos 2 caracteres para buscar.');
+    const tickets = await this.prisma.tickets.findMany({
+      where: {
+        event_id: eventId, status: 'VALIDA', access_mode: 'PHYSICAL', beneficiary_user_id: { not: null },
+        orders: { status: 'APROBADA' }, access_credentials: { none: { status: 'ACTIVO' } },
+        OR: [
+          { beneficiary_name: { contains: search, mode: 'insensitive' } },
+          { beneficiary_email: { contains: search, mode: 'insensitive' } },
+          { users: { document_number: { contains: search, mode: 'insensitive' } } },
+        ],
+      },
+      select: {
+        id: true, beneficiary_name: true,
+        users: { select: { id: true, first_name: true, last_name: true, document_number: true, media_assets_users_profile_photo_asset_idTomedia_assets: { select: { url: true } } } },
+        ticket_types: { select: { name: true } },
+      },
+      take: 25,
+      orderBy: { created_at: 'desc' },
+    });
+    return serialize(tickets);
+  }
+
+  async assign(session: SessionUser, eventId: bigint, ticketId: bigint, token: string) {
+    const assignmentId = await requireSupervisor(this.prisma, session, eventId, 'MANILLAS', 'Se requiere una asignación de Supervisor de Manillas para este evento.');
+    if (!isCredentialToken(token)) throw new BadRequestException('El QR escaneado no es válido.');
+    const actorUserId = BigInt(session.user.id);
+    return serialize(await this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM events WHERE id = ${eventId} FOR UPDATE`;
+      const ticket = await tx.tickets.findFirst({
+        where: { id: ticketId, event_id: eventId, status: 'VALIDA', access_mode: 'PHYSICAL', beneficiary_user_id: { not: null }, orders: { status: 'APROBADA' } },
+        select: { id: true, beneficiary_user_id: true },
+      });
+      if (!ticket?.beneficiary_user_id) throw new NotFoundException('Entrada física aprobada y reclamada no encontrada.');
+      const credential = await tx.access_credentials.findUnique({ where: { token_hash: hashCredentialToken(token) } });
+      if (!credential || credential.event_id !== eventId || credential.type !== 'PHYSICAL' || credential.status !== 'DISPONIBLE' || credential.ticket_id) {
+        throw new ConflictException('Este QR no está disponible para este evento.');
+      }
+      const active = await tx.access_credentials.findFirst({ where: { ticket_id: ticketId, status: 'ACTIVO' }, select: { id: true } });
+      if (active) throw new ConflictException('La entrada ya tiene una manilla activa.');
+      const updated = await tx.access_credentials.update({ where: { id: credential.id }, data: { ticket_id: ticketId, status: 'ACTIVO' } });
+      await tx.credential_assignments.create({ data: {
+        credential_id: updated.id, ticket_id: ticketId, user_id: ticket.beneficiary_user_id,
+        assigned_by: actorUserId, reason: 'Asignación inicial',
+      } });
+      return { id: updated.id, publicCode: updated.public_code, ticketId };
+    }, { timeout: 60_000 }));
   }
 }

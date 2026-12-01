@@ -6,6 +6,7 @@ import { About, Contact } from "./pages/StaticPages";
 import { Forgot, Login, Register, Reset } from "./pages/AuthPages";
 import { Dashboard, SelectEvent } from "./pages/Dashboards";
 import Profile from "./pages/Profile";
+import { WristbandsPage } from "./pages/Credentials";
 import MyTickets from "./pages/MyTickets";
 import { AdminEvents, EventWizard, EventWorkspace, OrganizerEvents, CheckoutPage } from "./pages/EventWizard";
 import { ProtectedRoute, RoleGuard } from "./components/ProtectedRoute";
@@ -26,7 +27,7 @@ export default function App() {
       <Route path="/forgot-password" element={<Forgot />} />
       <Route path="/reset-password" element={<Reset />} />
       <Route path="/supervisor/access" element={privateRoute("/supervisor/access")} />
-      <Route path="/supervisor/wristbands" element={privateRoute("/supervisor/wristbands")} />
+      <Route path="/supervisor/wristbands" element={protectedPage(<WristbandsPage />)} />
       <Route path="/admin" element={privateRoute("/admin")} />
       <Route path="/app" element={privateRoute("/app")} />
       <Route path="/organizer" element={privateRoute("/organizer")} />
