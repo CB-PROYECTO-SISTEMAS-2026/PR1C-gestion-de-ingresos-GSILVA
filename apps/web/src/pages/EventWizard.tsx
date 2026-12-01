@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, MapPin, Plus, ShieldCheck, Ticket, UploadCloud, Users, XCircle } from "lucide-react";
 import { api, ApiError } from "../api/client";
 import { useCurrentUser } from "../api/queries";
+import { PhysicalBatches } from "./Credentials";
 import AppShell from "../components/AppShell";
 import PublicNav from "../components/PublicNav";
 import { Badge, State } from "../components/ui";
@@ -1725,6 +1726,7 @@ export function EventWorkspace() {
         <button className="button" disabled={!businessId || addBusiness.isPending}>Asociar negocio</button>
       </form>
     </section>
+    {session?.user.globalRole === "ADMIN" && <PhysicalBatches eventId={eventId} />}
     {session?.user.globalRole === "ADMIN" && <section className="s2-card"><h2>Pagos pendientes</h2>
       {!pendingPayments.length ? <State type="empty">No hay pagos por revisar.</State> : pendingPayments.map((payment) => <article className="s2-facts" key={payment.id}>
         <span>Orden {payment.id} · {payment.users.first_name} {payment.users.last_name} · {money(payment.total_amount)}</span>

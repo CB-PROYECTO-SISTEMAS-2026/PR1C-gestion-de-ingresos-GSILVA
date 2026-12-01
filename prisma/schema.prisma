@@ -14,6 +14,7 @@ model access_credentials {
   type                                                                                     String                   @db.VarChar(10)
   public_code                                                                              String                   @db.VarChar(50)
   token_hash                                                                               String                   @unique @db.VarChar(255)
+  token_ciphertext                                                                         String?
   batch_id                                                                                 BigInt?
   ticket_id                                                                                BigInt?
   status                                                                                   String                   @default("DISPONIBLE") @db.VarChar(20)

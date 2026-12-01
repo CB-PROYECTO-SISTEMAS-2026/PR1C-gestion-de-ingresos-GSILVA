@@ -7,6 +7,7 @@ import { MailModule } from './mail/mail.module';
 import { AuthModule } from './auth/auth.module';
 import { EventManagementModule } from './event-management/event-management.module';
 import { CheckoutModule } from './checkout/checkout.module';
+import { CredentialsModule } from './credentials/credentials.module';
 import { HealthController } from './health.controller';
 import { UsersModule } from './users/users.module';
 import { AssignmentsModule } from './assignments/assignments.module';
@@ -23,6 +24,7 @@ import { PublicEventsModule } from './public-events/public-events.module';
     AuthModule,
     EventManagementModule,
     CheckoutModule,
+    CredentialsModule,
     UsersModule,
     AssignmentsModule,
     PublicEventsModule,
