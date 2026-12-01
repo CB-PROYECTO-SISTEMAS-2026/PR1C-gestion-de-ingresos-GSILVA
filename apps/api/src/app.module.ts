@@ -11,6 +11,7 @@ import { PublicEventsModule } from './public-events/public-events.module';
 import { AccessModeModule } from './access-mode/access-mode.module';
 import { QrBatchesModule } from './qr-batches/qr-batches.module';
 import { WalletHistoryModule } from './wallet/wallet-history.module';
+import { WalletReversalModule } from './wallet/wallet-reversal.module';
 
 
 @Module({
@@ -27,6 +28,7 @@ import { WalletHistoryModule } from './wallet/wallet-history.module';
     AccessModeModule,
     QrBatchesModule,
     WalletHistoryModule,
+    WalletReversalModule,
   ],
 })
 export class AppModule {}

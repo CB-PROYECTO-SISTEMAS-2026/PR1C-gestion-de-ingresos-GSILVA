@@ -10,6 +10,7 @@ import QrBatchesPage from './pages/QrBatchesPage';
 import WristbandAssignmentPage from './pages/WristbandAssignmentPage';
 import EntryScanPage from './pages/EntryScanPage';
 import WalletHistoryPage from './pages/WalletHistoryPage';
+import WalletReversalsPage from './pages/WalletReversalsPage';
 
 export default function App() {
   return <Routes>
@@ -28,6 +29,7 @@ export default function App() {
     <Route path="/supervisor/wristbands" element={<ProtectedRoute><RoleGuard path="/supervisor/wristbands"><WristbandAssignmentPage /></RoleGuard></ProtectedRoute>} />
     <Route path="/supervisor/access" element={<ProtectedRoute><RoleGuard path="/supervisor/access"><EntryScanPage /></RoleGuard></ProtectedRoute>} />
     <Route path="/wallet" element={<ProtectedRoute><WalletHistoryPage /></ProtectedRoute>} />
+    <Route path="/recharger/reversals" element={<ProtectedRoute><RoleGuard path="/recharger"><WalletReversalsPage /></RoleGuard></ProtectedRoute>} />
     <Route path="*" element={<main className="public-page"><h1>Página no encontrada</h1></main>} />
   </Routes>;
 }
