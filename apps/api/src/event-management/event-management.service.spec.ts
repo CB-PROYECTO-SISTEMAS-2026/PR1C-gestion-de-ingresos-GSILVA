@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { EventAccessMode } from './event-management.dto';
 import { EventManagementService } from './event-management.service';
 
@@ -7,8 +7,13 @@ describe('EventManagementService', () => {
   const dto = { name: 'Neon Pulse', description: 'Concierto', organizationName: 'UMA', startAt: future(60), endAt: future(180), location: 'La Paz', maxCapacity: 100, accessMode: EventAccessMode.VIRTUAL_QR };
 
   function setup() {
-    const tx: any = { organizations: { create: jest.fn().mockResolvedValue({ id: 9n }) }, events: { create: jest.fn().mockResolvedValue({ id: 5n, name: dto.name }) } };
-    const prisma: any = { $transaction: jest.fn((callback) => callback(tx)), events: { findUnique: jest.fn(), update: jest.fn().mockResolvedValue({ id: 5n, name: 'Neon Pulse editado' }) } };
+    const tx: any = {
+      $queryRaw: jest.fn().mockResolvedValue([{ id: 5n, start_at: new Date(dto.startAt), end_at: new Date(dto.endAt), max_capacity: 100 }]),
+      organizations: { create: jest.fn().mockResolvedValue({ id: 9n }) },
+      events: { create: jest.fn().mockResolvedValue({ id: 5n, name: dto.name }), update: jest.fn().mockResolvedValue({ id: 5n, name: 'Neon Pulse editado' }) },
+      tickets: { count: jest.fn().mockResolvedValue(0) },
+    };
+    const prisma: any = { $transaction: jest.fn((callback) => callback(tx)), events: { findUnique: jest.fn(), update: jest.fn() }, tickets: { count: jest.fn() } };
     return { tx, prisma, service: new EventManagementService(prisma) };
   }
 
@@ -27,10 +32,23 @@ describe('EventManagementService', () => {
   });
 
   it('updates event fields without creating or changing the organization', async () => {
-    const { prisma, service } = setup();
-    prisma.events.findUnique.mockResolvedValue({ id: 5n, start_at: new Date(dto.startAt), end_at: new Date(dto.endAt) });
+    const { tx, prisma, service } = setup();
     await service.update({ user: { globalRole: 'ADMIN' } }, 5n, { name: 'Neon Pulse editado' });
-    expect(prisma.events.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 5n }, data: { name: 'Neon Pulse editado' } }));
-    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(tx.events.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 5n }, data: { name: 'Neon Pulse editado' } }));
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports confirmed, reserved and available capacity', async () => {
+    const { prisma, service } = setup();
+    prisma.events.findUnique.mockResolvedValue({ max_capacity: 100 });
+    prisma.tickets.count.mockResolvedValueOnce(30).mockResolvedValueOnce(12);
+    await expect(service.capacity({ user: { globalRole: 'ADMIN' } }, 5n)).resolves.toMatchObject({ total: 100, confirmed: 30, reserved: 12, available: 58 });
+  });
+
+  it('prevents an aforo reduction below confirmed tickets and active reservations', async () => {
+    const { tx, service } = setup();
+    tx.tickets.count.mockResolvedValueOnce(40).mockResolvedValueOnce(15);
+    await expect(service.update({ user: { globalRole: 'ADMIN' } }, 5n, { maxCapacity: 54 })).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.events.update).not.toHaveBeenCalled();
   });
 });

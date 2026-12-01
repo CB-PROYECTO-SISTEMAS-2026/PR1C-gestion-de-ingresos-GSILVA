@@ -8,6 +8,7 @@ import AppShell from '../components/AppShell';
 import { Button, Field, State } from '../components/ui';
 
 type EventRecord = { id: string; name: string; description: string | null; start_at: string; end_at: string; location: string | null; max_capacity: number; access_mode: 'VIRTUAL_QR' | 'PHYSICAL_WRISTBAND' };
+type Capacity = { total: number; confirmed: number; reserved: number; available: number };
 type EventForm = { name: string; description: string; organizationName: string; startAt: string; endAt: string; location: string; maxCapacity: string; accessMode: EventRecord['access_mode'] };
 const initial: EventForm = { name: '', description: '', organizationName: '', startAt: '', endAt: '', location: '', maxCapacity: '100', accessMode: 'VIRTUAL_QR' };
 const localDate = (value?: string | null) => value ? new Date(value).toISOString().slice(0, 16) : '';
@@ -15,6 +16,7 @@ const localDate = (value?: string | null) => value ? new Date(value).toISOString
 export default function EventEditor() {
   const { eventId } = useParams();
   const existing = useQuery({ queryKey: ['management-event', eventId], queryFn: () => api<EventRecord>(`/management/events/${eventId}`), enabled: Boolean(eventId) });
+  const capacity = useQuery({ queryKey: ['management-event-capacity', eventId], queryFn: () => api<Capacity>(`/management/events/${eventId}/capacity`), enabled: Boolean(eventId) });
   const [form, setForm] = useState<EventForm>(initial);
   useEffect(() => {
     if (!existing.data) return;
@@ -46,6 +48,7 @@ export default function EventEditor() {
         <Field label="Aforo máximo" type="number" min={1} required value={form.maxCapacity} onChange={(e) => change('maxCapacity', e.target.value)} />
         <label className="field"><span>Modalidad de acceso</span><select value={form.accessMode} onChange={(e) => change('accessMode', e.target.value)}><option value="VIRTUAL_QR">QR virtual</option><option value="PHYSICAL_WRISTBAND">Manilla física</option></select></label>
       </div>
+      {eventId && capacity.data && <section className="capacity-summary" aria-label="Aforo actual"><div><span>Aforo máximo</span><strong>{capacity.data.total}</strong></div><div><span>Entradas confirmadas</span><strong>{capacity.data.confirmed}</strong></div><div><span>Reservas vigentes</span><strong>{capacity.data.reserved}</strong></div><div><span>Disponibles</span><strong>{capacity.data.available}</strong></div></section>}
       <label className="field"><span>Descripción</span><textarea rows={5} maxLength={20000} value={form.description} onChange={(e) => change('description', e.target.value)} /></label>
       <div className="form-actions"><Link to="/admin"><ArrowLeft size={18}/> Volver</Link><Button type="submit" busy={save.isPending}><Save size={18}/>{eventId ? 'Guardar cambios' : 'Crear evento'}</Button></div>
     </form>

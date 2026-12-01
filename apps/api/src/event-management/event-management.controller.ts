@@ -24,4 +24,9 @@ export class EventManagementController {
   update(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number, @Body() dto: UpdateEventDto) {
     return this.events.update(session, BigInt(eventId), dto);
   }
+
+  @Get(':eventId/capacity')
+  capacity(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number) {
+    return this.events.capacity(session, BigInt(eventId));
+  }
 }

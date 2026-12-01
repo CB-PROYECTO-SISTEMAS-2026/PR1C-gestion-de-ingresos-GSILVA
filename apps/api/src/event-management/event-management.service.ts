@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
 import { CreateEventDto, UpdateEventDto } from './event-management.dto';
@@ -33,21 +33,47 @@ export class EventManagementService {
 
   async update(session: any, eventId: bigint, dto: UpdateEventDto) {
     this.assertAdmin(session);
-    const current = await this.prisma.events.findUnique({ where: { id: eventId }, select: { id: true, start_at: true, end_at: true } });
-    if (!current) throw new NotFoundException('Evento no encontrado.');
-    const startAt = dto.startAt ? new Date(dto.startAt) : current.start_at;
-    const endAt = dto.endAt ? new Date(dto.endAt) : current.end_at;
-    if (endAt <= startAt) throw new BadRequestException('La fecha de finalización debe ser posterior al inicio.');
-    const event = await this.prisma.events.update({ where: { id: eventId }, data: {
-      ...(dto.name !== undefined && { name: dto.name.trim() }),
-      ...(dto.description !== undefined && { description: dto.description.trim() }),
-      ...(dto.startAt !== undefined && { start_at: startAt }),
-      ...(dto.endAt !== undefined && { end_at: endAt }),
-      ...(dto.location !== undefined && { location: dto.location.trim() }),
-      ...(dto.maxCapacity !== undefined && { max_capacity: dto.maxCapacity }),
-      ...(dto.accessMode !== undefined && { access_mode: dto.accessMode }),
-    }, include: { organizations: { select: { id: true, name: true } } } });
+    const event = await this.prisma.$transaction(async (tx) => {
+      const [current] = await tx.$queryRaw<{ id: bigint; start_at: Date; end_at: Date; max_capacity: number }[]>`SELECT id, start_at, end_at, max_capacity FROM events WHERE id = ${eventId} FOR UPDATE`;
+      if (!current) throw new NotFoundException('Evento no encontrado.');
+      const startAt = dto.startAt ? new Date(dto.startAt) : current.start_at;
+      const endAt = dto.endAt ? new Date(dto.endAt) : current.end_at;
+      if (endAt <= startAt) throw new BadRequestException('La fecha de finalización debe ser posterior al inicio.');
+      if (dto.maxCapacity !== undefined && dto.maxCapacity < current.max_capacity) {
+        const occupied = await this.occupiedCapacity(tx, eventId);
+        if (dto.maxCapacity < occupied.confirmed + occupied.reserved) throw new ConflictException('El nuevo aforo no puede ser menor que las entradas vendidas y reservas vigentes.');
+      }
+      return tx.events.update({ where: { id: eventId }, data: {
+        ...(dto.name !== undefined && { name: dto.name.trim() }),
+        ...(dto.description !== undefined && { description: dto.description.trim() }),
+        ...(dto.startAt !== undefined && { start_at: startAt }),
+        ...(dto.endAt !== undefined && { end_at: endAt }),
+        ...(dto.location !== undefined && { location: dto.location.trim() }),
+        ...(dto.maxCapacity !== undefined && { max_capacity: dto.maxCapacity }),
+        ...(dto.accessMode !== undefined && { access_mode: dto.accessMode }),
+      }, include: { organizations: { select: { id: true, name: true } } } });
+    });
     return serialize(event);
+  }
+
+  async capacity(session: any, eventId: bigint) {
+    this.assertAdmin(session);
+    const event = await this.prisma.events.findUnique({ where: { id: eventId }, select: { max_capacity: true } });
+    if (!event) throw new NotFoundException('Evento no encontrado.');
+    const { confirmed, reserved } = await this.occupiedCapacity(this.prisma, eventId);
+    return serialize({ total: event.max_capacity, confirmed, reserved, available: Math.max(0, event.max_capacity - confirmed - reserved) });
+  }
+
+  private async occupiedCapacity(db: any, eventId: bigint) {
+    const now = new Date();
+    const [confirmed, reserved] = await Promise.all([
+      db.tickets.count({ where: { event_id: eventId, status: 'VALIDA', orders: { status: 'APROBADA' } } }),
+      db.tickets.count({ where: { event_id: eventId, status: 'PENDIENTE', orders: { OR: [
+        { status: 'PENDIENTE_APROBACION' },
+        { status: 'ESPERANDO_PAGO', reservation_expires_at: { gt: now } },
+      ] } } }),
+    ]);
+    return { confirmed, reserved };
   }
 
   private validateWindow(startAt: string, endAt: string) {
