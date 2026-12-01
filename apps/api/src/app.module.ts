@@ -13,6 +13,7 @@ import { CheckoutModule } from './checkout/checkout.module';
 import { TicketInvitationsModule } from './invitations/ticket-invitations.module';
 import { AccessControlModule } from './access-control/access-control.module';
 import { WalletLotsModule } from './wallet/wallet-lots.module';
+import { HelperProductsModule } from './helper-products/helper-products.module';
 
 
 @Module({
@@ -31,6 +32,7 @@ import { WalletLotsModule } from './wallet/wallet-lots.module';
     TicketInvitationsModule,
     AccessControlModule,
     WalletLotsModule,
+    HelperProductsModule,
   ],
 })
 export class AppModule {}
