@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
@@ -30,6 +31,36 @@ export class CredentialsService {
     const decipher = createDecipheriv('aes-256-gcm', key, data.subarray(0, 12));
     decipher.setAuthTag(data.subarray(12, 28));
     return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]).toString('utf8');
+  }
+
+  async issueVirtualForTickets(tx: Prisma.TransactionClient, ticketIds: bigint[], eventId: bigint) {
+    if (!ticketIds.length) return;
+    const existing = await tx.access_credentials.findMany({ where: { ticket_id: { in: ticketIds }, status: 'ACTIVO' }, select: { ticket_id: true } });
+    const existingIds = new Set(existing.flatMap((row) => row.ticket_id ? [row.ticket_id.toString()] : []));
+    const missing = ticketIds.filter((ticketId) => !existingIds.has(ticketId.toString()));
+    if (!missing.length) return;
+    const credentials = missing.map((ticketId) => {
+      const token = randomBytes(32).toString('base64url');
+      return {
+        event_id: eventId, ticket_id: ticketId, type: 'VIRTUAL', status: 'ACTIVO',
+        public_code: `V-${ticketId}`, token_hash: hashCredentialToken(token), token_ciphertext: this.encrypt(token),
+      };
+    });
+    await tx.access_credentials.createMany({ data: credentials });
+  }
+
+  async virtualFor(ticketId: bigint, userId: bigint) {
+    const ticket = await this.prisma.tickets.findFirst({
+      where: { id: ticketId, beneficiary_user_id: userId, status: 'VALIDA', orders: { status: 'APROBADA' }, access_mode: 'VIRTUAL' },
+      select: { id: true, event_id: true },
+    });
+    if (!ticket) throw new NotFoundException('Entrada virtual no disponible.');
+    const credential = await this.prisma.access_credentials.findFirst({
+      where: { ticket_id: ticketId, event_id: ticket.event_id, type: 'VIRTUAL', status: 'ACTIVO' },
+      select: { public_code: true, token_ciphertext: true },
+    });
+    if (!credential) throw new NotFoundException('La credencial virtual aún no está disponible.');
+    return { publicCode: credential.public_code, token: this.decrypt(credential.token_ciphertext) };
   }
 
   async createBatch(session: any, eventId: bigint, reserveQuantity: number, sizeMm: number) {

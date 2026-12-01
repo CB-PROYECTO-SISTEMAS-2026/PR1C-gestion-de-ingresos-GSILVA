@@ -9,11 +9,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import { EventManagementService, idOf } from '../event-management/event-management.service';
 import { CreateOrderDto } from './checkout.dto';
 import { effectiveAccessMode } from './access-mode';
+import { CredentialsService } from '../credentials/credentials.service';
 
 @Injectable()
 export class CheckoutService implements OnModuleInit, OnModuleDestroy {
   private sweep?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly events: EventManagementService, private readonly mail: MailService, private readonly storage: StorageService) {}
+  constructor(private readonly prisma: PrismaService, private readonly events: EventManagementService, private readonly mail: MailService, private readonly storage: StorageService, private readonly credentials: CredentialsService) {}
 
   async onModuleInit() {
     await this.reconcileExpired();
@@ -92,7 +93,7 @@ export class CheckoutService implements OnModuleInit, OnModuleDestroy {
   async myTickets(userId: bigint) {
     const tickets = await this.prisma.tickets.findMany({
       where: { beneficiary_user_id: userId, status: 'VALIDA', orders: { status: 'APROBADA' } },
-      include: { events: { select: { id: true, name: true, start_at: true, end_at: true, location: true, access_mode: true } }, ticket_types: { select: { id: true, name: true, description: true } }, access_credentials: { where: { status: 'ACTIVA' }, select: { id: true, public_code: true, type: true } } },
+      include: { events: { select: { id: true, name: true, start_at: true, end_at: true, location: true, access_mode: true } }, ticket_types: { select: { id: true, name: true, description: true } }, access_credentials: { where: { status: 'ACTIVO' }, select: { id: true, public_code: true, type: true } } },
       orderBy: { created_at: 'desc' },
     });
     return serialize(tickets);
@@ -115,6 +116,10 @@ export class CheckoutService implements OnModuleInit, OnModuleDestroy {
       if (changed.count !== 1) throw new ConflictException('El pago ya fue revisado.');
       await tx.payment_receipts.updateMany({ where: { order_id: orderId }, data: { approved: accepted, reviewed_by: idOf(session.user.id), reviewed_at: new Date(), rejection_reason: accepted ? null : reason!.trim() } });
       await tx.tickets.updateMany({ where: { order_id: orderId, status: 'PENDIENTE' }, data: { status: accepted ? 'VALIDA' : 'CANCELADA', updated_at: new Date() } });
+      if (accepted) {
+        const virtualTickets = await tx.tickets.findMany({ where: { order_id: orderId, status: 'VALIDA', access_mode: 'VIRTUAL' }, select: { id: true } });
+        await this.credentials.issueVirtualForTickets(tx, virtualTickets.map((ticket) => ticket.id), eventId);
+      }
     });
     return { orderId: orderId.toString(), status: accepted ? 'APROBADA' : 'RECHAZADA' };
   }

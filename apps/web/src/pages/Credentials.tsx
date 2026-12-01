@@ -18,6 +18,26 @@ type Candidate = {
   access_credentials: { id: string; public_code: string }[];
 };
 
+export function VirtualPass({ ticketId }: { ticketId: string }) {
+  const [image, setImage] = useState('');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function show() {
+    setBusy(true);
+    try {
+      const credential = await api<{ publicCode: string; token: string }>(`/tickets/${ticketId}/credential`);
+      const { default: QRCode } = await import('qrcode');
+      setImage(await QRCode.toDataURL(credential.token, { width: 300, margin: 2, errorCorrectionLevel: 'M' }));
+      setCode(credential.publicCode);
+    } catch (error) { toast.error(message(error)); }
+    finally { setBusy(false); }
+  }
+
+  return image ? <div className="virtual-pass"><img src={image} alt={`QR de acceso ${code}`} /><strong>{code}</strong><button type="button" className="s2-text" onClick={() => { setImage(''); setCode(''); }}>Ocultar QR</button></div>
+    : <button type="button" className="s2-outline" disabled={busy} onClick={() => void show()}>{busy ? 'Preparando QR…' : 'Mostrar QR de acceso'}</button>;
+}
+
 export function PhysicalBatches({ eventId }: { eventId: string }) {
   const [reserveQuantity, setReserveQuantity] = useState(0);
   const [sizeMm, setSizeMm] = useState(25);

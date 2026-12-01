@@ -5,7 +5,7 @@ describe('CheckoutService reservations', () => {
   const build = () => {
     const tx = { orders: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) }, tickets: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) } };
     const prisma = { $transaction: jest.fn((fn: (tx: any) => unknown) => fn(tx)) };
-    const service = new CheckoutService(prisma as never, {} as never, {} as never);
+    const service = new CheckoutService(prisma as never, {} as never, {} as never, {} as never, {} as never);
     return { service, tx };
   };
   afterEach(() => { delete process.env.RESERVATION_MINUTES; });

@@ -14,6 +14,12 @@ import { CredentialsService } from './credentials.service';
 export class CredentialsController {
   constructor(private readonly credentials: CredentialsService) {}
 
+  @Get('tickets/:ticketId/credential')
+  virtual(@CurrentUser() session: any, @Param('ticketId') ticketId: string, @Res({ passthrough: true }) response: Response) {
+    response.setHeader('Cache-Control', 'no-store');
+    return this.credentials.virtualFor(idOf(ticketId), idOf(session.user.id));
+  }
+
   @Post('management/events/:eventId/qr-batches')
   createBatch(@CurrentUser() session: any, @Param('eventId') eventId: string, @Body() dto: BatchDto) {
     return this.credentials.createBatch(session, idOf(eventId), dto.reserveQuantity, dto.sizeMm);
