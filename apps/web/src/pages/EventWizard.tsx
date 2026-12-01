@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, MapPin, Plus, ShieldCheck, Ticket, UploadCloud, Users, XCircle } from "lucide-react";
@@ -1614,4 +1614,24 @@ export function AdminEvents() {
 
   );
 
+}
+
+
+export function EventWorkspace() {
+  const { eventId = "" } = useParams();
+  const { data: event, isLoading, isError } = useQuery({
+    queryKey: ["management", "event", eventId],
+    queryFn: () => api<Event>(`/management/events/${eventId}`),
+    enabled: !!eventId,
+  });
+  if (isLoading) return <AppShell><main className="s2-page"><State /></main></AppShell>;
+  if (isError || !event) return <AppShell><main className="s2-page"><State type="error">No se pudo abrir este evento.</State></main></AppShell>;
+  return <AppShell><main className="s2-page">
+    <Link className="back" to="/admin/events">← Mis eventos</Link>
+    <header className="s2-heading"><div><span>ESPACIO DEL EVENTO</span><h1>{event.name}</h1><p>{event.organizations.name}</p></div></header>
+    <section className="s2-card"><h2>Resumen</h2><div className="s2-facts">
+      <span>Estado: {event.status}</span><span>Ubicación: {event.location}</span>
+      <span>Aforo: {event.max_capacity}</span><span>Modalidad: {stamp(event.access_mode)}</span>
+    </div><p>{event.description || "Sin descripción."}</p></section>
+  </main></AppShell>;
 }
