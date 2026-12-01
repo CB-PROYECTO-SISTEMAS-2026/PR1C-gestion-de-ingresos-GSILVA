@@ -7,6 +7,7 @@ describe('WalletLedgerService', () => {
   beforeEach(() => {
     tx = {
       $queryRaw: jest.fn(),
+      users: { findUnique: jest.fn().mockResolvedValue({ id: 7n }) },
       wallet_lots: {
         create: jest.fn().mockResolvedValue({ id: 2n, user_id: 7n, original_amount: '10.00', remaining_amount: '10.00' }),
         findMany: jest.fn().mockResolvedValue([{ id: 2n, remaining_amount: '4.00' }, { id: 3n, remaining_amount: '6.00' }]),
@@ -40,5 +41,17 @@ describe('WalletLedgerService', () => {
     await expect(service.debit({ userId: 7n, amount: 3 })).rejects.toBeInstanceOf(ConflictException);
     expect(tx.wallet_transactions.create).not.toHaveBeenCalled();
     expect(tx.wallet_lots.update).not.toHaveBeenCalled();
+  });
+
+  it('records an administrative credit with actor, mandatory reason and ledger lot', async () => {
+    await service.adjust({ userId: 7n, amount: 15, direction: 'CREDITO', operatorId: 2n, reason: 'Corrección autorizada' });
+    expect(tx.wallet_transactions.create).toHaveBeenCalledWith({ data: expect.objectContaining({ user_id: 7n, type: 'AJUSTE', amount: '15.00', operator_id: 2n, reason: 'Corrección autorizada' }) });
+    expect(tx.wallet_lots.create).toHaveBeenCalledWith({ data: expect.objectContaining({ user_id: 7n, original_amount: '15.00', remaining_amount: '15.00' }) });
+    expect(tx.transaction_allocations.create).toHaveBeenCalled();
+  });
+
+  it('requires a reason for an administrative adjustment', async () => {
+    await expect(service.adjust({ userId: 7n, amount: 15, direction: 'CREDITO', operatorId: 2n, reason: ' ' })).rejects.toThrow('motivo es obligatorio');
+    expect(tx.wallet_transactions.create).not.toHaveBeenCalled();
   });
 });
