@@ -6,6 +6,7 @@ import { Dashboard } from "./pages/Dashboards";
 import { ProtectedRoute, RoleGuard } from "./components/ProtectedRoute";
 import Profile from "./pages/Profile";
 import EventEditor from "./pages/EventEditor";
+import AccessHistoryPage from "./pages/AccessHistoryPage";
 
 export default function App() {
   return <Routes>
@@ -17,6 +18,7 @@ export default function App() {
     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
     <Route path="/admin/events/new" element={<ProtectedRoute><RoleGuard path="/admin"><EventEditor /></RoleGuard></ProtectedRoute>} />
     <Route path="/admin/events/:eventId/edit" element={<ProtectedRoute><RoleGuard path="/admin"><EventEditor /></RoleGuard></ProtectedRoute>} />
+    <Route path="/access-history" element={<ProtectedRoute><AccessHistoryPage /></ProtectedRoute>} />
     <Route path="*" element={<main className="public-page"><h1>Página no encontrada</h1></main>} />
   </Routes>;
 }

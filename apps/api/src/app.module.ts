@@ -9,6 +9,7 @@ import { HealthController } from './health.controller';
 
 import { PublicEventsModule } from './public-events/public-events.module';
 import { EventManagementModule } from './event-management/event-management.module';
+import { AccessHistoryModule } from './access-history/access-history.module';
 
 
 @Module({
@@ -23,6 +24,7 @@ import { EventManagementModule } from './event-management/event-management.modul
 
     PublicEventsModule,
     EventManagementModule,
+    AccessHistoryModule,
   ],
 })
 export class AppModule {}
