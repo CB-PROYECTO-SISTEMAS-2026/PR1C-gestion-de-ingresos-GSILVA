@@ -26,6 +26,11 @@ export default function App() {
       <Route path="/supervisor/wristbands" element={privateRoute("/supervisor/wristbands")} />
       <Route path="/admin" element={privateRoute("/admin")} />
       <Route path="/app" element={privateRoute("/app")} />
+      <Route path="/organizer" element={privateRoute("/organizer")} />
+      <Route path="/recharger" element={privateRoute("/recharger")} />
+      <Route path="/business" element={privateRoute("/business")} />
+      <Route path="/helper" element={privateRoute("/helper")} />
+      <Route path="/refunds" element={privateRoute("/refunds")} />
       <Route path="/select-event" element={protectedPage(<SelectEvent />)} />
       <Route path="*" element={<main />} />
     </Routes>;
