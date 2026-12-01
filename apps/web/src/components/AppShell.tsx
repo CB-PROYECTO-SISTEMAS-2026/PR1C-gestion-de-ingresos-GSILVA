@@ -7,6 +7,7 @@ import {
   UserRound,
   Activity,
   Wallet,
+  RotateCcw,
 } from "lucide-react";
 import { useCurrentUser, useLogout } from "../api/queries";
 import { Logo } from "./PublicNav";
@@ -52,6 +53,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </NavLink>
           {(data?.user.globalRole === 'ADMIN' || (data?.currentAssignment?.role === 'SUPERVISOR' && ['ACCESOS','AMBOS'].includes(data.currentAssignment.scope || ''))) && <NavLink to="/access-history"><Activity/>Historial de accesos</NavLink>}
           {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/wallet-adjustments"><Wallet/>Ajuste de saldo</NavLink>}
+          {data?.currentAssignment?.role === 'REFUND_OPERATOR' && <NavLink to="/refunds"><RotateCcw/>Devoluciones</NavLink>}
         </nav>
         <button className="logout" onClick={exit}>
           <LogOut />
@@ -76,6 +78,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <span>Eventos</span>
           </NavLink>
           {(data?.user.globalRole === 'ADMIN' || (data?.currentAssignment?.role === 'SUPERVISOR' && ['ACCESOS','AMBOS'].includes(data.currentAssignment.scope || ''))) && <NavLink to="/access-history"><Activity/><span>Historial</span></NavLink>}
+          {data?.currentAssignment?.role === 'REFUND_OPERATOR' && <NavLink to="/refunds"><RotateCcw/><span>Devolución</span></NavLink>}
           <NavLink to="/profile">
             <UserRound />
             <span>Perfil</span>

@@ -8,6 +8,7 @@ import Profile from "./pages/Profile";
 import EventEditor from "./pages/EventEditor";
 import AccessHistoryPage from "./pages/AccessHistoryPage";
 import WalletAdjustmentPage from "./pages/WalletAdjustmentPage";
+import RefundsPage from "./pages/RefundsPage";
 
 export default function App() {
   return <Routes>
@@ -20,6 +21,7 @@ export default function App() {
     <Route path="/admin/events/new" element={<ProtectedRoute><RoleGuard path="/admin"><EventEditor /></RoleGuard></ProtectedRoute>} />
     <Route path="/admin/events/:eventId/edit" element={<ProtectedRoute><RoleGuard path="/admin"><EventEditor /></RoleGuard></ProtectedRoute>} />
     <Route path="/admin/wallet-adjustments" element={<ProtectedRoute><RoleGuard path="/admin"><WalletAdjustmentPage /></RoleGuard></ProtectedRoute>} />
+    <Route path="/refunds" element={<ProtectedRoute><RoleGuard path="/refunds"><RefundsPage /></RoleGuard></ProtectedRoute>} />
     <Route path="/access-history" element={<ProtectedRoute><AccessHistoryPage /></ProtectedRoute>} />
     <Route path="*" element={<main className="public-page"><h1>Página no encontrada</h1></main>} />
   </Routes>;
