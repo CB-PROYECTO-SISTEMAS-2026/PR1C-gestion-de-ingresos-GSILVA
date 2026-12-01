@@ -13,6 +13,7 @@ import { QrBatchesModule } from './qr-batches/qr-batches.module';
 import { WalletHistoryModule } from './wallet/wallet-history.module';
 import { WalletReversalModule } from './wallet/wallet-reversal.module';
 import { BusinessProductsModule } from './business-products/business-products.module';
+import { SalesModule } from './sales/sales.module';
 
 
 @Module({
@@ -31,6 +32,7 @@ import { BusinessProductsModule } from './business-products/business-products.mo
     WalletHistoryModule,
     WalletReversalModule,
     BusinessProductsModule,
+    SalesModule,
   ],
 })
 export class AppModule {}

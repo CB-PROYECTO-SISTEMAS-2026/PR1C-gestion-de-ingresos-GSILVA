@@ -12,6 +12,7 @@ import EntryScanPage from './pages/EntryScanPage';
 import WalletHistoryPage from './pages/WalletHistoryPage';
 import WalletReversalsPage from './pages/WalletReversalsPage';
 import BusinessProductsPage from './pages/BusinessProductsPage';
+import QrSalePage from './pages/QrSalePage';
 
 export default function App() {
   return <Routes>
@@ -32,6 +33,7 @@ export default function App() {
     <Route path="/wallet" element={<ProtectedRoute><WalletHistoryPage /></ProtectedRoute>} />
     <Route path="/recharger/reversals" element={<ProtectedRoute><RoleGuard path="/recharger"><WalletReversalsPage /></RoleGuard></ProtectedRoute>} />
     <Route path="/business/products" element={<ProtectedRoute><RoleGuard path="/business"><BusinessProductsPage /></RoleGuard></ProtectedRoute>} />
+    <Route path="/business/sales" element={<ProtectedRoute><RoleGuard path="/business"><QrSalePage /></RoleGuard></ProtectedRoute>} />
     <Route path="*" element={<main className="public-page"><h1>Página no encontrada</h1></main>} />
   </Routes>;
 }
