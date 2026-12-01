@@ -29,6 +29,11 @@ export class CheckoutService {
   async create(userId: bigint, eventId: bigint, dto: CreateOrderDto) {
     const quantities = new Map<string, number>();
     for (const line of dto.lines) quantities.set(line.ticketTypeId, (quantities.get(line.ticketTypeId) ?? 0) + line.quantity);
+    for (const line of dto.lines) {
+      if (line.beneficiaries && line.beneficiaries.length !== line.quantity) {
+        throw new BadRequestException('Indica un beneficiario para cada entrada de terceros.');
+      }
+    }
     const count = [...quantities.values()].reduce((sum, value) => sum + value, 0);
     if (count > 20) throw new BadRequestException('Máximo 20 entradas por compra.');
     const buyer = await this.prisma.users.findUnique({ where: { id: userId }, select: { id: true, email: true, status: true } });
@@ -55,10 +60,23 @@ export class CheckoutService {
       const created = await tx.orders.create({ data: { event_id: eventId, buyer_user_id: userId, status: 'ESPERANDO_PAGO', reserved_quantity: count, total_amount: total } });
       for (const [typeId, quantity] of quantities) {
         const type = byId.get(typeId)!;
-        await tx.tickets.createMany({ data: Array.from({ length: quantity }, () => ({
-          order_id: created.id, event_id: eventId, ticket_type_id: type.id, beneficiary_user_id: userId,
-          beneficiary_email: buyer.email, unit_price_snapshot: type.price, status: 'PENDIENTE',
-        })) });
+        const line = dto.lines.find((item) => item.ticketTypeId === typeId)!;
+        const recipients = line.beneficiaries?.map((person) => ({
+          email: person.email.trim().toLowerCase(), name: person.name.trim() || person.email.trim(),
+        })) ?? Array.from({ length: quantity }, () => ({ email: buyer.email, name: buyer.email }));
+        const accounts = recipients.length ? await tx.users.findMany({
+          where: { status: 'ACTIVE', OR: recipients.map(({ email }) => ({ email: { equals: email, mode: 'insensitive' as const } })) },
+          select: { id: true, email: true },
+        }) : [];
+        await tx.tickets.createMany({ data: recipients.map((recipient) => {
+          const account = accounts.find((item) => item.email.toLowerCase() === recipient.email);
+          return {
+            order_id: created.id, event_id: eventId, ticket_type_id: type.id,
+            beneficiary_user_id: account?.id ?? (recipient.email === buyer.email.toLowerCase() ? userId : null),
+            beneficiary_email: recipient.email, beneficiary_name: recipient.name,
+            unit_price_snapshot: type.price, status: 'PENDIENTE',
+          };
+        }) });
       }
       return { id: created.id, eventId, eventName: event.name, status: created.status, quantity: count, totalAmount: total };
     });

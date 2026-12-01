@@ -1409,9 +1409,14 @@ button:focus-visible {
 .checkout-confirmation h1 { font-size: clamp(32px, 4vw, 48px); }
 .checkout-confirmation p { color: var(--muted); }
 .checkout-confirmation a { color: #c9bdff; }
+.checkout-beneficiaries { display: grid; grid-column: 1 / -1; gap: 12px; padding: 16px; border-radius: 12px; background: rgba(255,255,255,.035); }
+.checkout-beneficiaries > small { color: var(--muted); }
+.checkout-beneficiaries > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.checkout-beneficiaries label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
+.checkout-beneficiaries input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #0b111f; color: #fff; }
 @media (max-width: 800px) { .event-admin-toolbar, .event-admin-layout { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .event-workspace-grid { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .checkout-ticket-type { grid-template-columns: 1fr auto; } .checkout-ticket-type > div:first-child { grid-column: 1 / -1; } .checkout-selection footer { align-items: stretch; flex-direction: column; } }
+@media (max-width: 560px) { .checkout-ticket-type { grid-template-columns: 1fr auto; } .checkout-ticket-type > div:first-child { grid-column: 1 / -1; } .checkout-selection footer { align-items: stretch; flex-direction: column; } .checkout-beneficiaries > div { grid-template-columns: 1fr; } }
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

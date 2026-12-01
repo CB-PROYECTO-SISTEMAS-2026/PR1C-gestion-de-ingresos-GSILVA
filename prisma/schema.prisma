@@ -446,6 +446,7 @@ model tickets {
   event_id               BigInt
   beneficiary_user_id    BigInt?
   beneficiary_email      String                   @db.VarChar(255)
+  beneficiary_name       String?                  @db.VarChar(200)
   unit_price_snapshot    Decimal?                 @db.Decimal(12, 2)
   status                 String                   @default("PENDIENTE") @db.VarChar(20)
   access_mode            String?                  @db.VarChar(20)

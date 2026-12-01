@@ -10,6 +10,7 @@ describe('CheckoutService', () => {
       $queryRaw: jest.fn().mockResolvedValue([event]),
       ticket_types: { findMany: jest.fn().mockResolvedValue([ticketType]) },
       tickets: { count: jest.fn().mockResolvedValue(0), createMany: jest.fn().mockResolvedValue({ count: 2 }) },
+      users: { findMany: jest.fn().mockResolvedValue([]) },
       orders: { create: jest.fn().mockResolvedValue({ id: 30n, status: 'ESPERANDO_PAGO' }) },
     };
     const prisma: any = {
@@ -46,5 +47,13 @@ describe('CheckoutService', () => {
     tx.tickets.count.mockResolvedValueOnce(0).mockResolvedValueOnce(1);
     await expect(service.create(5n, 10n, { lines: [{ ticketTypeId: '21', quantity: 2 }] })).rejects.toBeInstanceOf(ConflictException);
     expect(tx.orders.create).not.toHaveBeenCalled();
+  });
+
+  it('keeps buyer and third-party beneficiary as separate identities', async () => {
+    const { service, tx } = setup();
+    tx.users.findMany.mockResolvedValue([{ id: 9n, email: 'friend@example.com' }]);
+    await service.create(5n, 10n, { lines: [{ ticketTypeId: '21', quantity: 1, beneficiaries: [{ name: 'Sam', email: 'friend@example.com' }] }] });
+    expect(tx.orders.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ buyer_user_id: 5n }) }));
+    expect(tx.tickets.createMany).toHaveBeenCalledWith({ data: [expect.objectContaining({ beneficiary_user_id: 9n, beneficiary_email: 'friend@example.com', beneficiary_name: 'Sam' })] });
   });
 });
