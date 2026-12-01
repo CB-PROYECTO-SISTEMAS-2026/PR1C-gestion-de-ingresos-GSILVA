@@ -1359,6 +1359,25 @@ button:focus-visible {
   background: #151b2a;
   color: var(--dim);
 }
+.event-admin-toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) 240px; gap: 16px; margin-bottom: 24px; }
+.event-admin-toolbar select, .search-input { min-height: 52px; width: 100%; padding: 0 15px; border: 1px solid var(--line); border-radius: 11px; background: #0d111d; color: #f7f8fc; }
+.search-input { display: flex; align-items: center; gap: 10px; }
+.search-input input { width: 100%; border: 0; outline: 0; background: transparent; color: inherit; }
+.event-admin-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr); gap: 20px; }
+.event-admin-list, .event-admin-detail { padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.event-admin-list > p, .event-admin-detail > span { color: var(--dim); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.event-admin-row { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; width: 100%; padding: 16px; margin-top: 10px; text-align: left; color: inherit; border: 1px solid var(--line); border-radius: 13px; background: var(--panel2); }
+.event-admin-row:hover, .event-admin-row.is-selected { border-color: var(--violet); }
+.event-admin-row strong, .event-admin-row > span:nth-of-type(2) { grid-column: 1 / -1; }
+.event-admin-row > span:nth-of-type(2), .event-admin-detail p, .event-admin-detail dd { color: var(--muted); }
+.event-admin-date { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.event-admin-detail h2 { margin: 14px 0; font: 600 26px/1.1 "Space Grotesk"; }
+.event-admin-detail dl { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; margin: 22px 0; }
+.event-admin-detail dt { color: var(--dim); }
+.event-admin-detail dd { margin: 0; }
+.event-admin-detail a { display: inline-flex; align-items: center; gap: 8px; color: #c9bdff; }
+.event-admin-empty { display: grid; min-height: 300px; place-content: center; justify-items: center; color: var(--dim); text-align: center; }
+@media (max-width: 800px) { .event-admin-toolbar, .event-admin-layout { grid-template-columns: 1fr; } }
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
