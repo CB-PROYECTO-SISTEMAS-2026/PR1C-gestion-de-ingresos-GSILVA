@@ -15,6 +15,7 @@ import { AccessControlModule } from './access-control/access-control.module';
 import { WalletLotsModule } from './wallet/wallet-lots.module';
 import { HelperProductsModule } from './helper-products/helper-products.module';
 import { SalesReportModule } from './sales-report/sales-report.module';
+import { WalletRefundModule } from './wallet/wallet-refund.module';
 
 
 @Module({
@@ -35,6 +36,7 @@ import { SalesReportModule } from './sales-report/sales-report.module';
     WalletLotsModule,
     HelperProductsModule,
     SalesReportModule,
+    WalletRefundModule,
   ],
 })
 export class AppModule {}
