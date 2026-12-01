@@ -1,14 +1,16 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { createHash, randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
 import { CreateOrderDto } from './checkout.dto';
+import { MailService } from '../mail/mail.service';
 
 const occupiedOrderStatuses = ['ESPERANDO_PAGO', 'COMPROBANTE_ENVIADO', 'PENDIENTE_APROBACION', 'APROBADA'];
 
 @Injectable()
 export class CheckoutService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly mail: MailService) {}
 
   async availability(eventId: bigint) {
     const event = await this.prisma.events.findFirst({
@@ -39,6 +41,7 @@ export class CheckoutService {
     const buyer = await this.prisma.users.findUnique({ where: { id: userId }, select: { id: true, email: true, status: true } });
     if (!buyer || buyer.status !== 'ACTIVE') throw new NotFoundException('Cuenta activa requerida para comprar.');
 
+    const invitationsToSend: Array<{ email: string; name: string; token: string }> = [];
     const order = await this.prisma.$transaction(async (tx) => {
       const [event] = await tx.$queryRaw<{ id: bigint; name: string; max_capacity: number; status: string; end_at: Date }[]>`SELECT id, name, max_capacity, status, end_at FROM events WHERE id = ${eventId} FOR UPDATE`;
       if (!event || !['PROGRAMADO', 'ACTIVO'].includes(event.status) || event.end_at <= new Date()) throw new NotFoundException('Evento no disponible para compra.');
@@ -68,18 +71,31 @@ export class CheckoutService {
           where: { status: 'ACTIVE', OR: recipients.map(({ email }) => ({ email: { equals: email, mode: 'insensitive' as const } })) },
           select: { id: true, email: true },
         }) : [];
-        await tx.tickets.createMany({ data: recipients.map((recipient) => {
+        for (const recipient of recipients) {
           const account = accounts.find((item) => item.email.toLowerCase() === recipient.email);
-          return {
+          const ticket = await tx.tickets.create({ data: {
             order_id: created.id, event_id: eventId, ticket_type_id: type.id,
             beneficiary_user_id: account?.id ?? (recipient.email === buyer.email.toLowerCase() ? userId : null),
             beneficiary_email: recipient.email, beneficiary_name: recipient.name,
             unit_price_snapshot: type.price, status: 'PENDIENTE',
-          };
-        }) });
+          }, select: { id: true } });
+          if (!account && recipient.email !== buyer.email.toLowerCase()) {
+            const token = randomBytes(32).toString('hex');
+            await tx.invitations.create({ data: {
+              ticket_id: ticket.id, email: recipient.email, token: createHash('sha256').update(token).digest('hex'),
+              status: 'PENDIENTE', expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+            } });
+            invitationsToSend.push({ email: recipient.email, name: recipient.name, token });
+          }
+        }
       }
       return { id: created.id, eventId, eventName: event.name, status: created.status, quantity: count, totalAmount: total };
     });
-    return serialize(order);
+    const invitationWarnings: string[] = [];
+    for (const invite of invitationsToSend) {
+      try { await this.mail.sendTicketInvitation(invite.email, invite.name, order.eventName, invite.token); }
+      catch { invitationWarnings.push(invite.email); }
+    }
+    return serialize({ ...order, invitationWarning: invitationWarnings.length ? `No se pudo enviar la invitación a: ${invitationWarnings.join(', ')}. Revisa el servicio de correo.` : null });
   }
 }

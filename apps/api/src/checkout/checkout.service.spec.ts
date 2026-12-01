@@ -9,7 +9,8 @@ describe('CheckoutService', () => {
     const tx: any = {
       $queryRaw: jest.fn().mockResolvedValue([event]),
       ticket_types: { findMany: jest.fn().mockResolvedValue([ticketType]) },
-      tickets: { count: jest.fn().mockResolvedValue(0), createMany: jest.fn().mockResolvedValue({ count: 2 }) },
+      tickets: { count: jest.fn().mockResolvedValue(0), createMany: jest.fn().mockResolvedValue({ count: 2 }), create: jest.fn().mockResolvedValue({ id: 70n }) },
+      invitations: { create: jest.fn().mockResolvedValue({ id: 80n }) },
       users: { findMany: jest.fn().mockResolvedValue([]) },
       orders: { create: jest.fn().mockResolvedValue({ id: 30n, status: 'ESPERANDO_PAGO' }) },
     };
@@ -19,7 +20,8 @@ describe('CheckoutService', () => {
       events: { findFirst: jest.fn().mockResolvedValue({ id: 10n, max_capacity: 4, ticket_types: [ticketType] }) },
       tickets: { count: jest.fn().mockResolvedValue(0) },
     };
-    return { prisma, tx, service: new CheckoutService(prisma) };
+    const mail = { sendTicketInvitation: jest.fn().mockResolvedValue(undefined) } as any;
+    return { prisma, tx, mail, service: new CheckoutService(prisma, mail) };
   }
 
   it('returns ticket availability by event and ticket type', async () => {
@@ -31,7 +33,7 @@ describe('CheckoutService', () => {
     const { service, tx } = setup();
     await service.create(5n, 10n, { lines: [{ ticketTypeId: '21', quantity: 2 }] });
     expect(tx.orders.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ event_id: 10n, buyer_user_id: 5n, reserved_quantity: 2, status: 'ESPERANDO_PAGO' }) }));
-    expect(tx.tickets.createMany).toHaveBeenCalledWith({ data: expect.arrayContaining([expect.objectContaining({ event_id: 10n, ticket_type_id: 21n, beneficiary_user_id: 5n, beneficiary_email: 'ana@uma.bo' })]) });
+    expect(tx.tickets.create).toHaveBeenCalledWith({ data: expect.objectContaining({ event_id: 10n, ticket_type_id: 21n, beneficiary_user_id: 5n, beneficiary_email: 'ana@uma.bo' }), select: { id: true } });
   });
 
   it('rejects a purchase that exceeds the event capacity', async () => {
@@ -54,6 +56,15 @@ describe('CheckoutService', () => {
     tx.users.findMany.mockResolvedValue([{ id: 9n, email: 'friend@example.com' }]);
     await service.create(5n, 10n, { lines: [{ ticketTypeId: '21', quantity: 1, beneficiaries: [{ name: 'Sam', email: 'friend@example.com' }] }] });
     expect(tx.orders.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ buyer_user_id: 5n }) }));
-    expect(tx.tickets.createMany).toHaveBeenCalledWith({ data: [expect.objectContaining({ beneficiary_user_id: 9n, beneficiary_email: 'friend@example.com', beneficiary_name: 'Sam' })] });
+    expect(tx.tickets.create).toHaveBeenCalledWith({ data: expect.objectContaining({ beneficiary_user_id: 9n, beneficiary_email: 'friend@example.com', beneficiary_name: 'Sam' }), select: { id: true } });
+  });
+
+  it('creates an email-linked invitation for an unregistered beneficiary without creating a password', async () => {
+    const { service, tx, mail } = setup();
+    const result = await service.create(5n, 10n, { lines: [{ ticketTypeId: '21', quantity: 1, beneficiaries: [{ name: 'Alex', email: 'alex@example.com' }] }] });
+    expect(tx.invitations.create).toHaveBeenCalledWith({ data: expect.objectContaining({ ticket_id: 70n, email: 'alex@example.com', status: 'PENDIENTE' }) });
+    expect(mail.sendTicketInvitation).toHaveBeenCalledWith('alex@example.com', 'Alex', 'Neon Pulse', expect.stringMatching(/^[a-f0-9]{64}$/));
+    expect(result.invitationWarning).toBeNull();
+    expect(tx.users.findMany).toHaveBeenCalled();
   });
 });

@@ -10,7 +10,7 @@ import { Button, State } from '../components/ui';
 
 type TicketType = { id: string; name: string; description: string | null; price: string; quota: number; available: number };
 type Availability = { eventId: string; eventAvailable: number; types: TicketType[] };
-type Order = { id: string; eventId: string; eventName: string; status: string; quantity: number; totalAmount: string };
+type Order = { id: string; eventId: string; eventName: string; status: string; quantity: number; totalAmount: string; invitationWarning?: string | null };
 type BeneficiaryInput = { name: string; email: string };
 
 export default function CheckoutPage() {
@@ -49,7 +49,7 @@ export default function CheckoutPage() {
       return { ...current, [typeId]: people };
     });
   }
-  if (order) return <AppShell><main className="checkout-page"><section className="checkout-confirmation"><Ticket/><span>COMPRA REGISTRADA</span><h1>{order.eventName}</h1><p>Orden #{order.id} · {order.quantity} entrada(s) · {Number(order.totalAmount).toFixed(2)} Bs</p><p>Estado: <strong>{order.status}</strong>. Continúa con las instrucciones de pago que se habilitarán en la siguiente parte del flujo.</p><Link to={`/events/${id}`}>Volver al evento</Link></section></main></AppShell>;
+  if (order) return <AppShell><main className="checkout-page"><section className="checkout-confirmation"><Ticket/><span>COMPRA REGISTRADA</span><h1>{order.eventName}</h1><p>Orden #{order.id} · {order.quantity} entrada(s) · {Number(order.totalAmount).toFixed(2)} Bs</p><p>Estado: <strong>{order.status}</strong>. Continúa con las instrucciones de pago que se habilitarán en la siguiente parte del flujo.</p>{order.invitationWarning&&<p role="alert">{order.invitationWarning}</p>}<Link to={`/events/${id}`}>Volver al evento</Link></section></main></AppShell>;
 
   return <AppShell><main className="checkout-page">
     <Link className="checkout-back" to={`/events/${id}`}><ArrowLeft size={18}/> Volver al evento</Link>
