@@ -17,7 +17,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
   @Post('register') @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @UseInterceptors(FileInterceptor('photo', profilePhotoOptions)) @ApiConsumes('multipart/form-data')
-  @ApiBody({ schema: { type: 'object', required: ['firstName','lastName','email','documentNumber','phone','password','confirmPassword','termsAccepted','photo'], properties: { firstName:{type:'string'},lastName:{type:'string'},email:{type:'string'},documentNumber:{type:'string'},phone:{type:'string'},password:{type:'string'},confirmPassword:{type:'string'},termsAccepted:{type:'boolean'},photo:{type:'string',format:'binary'} } } })
+  @ApiBody({ schema: { type: 'object', required: ['firstName','lastName','email','documentNumber','phone','password','confirmPassword','termsAccepted'], properties: { firstName:{type:'string'},lastName:{type:'string'},email:{type:'string'},documentNumber:{type:'string'},phone:{type:'string'},password:{type:'string'},confirmPassword:{type:'string'},termsAccepted:{type:'boolean'},photo:{type:'string',format:'binary'} } } })
   async register(@Body() dto: RegisterDto, @UploadedFile() file: Express.Multer.File | undefined, @Res({ passthrough: true }) res: Response) {
     const result = await this.auth.register(dto, file); res.cookie('gi_session', result.token, cookieOptions()); return result.session;
   }

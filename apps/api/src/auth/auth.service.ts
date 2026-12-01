@@ -27,7 +27,6 @@ export class AuthService {
     private readonly storage: StorageService, private readonly mail: MailService) {}
 
   async register(dto: RegisterDto, file?: Express.Multer.File) {
-    if (!file) throw new BadRequestException('La fotografía de perfil es obligatoria.');
     if (!dto.termsAccepted) throw new BadRequestException('Debes aceptar los términos y condiciones.');
     if (dto.password !== dto.confirmPassword) throw new BadRequestException('Las contraseñas no coinciden.');
     const email = dto.email.trim().toLowerCase();
@@ -35,22 +34,22 @@ export class AuthService {
     const duplicate = await this.prisma.users.findFirst({ where: { OR: [{ email: { equals: email, mode: 'insensitive' } }, { document_number: document }] } });
     if (duplicate?.email.toLowerCase() === email) throw new ConflictException('Ya existe una cuenta con ese correo.');
     if (duplicate) throw new ConflictException('Ya existe una cuenta con ese CI/documento.');
-    const uploaded = await this.storage.uploadProfile(file);
+    const uploaded = file ? await this.storage.uploadProfile(file) : null;
     try {
       const user = await this.prisma.$transaction(async tx => {
-        const asset = await this.createAsset(tx, uploaded, null);
+        const asset = uploaded ? await this.createAsset(tx, uploaded, null) : null;
         const created = await tx.users.create({ data: {
           keycloak_id: randomUUID(), password_hash: await argon2.hash(dto.password, { type: argon2.argon2id }),
           global_role: 'USER', first_name: dto.firstName.trim(), last_name: dto.lastName.trim(),
-          email, document_number: document, phone: dto.phone.trim(), profile_photo_asset_id: asset.id,
+          email, document_number: document, phone: dto.phone.trim(), profile_photo_asset_id: asset?.id ?? null,
           status: 'ACTIVE', terms_accepted_at: new Date(),
         }, select: { id: true } });
-        await tx.media_assets.update({ where: { id: asset.id }, data: { uploaded_by: created.id } });
+        if (asset) await tx.media_assets.update({ where: { id: asset.id }, data: { uploaded_by: created.id } });
         return created;
       });
       return { session: await this.buildSession(user.id), token: await this.jwt.signAsync({ sub: user.id.toString() }) };
     } catch (error) {
-      await this.storage.remove(uploaded.publicId).catch(() => undefined);
+      if (uploaded) await this.storage.remove(uploaded.publicId).catch(() => undefined);
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw new ConflictException('El correo o CI ya está registrado.');
       throw error;
     }

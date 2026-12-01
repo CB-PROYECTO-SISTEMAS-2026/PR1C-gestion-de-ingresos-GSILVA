@@ -18,6 +18,7 @@ export default function App() {
       <Route path="/eventos" element={<EventsPage />} />
       <Route path="/events/:id" element={<EventDetail />} />
       <Route path="/eventos/:id" element={<EventDetail />} />
+      <Route path="/register" element={<Register />} />
       <Route path="/select-event" element={protectedPage(<SelectEvent />)} />
       <Route path="*" element={<main />} />
     </Routes>;

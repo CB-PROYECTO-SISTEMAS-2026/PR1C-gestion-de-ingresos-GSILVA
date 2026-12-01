@@ -32,6 +32,7 @@ export default function PublicNav() {
         <span className="nav-user">{session.user.firstName}</span>
         
       </> : <>
+        <Link to="/register">Crear cuenta</Link>
       </>)}
     </nav>
   </header>;
