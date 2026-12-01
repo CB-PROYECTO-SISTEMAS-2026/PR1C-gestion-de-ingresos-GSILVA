@@ -28,4 +28,15 @@ export class MailService {
       text: `Hola ${name}. Tienes una entrada asignada para ${eventName}. Si aún no tienes cuenta, completa tu registro con CI, teléfono, contraseña y foto en ${url}. Si ya tienes cuenta, inicia sesión en ${loginUrl} para reclamar la invitación. La entrada será válida solo si se aprueba el pago. Este enlace vence en 30 días.`,
     });
   }
+  async sendWalletExpirationWarning(email: string, name: string, eventName: string, amount: string, expiresAt: Date) {
+    const escape = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
+    const safeName = escape(name), safeEvent = escape(eventName), safeAmount = escape(amount);
+    const date = new Intl.DateTimeFormat('es-BO', { dateStyle: 'long', timeZone: 'America/La_Paz' }).format(expiresAt);
+    await this.transporter.sendMail({
+      from: this.config.get('MAIL_FROM', 'UMA <no-reply@uma.local>'), to: email,
+      subject: `Tu saldo vencerá pronto · ${eventName}`,
+      text: `Hola ${name}. Tienes Bs ${amount} de saldo remanente del evento ${eventName}. Este saldo vencerá el ${date}.`,
+      html: `<div style="font-family:Arial;background:#070A12;color:#F7F8FC;padding:32px;border-radius:18px"><h1>Tu saldo vencerá pronto</h1><p>Hola ${safeName}. Aún tienes <strong>Bs ${safeAmount}</strong> de saldo remanente del evento <strong>${safeEvent}</strong>.</p><p>Fecha de vencimiento: <strong>${date}</strong> (30 días después del evento).</p></div>`,
+    });
+  }
 }

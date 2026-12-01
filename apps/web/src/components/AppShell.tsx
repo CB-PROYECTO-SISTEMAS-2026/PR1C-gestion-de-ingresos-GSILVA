@@ -8,6 +8,7 @@ import {
   Activity,
   Wallet,
   RotateCcw,
+  Bell,
 } from "lucide-react";
 import { useCurrentUser, useLogout } from "../api/queries";
 import { Logo } from "./PublicNav";
@@ -51,6 +52,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <CalendarDays />
             Explorar eventos
           </NavLink>
+          <NavLink to="/notifications"><Bell/>Notificaciones</NavLink>
           {(data?.user.globalRole === 'ADMIN' || (data?.currentAssignment?.role === 'SUPERVISOR' && ['ACCESOS','AMBOS'].includes(data.currentAssignment.scope || ''))) && <NavLink to="/access-history"><Activity/>Historial de accesos</NavLink>}
           {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/wallet-adjustments"><Wallet/>Ajuste de saldo</NavLink>}
           {data?.currentAssignment?.role === 'REFUND_OPERATOR' && <NavLink to="/refunds"><RotateCcw/>Devoluciones</NavLink>}
@@ -77,6 +79,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <CalendarDays />
             <span>Eventos</span>
           </NavLink>
+          <NavLink to="/notifications"><Bell/><span>Avisos</span></NavLink>
           {(data?.user.globalRole === 'ADMIN' || (data?.currentAssignment?.role === 'SUPERVISOR' && ['ACCESOS','AMBOS'].includes(data.currentAssignment.scope || ''))) && <NavLink to="/access-history"><Activity/><span>Historial</span></NavLink>}
           {data?.currentAssignment?.role === 'REFUND_OPERATOR' && <NavLink to="/refunds"><RotateCcw/><span>Devolución</span></NavLink>}
           <NavLink to="/profile">
