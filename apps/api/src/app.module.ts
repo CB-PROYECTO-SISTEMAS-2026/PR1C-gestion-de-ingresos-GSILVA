@@ -6,9 +6,8 @@ import { StorageModule } from './storage/storage.module';
 import { MailModule } from './mail/mail.module';
 import { AuthModule } from './auth/auth.module';
 import { HealthController } from './health.controller';
-
+import { AssignmentsModule } from './assignments/assignments.module';
 import { PublicEventsModule } from './public-events/public-events.module';
-
 
 @Module({
   controllers: [HealthController],
@@ -19,7 +18,7 @@ import { PublicEventsModule } from './public-events/public-events.module';
     StorageModule,
     MailModule,
     AuthModule,
-
+    AssignmentsModule,
     PublicEventsModule,
   ],
 })
