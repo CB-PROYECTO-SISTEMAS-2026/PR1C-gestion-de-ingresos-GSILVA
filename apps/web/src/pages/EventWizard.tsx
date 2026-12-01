@@ -1633,12 +1633,19 @@ export function EventWorkspace() {
   const [storeIds, setStoreIds] = useState<string[]>([]);
   const [bankInstructions, setBankInstructions] = useState("");
   const [bankQrFile, setBankQrFile] = useState<File>();
+  const { data: session } = useCurrentUser();
   const { data: event, isLoading, isError } = useQuery({
     queryKey: ["management", "event", eventId],
     queryFn: () => api<Event>(`/management/events/${eventId}`),
     enabled: !!eventId,
   });
   const { data: catalogs } = useQuery({ queryKey: ["management", "catalogs"], queryFn: () => api<Catalogs>("/management/catalogs") });
+  const { data: pendingPayments = [] } = useQuery({ queryKey: ["management", "pending-payments", eventId], queryFn: () => api<any[]>(`/management/events/${eventId}/pending-payments`), enabled: session?.user.globalRole === "ADMIN" });
+  const reviewPayment = useMutation({
+    mutationFn: ({ orderId, decision, reason }: { orderId: string; decision: "approve" | "reject"; reason?: string }) => api(`/management/events/${eventId}/orders/${orderId}/${decision}`, { method: "POST", body: decision === "reject" ? JSON.stringify({ reason }) : undefined }),
+    onSuccess: async () => { await q.invalidateQueries({ queryKey: ["management", "pending-payments", eventId] }); toast.success("Pago actualizado."); },
+    onError: (e) => toast.error(error(e)),
+  });
   const saveType = useMutation({
     mutationFn: () => api(`/management/events/${eventId}/ticket-types${typeId ? `/${typeId}` : ""}`, {
       method: typeId ? "PATCH" : "POST",
@@ -1718,6 +1725,14 @@ export function EventWorkspace() {
         <button className="button" disabled={!businessId || addBusiness.isPending}>Asociar negocio</button>
       </form>
     </section>
+    {session?.user.globalRole === "ADMIN" && <section className="s2-card"><h2>Pagos pendientes</h2>
+      {!pendingPayments.length ? <State type="empty">No hay pagos por revisar.</State> : pendingPayments.map((payment) => <article className="s2-facts" key={payment.id}>
+        <span>Orden {payment.id} · {payment.users.first_name} {payment.users.last_name} · {money(payment.total_amount)}</span>
+        {payment.payment_receipts.map((receipt: any) => <a key={receipt.id} href={receipt.receiptUrl} target="_blank" rel="noreferrer">Ver comprobante</a>)}
+        <button className="button" type="button" disabled={reviewPayment.isPending} onClick={() => reviewPayment.mutate({ orderId: payment.id, decision: "approve" })}>Aprobar</button>
+        <button className="button button-secondary" type="button" disabled={reviewPayment.isPending} onClick={() => { const reason = window.prompt("Motivo del rechazo:"); if (reason?.trim()) reviewPayment.mutate({ orderId: payment.id, decision: "reject", reason }); }}>Rechazar</button>
+      </article>)}
+    </section>}
     <section className="s2-card"><h2>Pago mediante QR bancario externo</h2>
       <p>El pago se realiza fuera de la plataforma; no hay pasarela bancaria integrada.</p>
       {event.media_assets_events_bank_qr_asset_idTomedia_assets?.url && <img className="s2-qr-preview" src={event.media_assets_events_bank_qr_asset_idTomedia_assets.url} alt="QR bancario del evento" />}

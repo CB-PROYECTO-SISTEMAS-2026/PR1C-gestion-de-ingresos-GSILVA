@@ -88,6 +88,27 @@ export class CheckoutService implements OnModuleInit, OnModuleDestroy {
     return serialize({ ...order, invitationWarning });
   }
 
+  async pending(session: any, eventId: bigint) {
+    this.events.assertAdmin(session);
+    const rows = await this.prisma.orders.findMany({ where: { event_id: eventId, status: 'PENDIENTE_APROBACION' }, include: { users: { select: { id: true, first_name: true, last_name: true, email: true } }, tickets: { include: { ticket_types: { select: { name: true } } } }, payment_receipts: { include: { media_assets: { select: { public_id: true, mime_type: true, original_filename: true } } }, orderBy: { created_at: 'desc' } } }, orderBy: { created_at: 'asc' } });
+    return serialize(rows.map((order) => ({ ...order, payment_receipts: order.payment_receipts.map((receipt) => ({ ...receipt, receiptUrl: this.storage.receiptUrl(receipt.media_assets.public_id, receipt.media_assets.mime_type) })) })));
+  }
+
+  async review(session: any, eventId: bigint, orderId: bigint, decision: 'APPROVE' | 'REJECT', reason?: string) {
+    this.events.assertAdmin(session);
+    if (decision === 'REJECT' && !reason?.trim()) throw new BadRequestException('Indica el motivo del rechazo.');
+    const order = await this.prisma.orders.findFirst({ where: { id: orderId, event_id: eventId, status: 'PENDIENTE_APROBACION' }, include: { payment_receipts: { select: { id: true } } } });
+    if (!order || !order.payment_receipts.length) throw new NotFoundException('Pago pendiente no encontrado.');
+    const accepted = decision === 'APPROVE';
+    await this.prisma.$transaction(async (tx) => {
+      const changed = await tx.orders.updateMany({ where: { id: orderId, event_id: eventId, status: 'PENDIENTE_APROBACION' }, data: { status: accepted ? 'APROBADA' : 'RECHAZADA', updated_at: new Date() } });
+      if (changed.count !== 1) throw new ConflictException('El pago ya fue revisado.');
+      await tx.payment_receipts.updateMany({ where: { order_id: orderId }, data: { approved: accepted, reviewed_by: idOf(session.user.id), reviewed_at: new Date(), rejection_reason: accepted ? null : reason!.trim() } });
+      await tx.tickets.updateMany({ where: { order_id: orderId, status: 'PENDIENTE' }, data: { status: accepted ? 'VALIDA' : 'CANCELADA', updated_at: new Date() } });
+    });
+    return { orderId: orderId.toString(), status: accepted ? 'APROBADA' : 'RECHAZADA' };
+  }
+
   async receipt(userId: bigint, orderId: bigint, file?: Express.Multer.File) {
     if (!file || !isSupportedImage(file)) throw new BadRequestException('Adjunta una imagen JPG, PNG o WEBP válida.');
     const order = await this.prisma.orders.findFirst({ where: { id: orderId, buyer_user_id: userId } });
