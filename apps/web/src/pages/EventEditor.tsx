@@ -5,6 +5,7 @@ import { ArrowLeft, CalendarDays, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { api, ApiError } from '../api/client';
 import AppShell from '../components/AppShell';
+import TicketTypeEditor from '../components/TicketTypeEditor';
 import { Button, Field, State } from '../components/ui';
 
 type EventRecord = { id: string; name: string; description: string | null; start_at: string; end_at: string; location: string | null; max_capacity: number; access_mode: 'VIRTUAL_QR' | 'PHYSICAL_WRISTBAND' };
@@ -52,5 +53,6 @@ export default function EventEditor() {
       <label className="field"><span>Descripción</span><textarea rows={5} maxLength={20000} value={form.description} onChange={(e) => change('description', e.target.value)} /></label>
       <div className="form-actions"><Link to="/admin"><ArrowLeft size={18}/> Volver</Link><Button type="submit" busy={save.isPending}><Save size={18}/>{eventId ? 'Guardar cambios' : 'Crear evento'}</Button></div>
     </form>
+    {eventId && <TicketTypeEditor eventId={eventId}/>}
   </main></AppShell>;
 }

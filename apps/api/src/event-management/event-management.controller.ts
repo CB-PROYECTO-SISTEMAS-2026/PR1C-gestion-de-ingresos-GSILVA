@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, UseGuards } fr
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../common/current-user.decorator';
-import { CreateEventDto, UpdateEventDto } from './event-management.dto';
+import { CreateEventDto, TicketTypeDto, UpdateEventDto, UpdateTicketTypeDto } from './event-management.dto';
 import { EventManagementService } from './event-management.service';
 
 @ApiTags('Gestión de eventos')
@@ -28,5 +28,20 @@ export class EventManagementController {
   @Get(':eventId/capacity')
   capacity(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number) {
     return this.events.capacity(session, BigInt(eventId));
+  }
+
+  @Get(':eventId/ticket-types')
+  ticketTypes(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number) {
+    return this.events.ticketTypes(session, BigInt(eventId));
+  }
+
+  @Post(':eventId/ticket-types')
+  createTicketType(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number, @Body() dto: TicketTypeDto) {
+    return this.events.createTicketType(session, BigInt(eventId), dto);
+  }
+
+  @Patch(':eventId/ticket-types/:typeId')
+  updateTicketType(@CurrentUser() session: any, @Param('eventId', ParseIntPipe) eventId: number, @Param('typeId', ParseIntPipe) typeId: number, @Body() dto: UpdateTicketTypeDto) {
+    return this.events.updateTicketType(session, BigInt(eventId), BigInt(typeId), dto);
   }
 }

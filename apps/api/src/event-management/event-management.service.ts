@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
-import { CreateEventDto, UpdateEventDto } from './event-management.dto';
+import { CreateEventDto, TicketTypeDto, UpdateEventDto, UpdateTicketTypeDto } from './event-management.dto';
 
 @Injectable()
 export class EventManagementService {
@@ -64,11 +64,63 @@ export class EventManagementService {
     return serialize({ total: event.max_capacity, confirmed, reserved, available: Math.max(0, event.max_capacity - confirmed - reserved) });
   }
 
+  async ticketTypes(session: any, eventId: bigint) {
+    this.assertAdmin(session);
+    const event = await this.prisma.events.findUnique({ where: { id: eventId }, select: { id: true } });
+    if (!event) throw new NotFoundException('Evento no encontrado.');
+    return serialize(await this.prisma.ticket_types.findMany({ where: { event_id: eventId }, orderBy: { created_at: 'asc' } }));
+  }
+
+  async createTicketType(session: any, eventId: bigint, dto: TicketTypeDto) {
+    this.assertAdmin(session);
+    return serialize(await this.prisma.$transaction(async (tx) => {
+      const [event] = await tx.$queryRaw<{ id: bigint; max_capacity: number }[]>`SELECT id, max_capacity FROM events WHERE id = ${eventId} FOR UPDATE`;
+      if (!event) throw new NotFoundException('Evento no encontrado.');
+      const sum = await tx.ticket_types.aggregate({ where: { event_id: eventId, is_active: true }, _sum: { quota: true } });
+      if ((sum._sum.quota ?? 0) + dto.quota > event.max_capacity) throw new ConflictException('La suma de cupos supera el aforo máximo del evento.');
+      return tx.ticket_types.create({ data: { event_id: eventId, name: dto.name.trim(), description: dto.description?.trim() || null, price: dto.price, quota: dto.quota } });
+    }));
+  }
+
+  async updateTicketType(session: any, eventId: bigint, typeId: bigint, dto: UpdateTicketTypeDto) {
+    this.assertAdmin(session);
+    return serialize(await this.prisma.$transaction(async (tx) => {
+      const [event] = await tx.$queryRaw<{ id: bigint; max_capacity: number }[]>`SELECT id, max_capacity FROM events WHERE id = ${eventId} FOR UPDATE`;
+      if (!event) throw new NotFoundException('Evento no encontrado.');
+      const current = await tx.ticket_types.findFirst({ where: { id: typeId, event_id: eventId, is_active: true } });
+      if (!current) throw new NotFoundException('Tipo de entrada no encontrado.');
+      if (dto.quota !== undefined) {
+        const { confirmed, reserved } = await this.occupiedTicketType(tx, typeId);
+        if (dto.quota < confirmed + reserved) throw new ConflictException('El cupo no puede ser menor que las entradas vendidas y reservas vigentes.');
+        const others = await tx.ticket_types.aggregate({ where: { event_id: eventId, is_active: true, id: { not: typeId } }, _sum: { quota: true } });
+        if ((others._sum.quota ?? 0) + dto.quota > event.max_capacity) throw new ConflictException('La suma de cupos supera el aforo máximo del evento.');
+      }
+      return tx.ticket_types.update({ where: { id: typeId }, data: {
+        ...(dto.name !== undefined && { name: dto.name.trim() }),
+        ...(dto.description !== undefined && { description: dto.description.trim() || null }),
+        ...(dto.price !== undefined && { price: dto.price }),
+        ...(dto.quota !== undefined && { quota: dto.quota }),
+      } });
+    }));
+  }
+
   private async occupiedCapacity(db: any, eventId: bigint) {
     const now = new Date();
     const [confirmed, reserved] = await Promise.all([
       db.tickets.count({ where: { event_id: eventId, status: 'VALIDA', orders: { status: 'APROBADA' } } }),
       db.tickets.count({ where: { event_id: eventId, status: 'PENDIENTE', orders: { OR: [
+        { status: 'PENDIENTE_APROBACION' },
+        { status: 'ESPERANDO_PAGO', reservation_expires_at: { gt: now } },
+      ] } } }),
+    ]);
+    return { confirmed, reserved };
+  }
+
+  private async occupiedTicketType(db: any, typeId: bigint) {
+    const now = new Date();
+    const [confirmed, reserved] = await Promise.all([
+      db.tickets.count({ where: { ticket_type_id: typeId, status: 'VALIDA', orders: { status: 'APROBADA' } } }),
+      db.tickets.count({ where: { ticket_type_id: typeId, status: 'PENDIENTE', orders: { OR: [
         { status: 'PENDIENTE_APROBACION' },
         { status: 'ESPERANDO_PAGO', reservation_expires_at: { gt: now } },
       ] } } }),

@@ -279,6 +279,18 @@ em {
 .capacity-summary span { color: var(--muted); font-size: 12px; }
 .capacity-summary strong { font: 600 22px/1 "Space Grotesk"; }
 @media (max-width: 640px) { .capacity-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ticket-type-editor { padding: 24px; margin-top: 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.ticket-type-editor > header { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.ticket-type-editor > header > div > span { color: #b5a5ff; font-size: 11px; letter-spacing: .12em; }
+.ticket-type-editor h2 { margin: 8px 0; font: 600 28px/1.1 "Space Grotesk"; }
+.ticket-type-editor p, .ticket-type-list article span { color: var(--muted); }
+.ticket-type-form { display: grid; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.ticket-type-list { display: grid; gap: 10px; margin-top: 20px; }
+.ticket-type-list article { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel2); }
+.ticket-type-list article > div { display: grid; gap: 6px; }
+.button-secondary { min-height: 42px; color: var(--muted); background: var(--panel2); border: 1px solid var(--line); box-shadow: none; }
+.field select, .field textarea { width: 100%; min-height: 52px; padding: 14px; color: #f7f8fc; border: 1px solid var(--line); border-radius: 11px; background: #0d111d; font: inherit; }
+.field textarea { resize: vertical; }
 .button:hover {
   transform: translateY(-2px);
   box-shadow: 0 16px 45px rgba(124, 92, 252, 0.38);

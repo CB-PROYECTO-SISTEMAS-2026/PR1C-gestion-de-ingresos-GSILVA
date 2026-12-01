@@ -1,4 +1,5 @@
-import { IsDateString, IsEnum, IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsDateString, IsEnum, IsInt, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 
 export enum EventAccessMode { VIRTUAL_QR = 'VIRTUAL_QR', PHYSICAL_WRISTBAND = 'PHYSICAL_WRISTBAND' }
 
@@ -21,4 +22,18 @@ export class UpdateEventDto {
   @IsOptional() @IsString() @MaxLength(255) location?: string;
   @IsOptional() @IsInt() @Min(1) maxCapacity?: number;
   @IsOptional() @IsEnum(EventAccessMode) accessMode?: EventAccessMode;
+}
+
+export class TicketTypeDto {
+  @IsString() @MaxLength(100) name!: string;
+  @IsOptional() @IsString() @MaxLength(5000) description?: string;
+  @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) price!: number;
+  @Type(() => Number) @IsInt() @Min(1) quota!: number;
+}
+
+export class UpdateTicketTypeDto {
+  @IsOptional() @IsString() @MaxLength(100) name?: string;
+  @IsOptional() @IsString() @MaxLength(5000) description?: string;
+  @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) price?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) quota?: number;
 }

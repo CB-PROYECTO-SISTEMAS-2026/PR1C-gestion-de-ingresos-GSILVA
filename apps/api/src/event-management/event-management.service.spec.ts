@@ -12,6 +12,7 @@ describe('EventManagementService', () => {
       organizations: { create: jest.fn().mockResolvedValue({ id: 9n }) },
       events: { create: jest.fn().mockResolvedValue({ id: 5n, name: dto.name }), update: jest.fn().mockResolvedValue({ id: 5n, name: 'Neon Pulse editado' }) },
       tickets: { count: jest.fn().mockResolvedValue(0) },
+      ticket_types: { aggregate: jest.fn().mockResolvedValue({ _sum: { quota: 20 } }), create: jest.fn().mockResolvedValue({ id: 15n }), findFirst: jest.fn().mockResolvedValue({ id: 6n, quota: 30 }), update: jest.fn().mockResolvedValue({ id: 6n, quota: 50 }) },
     };
     const prisma: any = { $transaction: jest.fn((callback) => callback(tx)), events: { findUnique: jest.fn(), update: jest.fn() }, tickets: { count: jest.fn() } };
     return { tx, prisma, service: new EventManagementService(prisma) };
@@ -50,5 +51,20 @@ describe('EventManagementService', () => {
     tx.tickets.count.mockResolvedValueOnce(40).mockResolvedValueOnce(15);
     await expect(service.update({ user: { globalRole: 'ADMIN' } }, 5n, { maxCapacity: 54 })).rejects.toBeInstanceOf(ConflictException);
     expect(tx.events.update).not.toHaveBeenCalled();
+  });
+
+  it('creates a price and quantity configuration without exceeding event aforo', async () => {
+    const { tx, service } = setup();
+    await service.createTicketType({ user: { globalRole: 'ADMIN' } }, 5n, { name: 'General', price: 50, quota: 60 });
+    expect(tx.ticket_types.create).toHaveBeenCalledWith({ data: { event_id: 5n, name: 'General', description: null, price: 50, quota: 60 } });
+    tx.ticket_types.aggregate.mockResolvedValueOnce({ _sum: { quota: 80 } });
+    await expect(service.createTicketType({ user: { globalRole: 'ADMIN' } }, 5n, { name: 'VIP', price: 100, quota: 30 })).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('does not reduce a type quota below sold and reserved entries', async () => {
+    const { tx, service } = setup();
+    tx.tickets.count.mockResolvedValueOnce(15).mockResolvedValueOnce(5);
+    await expect(service.updateTicketType({ user: { globalRole: 'ADMIN' } }, 5n, 6n, { quota: 19 })).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.ticket_types.update).not.toHaveBeenCalled();
   });
 });
