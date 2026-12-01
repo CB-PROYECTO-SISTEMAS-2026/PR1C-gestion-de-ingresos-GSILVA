@@ -6,6 +6,7 @@ import {
   LogOut,
   UserRound,
   Ticket,
+  DoorOpen,
 } from "lucide-react";
 import { useCurrentUser, useLogout } from "../api/queries";
 import { Logo } from "./PublicNav";
@@ -50,6 +51,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             Explorar eventos
           </NavLink>
           <NavLink to="/my-tickets"><Ticket/>Mis entradas</NavLink>
+          {data?.currentAssignment?.role === 'SUPERVISOR' && ['ACCESOS','AMBOS'].includes(data.currentAssignment.scope || '') && <NavLink to="/supervisor/access"><DoorOpen/>Registrar accesos</NavLink>}
         </nav>
         <button className="logout" onClick={exit}>
           <LogOut />
@@ -74,6 +76,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <span>Eventos</span>
           </NavLink>
           <NavLink to="/my-tickets"><Ticket/><span>Entradas</span></NavLink>
+          {data?.currentAssignment?.role === 'SUPERVISOR' && ['ACCESOS','AMBOS'].includes(data.currentAssignment.scope || '') && <NavLink to="/supervisor/access"><DoorOpen/><span>Acceso</span></NavLink>}
           <NavLink to="/profile">
             <UserRound />
             <span>Perfil</span>

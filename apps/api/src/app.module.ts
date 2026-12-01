@@ -11,6 +11,7 @@ import { PublicEventsModule } from './public-events/public-events.module';
 import { EventListingModule } from './event-listing/event-listing.module';
 import { CheckoutModule } from './checkout/checkout.module';
 import { TicketInvitationsModule } from './invitations/ticket-invitations.module';
+import { AccessControlModule } from './access-control/access-control.module';
 
 
 @Module({
@@ -27,6 +28,7 @@ import { TicketInvitationsModule } from './invitations/ticket-invitations.module
     EventListingModule,
     CheckoutModule,
     TicketInvitationsModule,
+    AccessControlModule,
   ],
 })
 export class AppModule {}
