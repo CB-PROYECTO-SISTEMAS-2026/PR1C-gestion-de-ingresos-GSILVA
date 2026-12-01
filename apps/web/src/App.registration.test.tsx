@@ -9,6 +9,11 @@ vi.mock('./pages/StaticPages', () => ({
   Contact: () => <div>Contacto</div>,
 }));
 vi.mock('./pages/AuthPages', () => ({ Register: () => <div>Registro de usuario</div> }));
+vi.mock('./pages/Dashboards', () => ({ Dashboard: ({ path }: { path: string }) => <div>Dashboard {path}</div> }));
+vi.mock('./components/ProtectedRoute', () => ({
+  ProtectedRoute: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  RoleGuard: ({ children, path }: { children: React.ReactNode; path: string }) => <div data-role-path={path}>{children}</div>,
+}));
 
 afterEach(cleanup);
 
@@ -21,5 +26,11 @@ describe('registration route', () => {
   it('keeps login outside the registration card', () => {
     render(<MemoryRouter initialEntries={['/login']}><App /></MemoryRouter>);
     expect(screen.getByText('Página no encontrada')).toBeTruthy();
+  });
+
+  it('opens the user/assistant home behind its role route', () => {
+    render(<MemoryRouter initialEntries={['/app']}><App /></MemoryRouter>);
+    expect(screen.getByText('Dashboard /app')).toBeTruthy();
+    expect(document.querySelector('[data-role-path="/app"]')).toBeTruthy();
   });
 });
