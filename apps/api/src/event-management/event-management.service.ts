@@ -77,6 +77,15 @@ export class EventManagementService {
     return serialize({ ...event, capacity, physicalTicketCount });
   }
 
+  async assertCapacity(eventId: bigint, quantity: number, tx: Prisma.TransactionClient) {
+    if (!Number.isInteger(quantity) || quantity < 1) throw new BadRequestException('La cantidad debe ser mayor que cero.');
+    // Serialize capacity checks for one event so parallel checkouts cannot oversell.
+    await tx.$queryRaw`SELECT id FROM events WHERE id = ${eventId} FOR UPDATE`;
+    const available = await this.capacity(eventId, tx);
+    if (quantity > available.available) throw new ConflictException('No hay suficientes cupos disponibles.');
+    return available;
+  }
+
   async capacity(eventId: bigint, tx: Prisma.TransactionClient = this.prisma) {
     const event = await tx.events.findUnique({ where: { id: eventId }, select: { max_capacity: true } });
     if (!event) throw new NotFoundException('Evento no encontrado.');
