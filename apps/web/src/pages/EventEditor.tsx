@@ -7,6 +7,7 @@ import { api, ApiError } from '../api/client';
 import AppShell from '../components/AppShell';
 import TicketTypeEditor from '../components/TicketTypeEditor';
 import OrganizerAssigner from '../components/OrganizerAssigner';
+import EventStaffAssigner from '../components/EventStaffAssigner';
 import { Button, Field, State } from '../components/ui';
 
 type EventRecord = { id: string; name: string; description: string | null; start_at: string; end_at: string; location: string | null; max_capacity: number; access_mode: 'VIRTUAL_QR' | 'PHYSICAL_WRISTBAND' };
@@ -56,5 +57,6 @@ export default function EventEditor() {
     </form>
     {eventId && <TicketTypeEditor eventId={eventId}/>}
     {eventId && <OrganizerAssigner eventId={eventId}/>}
+    {eventId && <EventStaffAssigner eventId={eventId}/>}
   </main></AppShell>;
 }

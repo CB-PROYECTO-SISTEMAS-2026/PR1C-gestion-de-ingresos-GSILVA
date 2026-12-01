@@ -14,6 +14,27 @@ export class AssignmentsService {
     }));
   }
 
+  async listForEvent(eventId: bigint){
+    return serialize(await this.prisma.event_assignments.findMany({
+      where:{event_id:eventId},
+      include:{users:{select:{id:true,first_name:true,last_name:true,email:true,global_role:true,status:true}},events:{select:{id:true,name:true,status:true,start_at:true,end_at:true}}},
+      orderBy:[{created_at:'desc'},{id:'desc'}],
+    }));
+  }
+
+  async userCandidates(search?:string){
+    const query=search?.trim();
+    return serialize(await this.prisma.users.findMany({
+      where:{status:'ACTIVE',...(query?{OR:[
+        {first_name:{contains:query,mode:'insensitive'}},
+        {last_name:{contains:query,mode:'insensitive'}},
+        {email:{contains:query,mode:'insensitive'}},
+      ]}:{})},
+      select:{id:true,first_name:true,last_name:true,email:true,global_role:true},
+      orderBy:{first_name:'asc'},take:50,
+    }));
+  }
+
   async createForEvent(dto:CreateAssignmentDto){
     const userId=BigInt(dto.userId), eventId=BigInt(dto.eventId);
     const [user,event]=await Promise.all([

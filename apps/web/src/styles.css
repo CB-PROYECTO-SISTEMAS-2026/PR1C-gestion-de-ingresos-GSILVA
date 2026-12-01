@@ -300,6 +300,18 @@ em {
 .organizer-list article { display: flex; align-items: center; gap: 14px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel2); }
 .organizer-list article > div { display: grid; gap: 5px; flex: 1; }
 .organizer-list article > small { color: var(--dim); }
+.event-staff-assignment { padding: 24px; margin-top: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.event-staff-assignment > header { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.event-staff-assignment > header > div > span { color: #b5a5ff; font-size: 11px; letter-spacing: .12em; }
+.event-staff-assignment h2 { margin: 8px 0; font: 600 26px/1.1 "Space Grotesk"; }
+.event-staff-assignment p, .event-staff-list span { color: var(--muted); }
+.staff-assignment-form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 14px; align-items: end; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.event-staff-list { display: grid; gap: 10px; margin-top: 20px; }
+.event-staff-list article { display: flex; align-items: center; gap: 16px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel2); }
+.event-staff-list article > div { display: grid; gap: 5px; flex: 1; }
+.event-staff-list article > small { color: var(--dim); }
+@media (max-width: 900px) { .staff-assignment-form { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .staff-assignment-form { grid-template-columns: 1fr; } .organizer-form, .event-staff-list article { align-items: stretch; flex-direction: column; } }
 .field select, .field textarea { width: 100%; min-height: 52px; padding: 14px; color: #f7f8fc; border: 1px solid var(--line); border-radius: 11px; background: #0d111d; font: inherit; }
 .field textarea { resize: vertical; }
 .button:hover {

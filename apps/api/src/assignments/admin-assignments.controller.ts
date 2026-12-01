@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../common/roles.decorator';
@@ -16,6 +16,12 @@ export class AdminAssignmentsController {
 
   @Get()
   list() { return this.service.listForAdministration(); }
+
+  @Get('candidates')
+  candidates(@Query('search') search?: string) { return this.service.userCandidates(search); }
+
+  @Get('event/:eventId')
+  eventAssignments(@Param('eventId') eventId: string) { return this.service.listForEvent(this.parseId(eventId)); }
 
   @Post()
   create(@Body() dto: CreateAssignmentDto) { return this.service.createForEvent(dto); }
