@@ -1770,10 +1770,11 @@ export function CheckoutPage() {
   const { eventId = "" } = useParams();
   const [typeId, setTypeId] = useState("");
   const [quantity, setQuantity] = useState("1");
+  const [beneficiaries, setBeneficiaries] = useState([{ name: "", email: "" }]);
   const q = useQueryClient();
   const { data, isLoading, isError } = useQuery({ queryKey: ["checkout", "availability", eventId], queryFn: () => api<Availability>(`/events/${eventId}/availability`), enabled: !!eventId });
   const purchase = useMutation({
-    mutationFn: () => api<{ id: string }>(`/events/${eventId}/orders`, { method: "POST", body: JSON.stringify({ ticketTypeId: typeId, quantity: Number(quantity) }) }),
+    mutationFn: () => api<{ id: string }>(`/events/${eventId}/orders`, { method: "POST", body: JSON.stringify({ ticketTypeId: typeId, beneficiaries: beneficiaries.slice(0, Number(quantity)) }) }),
     onSuccess: async (order) => { await q.invalidateQueries({ queryKey: ["checkout", "availability", eventId] }); toast.success(`Solicitud de compra creada: ${order.id}`); },
     onError: (e) => toast.error(error(e)),
   });
@@ -1783,7 +1784,11 @@ export function CheckoutPage() {
   return <><PublicNav /><main className="s2-public"><Link className="back" to={`/events/${eventId}`}>← Volver al evento</Link><header className="s2-heading"><div><span>COMPRA DE ENTRADAS</span><h1>{data.event.name}</h1><p>Cupos disponibles: {data.capacity.available}</p></div></header>
     <form className="s2-card s2-toolbar" onSubmit={(e) => { e.preventDefault(); purchase.mutate(); }}>
       <label className="s2-field"><span>Tipo de entrada</span><select required value={typeId} onChange={(e) => setTypeId(e.target.value)}><option value="">Seleccionar</option>{data.types.map((type) => <option key={type.id} value={type.id} disabled={type.available < 1}>{type.name} · {money(type.price)} · disponibles {type.available}</option>)}</select></label>
-      <label className="s2-field"><span>Cantidad</span><input required type="number" min="1" max={Math.min(20, chosen?.available ?? 20)} value={quantity} onChange={(e) => setQuantity(e.target.value)} /></label>
+      <label className="s2-field"><span>Cantidad</span><input required type="number" min="1" max={Math.min(20, chosen?.available ?? 20)} value={quantity} onChange={(e) => { const n = Math.max(1, Number(e.target.value)); setQuantity(e.target.value); setBeneficiaries((old) => Array.from({ length: n }, (_, i) => old[i] || { name: "", email: "" })); }} /></label>
+      {beneficiaries.slice(0, Number(quantity)).map((person, index) => <div className="s2-toolbar" key={index}>
+        <label className="s2-field"><span>Beneficiario {index + 1}</span><input required value={person.name} onChange={(e) => setBeneficiaries((old) => old.map((x, i) => i === index ? { ...x, name: e.target.value } : x))} placeholder="Nombre completo" /></label>
+        <label className="s2-field"><span>Correo del beneficiario</span><input required type="email" value={person.email} onChange={(e) => setBeneficiaries((old) => old.map((x, i) => i === index ? { ...x, email: e.target.value } : x))} placeholder="correo@ejemplo.com" /></label>
+      </div>)}
       <p>Total estimado: {chosen ? money(Number(chosen.price) * Number(quantity)) : money(0)}</p>
       <button className="button" disabled={!typeId || purchase.isPending}>Solicitar compra</button>
     </form></main></>;

@@ -9,3 +9,4 @@ ALTER TABLE "ticket_types" ADD COLUMN IF NOT EXISTS "sale_end_at" TIMESTAMPTZ;
 ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "total_amount" NUMERIC(12,2) NOT NULL DEFAULT 0;
 ALTER TABLE "tickets" ADD COLUMN IF NOT EXISTS "unit_price_snapshot" NUMERIC(12,2);
 CREATE INDEX IF NOT EXISTS "idx_orders_capacity" ON "orders"("event_id", "status", "reservation_expires_at");
+ALTER TABLE "tickets" ADD COLUMN IF NOT EXISTS "beneficiary_name" VARCHAR(200);

@@ -1,7 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, IsString, Min, Max } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsEmail, IsNotEmpty, IsString, MaxLength, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
 
+export class BeneficiaryInput {
+  @ApiProperty() @IsString() @IsNotEmpty() @MaxLength(200) name: string;
+  @ApiProperty() @IsEmail() email: string;
+}
 export class CreateOrderDto {
   @ApiProperty() @IsString() ticketTypeId: string;
-  @ApiProperty() @IsInt() @Min(1) @Max(20) quantity: number;
+  @ApiProperty({ type: [BeneficiaryInput] }) @IsArray() @ArrayMinSize(1) @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => BeneficiaryInput) beneficiaries: BeneficiaryInput[];
 }
