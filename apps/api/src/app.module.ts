@@ -17,6 +17,7 @@ import { HelperProductsModule } from './helper-products/helper-products.module';
 import { SalesReportModule } from './sales-report/sales-report.module';
 import { AuditModule } from './audit/audit.module';
 import { WalletRefundModule } from './wallet/wallet-refund.module';
+import { WalletWithdrawalModule } from './wallet/wallet-withdrawal.module';
 
 
 @Module({
@@ -39,6 +40,7 @@ import { WalletRefundModule } from './wallet/wallet-refund.module';
     SalesReportModule,
     AuditModule,
     WalletRefundModule,
+    WalletWithdrawalModule,
   ],
 })
 export class AppModule {}
