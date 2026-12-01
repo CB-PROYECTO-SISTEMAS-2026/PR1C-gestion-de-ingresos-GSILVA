@@ -11,6 +11,7 @@ import {
   DoorOpen,
   Wallet,
   RotateCcw,
+  Store,
 } from "lucide-react";
 import { useCurrentUser, useLogout } from "../api/queries";
 import { Logo } from "./PublicNav";
@@ -56,6 +57,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </NavLink>
           <NavLink to="/wallet"><Wallet/>Mi billetera</NavLink>
           {data?.currentAssignment?.role === 'RECARGADOR' && <NavLink to="/recharger/reversals"><RotateCcw/>Revertir recarga</NavLink>}
+          {data?.currentAssignment?.role === 'BUSINESS_USER' && <NavLink to="/business/products"><Store/>Productos y precios</NavLink>}
           {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/access-mode"><QrCode/>Modalidad de acceso</NavLink>}
           {data?.user.globalRole === 'ADMIN' && <NavLink to="/admin/qr-batches"><Layers3/>Lotes QR</NavLink>}
           {data?.currentAssignment?.role === 'SUPERVISOR' && ['MANILLAS','AMBOS'].includes(data.currentAssignment.scope || '') && <NavLink to="/supervisor/wristbands"><PackageCheck/>Asignar manillas</NavLink>}
