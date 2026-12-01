@@ -32,7 +32,7 @@ export class CheckoutService implements OnModuleInit, OnModuleDestroy {
     await this.reconcileExpired();
     const event = await this.prisma.events.findFirst({
       where: { id: eventId, status: { in: ['PROGRAMADO', 'ACTIVO'] }, end_at: { gt: new Date() } },
-      include: { ticket_types: { where: { is_active: true }, orderBy: { created_at: 'asc' } } },
+      include: { ticket_types: { where: { is_active: true }, orderBy: { created_at: 'asc' } }, media_assets_events_bank_qr_asset_idTomedia_assets: { select: { url: true } } },
     });
     if (!event) throw new NotFoundException('Evento no disponible.');
     const capacity = await this.events.capacity(eventId);
@@ -40,7 +40,7 @@ export class CheckoutService implements OnModuleInit, OnModuleDestroy {
       const taken = await this.prisma.tickets.count({ where: { ticket_type_id: type.id, status: { in: ['PENDIENTE', 'VALIDA'] }, orders: { OR: [{ status: 'APROBADA' }, { status: 'PENDIENTE_APROBACION' }, { status: 'ESPERANDO_PAGO', reservation_expires_at: { gt: new Date() } }] } } });
       return { id: type.id.toString(), name: type.name, description: type.description, price: type.price.toString(), quota: type.quota, available: Math.max(0, Math.min(capacity.available, (type.quota ?? capacity.total) - taken)), sale_start_at: type.sale_start_at, sale_end_at: type.sale_end_at };
     }));
-    return { event: { id: event.id.toString(), name: event.name }, capacity, types };
+    return { event: { id: event.id.toString(), name: event.name, bankQrUrl: event.media_assets_events_bank_qr_asset_idTomedia_assets?.url ?? null, bankInstructions: event.bank_instructions }, capacity, types };
   }
 
   async create(userId: bigint, eventId: bigint, dto: CreateOrderDto) {

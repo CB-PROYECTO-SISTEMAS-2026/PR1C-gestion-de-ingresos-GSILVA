@@ -1631,6 +1631,8 @@ export function EventWorkspace() {
   const [staffScope, setStaffScope] = useState("ACCESOS");
   const [businessId, setBusinessId] = useState("");
   const [storeIds, setStoreIds] = useState<string[]>([]);
+  const [bankInstructions, setBankInstructions] = useState("");
+  const [bankQrFile, setBankQrFile] = useState<File>();
   const { data: event, isLoading, isError } = useQuery({
     queryKey: ["management", "event", eventId],
     queryFn: () => api<Event>(`/management/events/${eventId}`),
@@ -1658,6 +1660,14 @@ export function EventWorkspace() {
   const endStaff = useMutation({
     mutationFn: (id: string) => api(`/management/events/${eventId}/staff/${id}`, { method: "DELETE" }),
     onSuccess: () => q.invalidateQueries({ queryKey: ["management", "event", eventId] }),
+    onError: (e) => toast.error(error(e)),
+  });
+  const saveBankQr = useMutation({
+    mutationFn: async () => {
+      const assetId = bankQrFile ? (await upload(bankQrFile)).id : undefined;
+      return api(`/management/events/${eventId}`, { method: "PATCH", body: JSON.stringify({ ...(assetId ? { bankQrAssetId: assetId } : {}), bankInstructions }) });
+    },
+    onSuccess: async () => { await q.invalidateQueries({ queryKey: ["management", "event", eventId] }); setBankQrFile(undefined); toast.success("Datos de pago externo guardados."); },
     onError: (e) => toast.error(error(e)),
   });
   const addBusiness = useMutation({
@@ -1706,6 +1716,15 @@ export function EventWorkspace() {
         <label className="s2-field"><span>Negocio</span><select required value={businessId} onChange={(e) => { setBusinessId(e.target.value); setStoreIds([]); }}><option value="">Seleccionar negocio</option>{catalogs?.businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
         <label className="s2-field"><span>Tiendas del evento</span><select multiple value={storeIds} onChange={(e) => setStoreIds(Array.from(e.currentTarget.selectedOptions, (o) => o.value))}>{catalogs?.businesses.find((b) => b.id === businessId)?.stores.map((store) => <option key={store.id} value={store.id}>{store.name}</option>)}</select></label>
         <button className="button" disabled={!businessId || addBusiness.isPending}>Asociar negocio</button>
+      </form>
+    </section>
+    <section className="s2-card"><h2>Pago mediante QR bancario externo</h2>
+      <p>El pago se realiza fuera de la plataforma; no hay pasarela bancaria integrada.</p>
+      {event.media_assets_events_bank_qr_asset_idTomedia_assets?.url && <img className="s2-qr-preview" src={event.media_assets_events_bank_qr_asset_idTomedia_assets.url} alt="QR bancario del evento" />}
+      <form className="s2-toolbar" onSubmit={(e) => { e.preventDefault(); saveBankQr.mutate(); }}>
+        <label className="s2-field"><span>QR bancario (imagen)</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setBankQrFile(e.target.files?.[0])} /></label>
+        <label className="s2-field"><span>Instrucciones de pago</span><textarea value={bankInstructions} onChange={(e) => setBankInstructions(e.target.value)} rows={3} /></label>
+        <button className="button" disabled={saveBankQr.isPending}>Guardar datos de pago</button>
       </form>
     </section>
   </main></AppShell>;
@@ -1765,17 +1784,18 @@ export function OrganizerEvents() {
 }
 
 
-type Availability = { event: { id: string; name: string }; capacity: { available: number }; types: { id: string; name: string; description?: string; price: string; available: number }[] };
+type Availability = { event: { id: string; name: string; bankQrUrl?: string | null; bankInstructions?: string | null }; capacity: { available: number }; types: { id: string; name: string; description?: string; price: string; available: number }[] };
 export function CheckoutPage() {
   const { eventId = "" } = useParams();
   const [typeId, setTypeId] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [beneficiaries, setBeneficiaries] = useState([{ name: "", email: "" }]);
+  const [order, setOrder] = useState<{ id: string }>();
   const q = useQueryClient();
   const { data, isLoading, isError } = useQuery({ queryKey: ["checkout", "availability", eventId], queryFn: () => api<Availability>(`/events/${eventId}/availability`), enabled: !!eventId });
   const purchase = useMutation({
     mutationFn: () => api<{ id: string }>(`/events/${eventId}/orders`, { method: "POST", body: JSON.stringify({ ticketTypeId: typeId, beneficiaries: beneficiaries.slice(0, Number(quantity)) }) }),
-    onSuccess: async (order) => { await q.invalidateQueries({ queryKey: ["checkout", "availability", eventId] }); toast.success(`Solicitud de compra creada: ${order.id}`); },
+    onSuccess: async (created) => { setOrder(created); await q.invalidateQueries({ queryKey: ["checkout", "availability", eventId] }); toast.success(`Solicitud de compra creada: ${created.id}`); },
     onError: (e) => toast.error(error(e)),
   });
   if (isLoading) return <><PublicNav /><main className="s2-public"><State /></main></>;
@@ -1791,5 +1811,9 @@ export function CheckoutPage() {
       </div>)}
       <p>Total estimado: {chosen ? money(Number(chosen.price) * Number(quantity)) : money(0)}</p>
       <button className="button" disabled={!typeId || purchase.isPending}>Solicitar compra</button>
-    </form></main></>;
+    </form>
+    {order && <section className="s2-card"><h2>Orden {order.id}</h2><p>La orden queda pendiente mientras completas el pago externo.</p>
+      {data.event.bankQrUrl ? <><img className="s2-qr-preview" src={data.event.bankQrUrl} alt="QR bancario para pagar" />{data.event.bankInstructions && <p>{data.event.bankInstructions}</p>}<p>No hay pasarela bancaria integrada.</p></> : <p>El organizador todavía no configuró el QR bancario del evento. No completes una transferencia hasta que se publiquen las instrucciones.</p>}
+    </section>}
+  </main></>;
 }

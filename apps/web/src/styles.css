@@ -2219,3 +2219,5 @@ button:focus-visible {
 .demo-console footer b{font:600 30px 'Space Grotesk';color:#f7f8fc;font-variant-numeric:tabular-nums}
 @media(max-width:900px){.access-demo{min-height:auto;padding:90px 20px}.access-demo-inner{grid-template-columns:1fr}.demo-scan{height:180px}}
 @media(prefers-reduced-motion:reduce){.story-pass,.story-step{transition:none}.story-step{opacity:1}.demo-denied{display:none}}
+
+.s2-qr-preview{display:block;max-width:240px;max-height:240px;object-fit:contain;border-radius:12px;margin:16px 0}
