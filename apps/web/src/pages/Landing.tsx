@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {ArrowDown,ArrowRight,ScanLine,Ticket,DoorOpen,WalletCards,ShoppingBag,Undo2} from 'lucide-react';
 import PublicNav from '../components/PublicNav';
+import PublicFooter from '../components/PublicFooter';
 import EventCard from '../components/EventCard';
 import {usePublicEvents} from '../api/queries';
 import {State} from '../components/ui';
@@ -251,11 +252,6 @@ export default function Landing(){
     </section>
   </main>
 
-  <footer className="footer">
-    <div><span className="footer-logo">UMA</span><p>Experiencias conectadas.<br/>Momentos inolvidables.</p></div>
-    <div><b>Explora</b><Link to="/events">Eventos</Link><Link to="/about">Nosotros</Link></div>
-    <div><b>Cuenta</b><Link to="/login">Ingresar</Link><Link to="/register">Crear cuenta</Link></div>
-    <div><b>Producto</b><span>Cochabamba · Bolivia</span><span>© 2026 UMA</span></div>
-  </footer>
+  <PublicFooter />
   </div>
 }
