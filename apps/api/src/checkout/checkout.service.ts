@@ -88,6 +88,15 @@ export class CheckoutService implements OnModuleInit, OnModuleDestroy {
     return serialize({ ...order, invitationWarning });
   }
 
+  async myTickets(userId: bigint) {
+    const tickets = await this.prisma.tickets.findMany({
+      where: { beneficiary_user_id: userId, status: 'VALIDA', orders: { status: 'APROBADA' } },
+      include: { events: { select: { id: true, name: true, start_at: true, end_at: true, location: true, access_mode: true } }, ticket_types: { select: { id: true, name: true, description: true } }, access_credentials: { where: { status: 'ACTIVA' }, select: { id: true, public_code: true, type: true } } },
+      orderBy: { created_at: 'desc' },
+    });
+    return serialize(tickets);
+  }
+
   async pending(session: any, eventId: bigint) {
     this.events.assertAdmin(session);
     const rows = await this.prisma.orders.findMany({ where: { event_id: eventId, status: 'PENDIENTE_APROBACION' }, include: { users: { select: { id: true, first_name: true, last_name: true, email: true } }, tickets: { include: { ticket_types: { select: { name: true } } } }, payment_receipts: { include: { media_assets: { select: { public_id: true, mime_type: true, original_filename: true } } }, orderBy: { created_at: 'desc' } } }, orderBy: { created_at: 'asc' } });

@@ -17,6 +17,7 @@ export class CheckoutController {
   constructor(private readonly checkout: CheckoutService, private readonly events: EventManagementService) {}
   @Get('events/:eventId/availability') availability(@Param('eventId') eventId: string) { return this.checkout.availability(idOf(eventId)); }
   @Post('orders/:orderId/invitations/resend') @Throttle({ default: { limit: 3, ttl: 3_600_000 } }) resend(@CurrentUser() user: any, @Param('orderId') orderId: string) { return this.checkout.resendInvitations(idOf(user.user.id), idOf(orderId)); }
+  @Get('tickets/mine') tickets(@CurrentUser() user: any) { return this.checkout.myTickets(idOf(user.user.id)); }
   @Get('management/events/:eventId/pending-payments') pending(@CurrentUser() user: any, @Param('eventId') eventId: string) { return this.checkout.pending(user, idOf(eventId)); }
   @Post('management/events/:eventId/orders/:orderId/approve') approve(@CurrentUser() user: any, @Param('eventId') eventId: string, @Param('orderId') orderId: string) { return this.checkout.review(user, idOf(eventId), idOf(orderId), 'APPROVE'); }
   @Post('management/events/:eventId/orders/:orderId/reject') reject(@CurrentUser() user: any, @Param('eventId') eventId: string, @Param('orderId') orderId: string, @Body('reason') reason: string) { return this.checkout.review(user, idOf(eventId), idOf(orderId), 'REJECT', reason); }

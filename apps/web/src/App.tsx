@@ -6,6 +6,7 @@ import { About, Contact } from "./pages/StaticPages";
 import { Forgot, Login, Register, Reset } from "./pages/AuthPages";
 import { Dashboard, SelectEvent } from "./pages/Dashboards";
 import Profile from "./pages/Profile";
+import MyTickets from "./pages/MyTickets";
 import { AdminEvents, EventWizard, EventWorkspace, OrganizerEvents, CheckoutPage } from "./pages/EventWizard";
 import { ProtectedRoute, RoleGuard } from "./components/ProtectedRoute";
 const privateRoute = (path: string) => <ProtectedRoute><RoleGuard path={path}><Dashboard path={path} /></RoleGuard></ProtectedRoute>;
@@ -34,6 +35,8 @@ export default function App() {
       <Route path="/helper" element={privateRoute("/helper")} />
       <Route path="/refunds" element={privateRoute("/refunds")} />
       <Route path="/profile" element={protectedPage(<Profile />)} />
+      <Route path="/my-tickets" element={protectedPage(<MyTickets />)} />
+      <Route path="/mis-entradas" element={protectedPage(<MyTickets />)} />
       <Route path="/events/:eventId/checkout" element={attendeePage(<CheckoutPage />)} />
       <Route path="/admin/events" element={protectedPage(<AdminEvents />)} />
       <Route path="/organizer/events" element={protectedPage(<OrganizerEvents />)} />
