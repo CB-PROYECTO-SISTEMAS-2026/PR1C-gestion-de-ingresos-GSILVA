@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
-import { AssignOrganizerDto, CreateEventDto, TicketTypeDto, UpdateEventDto, UpdateTicketTypeDto } from './event-management.dto';
+import { AssignBusinessDto, AssignOrganizerDto, CreateEventDto, TicketTypeDto, UpdateEventDto, UpdateTicketTypeDto } from './event-management.dto';
 
 @Injectable()
 export class EventManagementService {
@@ -128,6 +128,41 @@ export class EventManagementService {
       data: { user_id: user.id, event_id: eventId, role: 'ORGANIZER', scope: null, status: 'ACTIVA' },
       include: { users: { select: { id: true, first_name: true, last_name: true, email: true, global_role: true } } },
     }));
+  }
+
+  async eventBusinesses(session: any, eventId: bigint) {
+    this.assertAdmin(session);
+    const event = await this.prisma.events.findUnique({ where: { id: eventId }, select: { id: true } });
+    if (!event) throw new NotFoundException('Evento no encontrado.');
+    const businesses = await this.prisma.businesses.findMany({
+      include: { stores: { include: { event_stores: { where: { event_id: eventId }, select: { id: true } } } } },
+      orderBy: { name: 'asc' },
+    });
+    const assignments = await this.prisma.event_businesses.findMany({ where: { event_id: eventId }, select: { business_id: true } });
+    return serialize(businesses.map((business) => ({
+      ...business,
+      assigned: assignments.some((item) => item.business_id === business.id),
+      stores: business.stores.map((store) => ({ ...store, assigned: store.event_stores.length > 0, event_stores: undefined })),
+    })));
+  }
+
+  async assignBusiness(session: any, eventId: bigint, dto: AssignBusinessDto) {
+    this.assertAdmin(session);
+    const [event, business] = await Promise.all([
+      this.prisma.events.findUnique({ where: { id: eventId }, select: { id: true } }),
+      this.prisma.businesses.findUnique({ where: { id: BigInt(dto.businessId) }, include: { stores: { select: { id: true } } } }),
+    ]);
+    if (!event) throw new NotFoundException('Evento no encontrado.');
+    if (!business) throw new NotFoundException('Negocio no encontrado.');
+    await this.prisma.$transaction(async (tx) => {
+      const relation = await tx.event_businesses.findFirst({ where: { event_id: eventId, business_id: business.id } });
+      if (!relation) await tx.event_businesses.create({ data: { event_id: eventId, business_id: business.id } });
+      for (const store of business.stores) {
+        const storeRelation = await tx.event_stores.findFirst({ where: { event_id: eventId, store_id: store.id } });
+        if (!storeRelation) await tx.event_stores.create({ data: { event_id: eventId, store_id: store.id } });
+      }
+    });
+    return { eventId: eventId.toString(), businessId: business.id.toString(), storeCount: business.stores.length };
   }
 
   private async occupiedCapacity(db: any, eventId: bigint) {

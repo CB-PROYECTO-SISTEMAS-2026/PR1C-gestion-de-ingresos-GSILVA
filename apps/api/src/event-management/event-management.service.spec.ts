@@ -13,6 +13,8 @@ describe('EventManagementService', () => {
       events: { create: jest.fn().mockResolvedValue({ id: 5n, name: dto.name }), update: jest.fn().mockResolvedValue({ id: 5n, name: 'Neon Pulse editado' }) },
       tickets: { count: jest.fn().mockResolvedValue(0) },
       ticket_types: { aggregate: jest.fn().mockResolvedValue({ _sum: { quota: 20 } }), create: jest.fn().mockResolvedValue({ id: 15n }), findFirst: jest.fn().mockResolvedValue({ id: 6n, quota: 30 }), update: jest.fn().mockResolvedValue({ id: 6n, quota: 50 }) },
+      event_businesses: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue({ id: 2n }), findMany: jest.fn().mockResolvedValue([]) },
+      event_stores: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue({ id: 3n }) },
     };
     const prisma: any = {
       $transaction: jest.fn((callback) => callback(tx)),
@@ -20,6 +22,7 @@ describe('EventManagementService', () => {
       tickets: { count: jest.fn() },
       users: { findFirst: jest.fn().mockResolvedValue({ id: 17n }) },
       event_assignments: { findMany: jest.fn().mockResolvedValue([]), findFirst: jest.fn(), create: jest.fn().mockResolvedValue({ id: 18n, user_id: 17n, event_id: 5n, role: 'ORGANIZER' }) },
+      businesses: { findMany: jest.fn().mockResolvedValue([]), findUnique: jest.fn().mockResolvedValue({ id: 4n, stores: [{ id: 8n }, { id: 9n }] }) },
     };
     return { tx, prisma, service: new EventManagementService(prisma) };
   }
@@ -88,5 +91,14 @@ describe('EventManagementService', () => {
     prisma.event_assignments.findFirst.mockResolvedValue({ id: 18n });
     await service.assignOrganizer({ user: { globalRole: 'ADMIN' } }, 5n, { email: 'organizer@uma.bo' });
     expect(prisma.event_assignments.create).not.toHaveBeenCalled();
+  });
+
+  it('relates a participating business and its stores to the selected event', async () => {
+    const { tx, prisma, service } = setup();
+    prisma.events.findUnique.mockResolvedValue({ id: 5n });
+    await service.assignBusiness({ user: { globalRole: 'ADMIN' } }, 5n, { businessId: '4' });
+    expect(tx.event_businesses.create).toHaveBeenCalledWith({ data: { event_id: 5n, business_id: 4n } });
+    expect(tx.event_stores.create).toHaveBeenNthCalledWith(1, { data: { event_id: 5n, store_id: 8n } });
+    expect(tx.event_stores.create).toHaveBeenNthCalledWith(2, { data: { event_id: 5n, store_id: 9n } });
   });
 });

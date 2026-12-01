@@ -310,6 +310,17 @@ em {
 .event-staff-list article { display: flex; align-items: center; gap: 16px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel2); }
 .event-staff-list article > div { display: grid; gap: 5px; flex: 1; }
 .event-staff-list article > small { color: var(--dim); }
+.event-business-assignment { padding: 24px; margin-top: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.event-business-assignment > header { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.event-business-assignment > header > div > span { color: #b5a5ff; font-size: 11px; letter-spacing: .12em; }
+.event-business-assignment h2 { margin: 8px 0; font: 600 26px/1.1 "Space Grotesk"; }
+.event-business-assignment p { color: var(--muted); }
+.event-business-list { display: grid; gap: 12px; }
+.event-business-list article { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel2); }
+.event-business-title { display: grid; gap: 5px; }
+.event-business-title > span, .event-business-stores small { color: var(--muted); font-size: 12px; }
+.event-business-stores { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
+.event-business-stores > span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); font-size: 12px; }
 @media (max-width: 900px) { .staff-assignment-form { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .staff-assignment-form { grid-template-columns: 1fr; } .organizer-form, .event-staff-list article { align-items: stretch; flex-direction: column; } }
 .field select, .field textarea { width: 100%; min-height: 52px; padding: 14px; color: #f7f8fc; border: 1px solid var(--line); border-radius: 11px; background: #0d111d; font: inherit; }

@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsDateString, IsEmail, IsEnum, IsInt, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsEmail, IsEnum, IsInt, IsNumber, IsOptional, IsString, Matches, MaxLength, Min } from 'class-validator';
 
 export enum EventAccessMode { VIRTUAL_QR = 'VIRTUAL_QR', PHYSICAL_WRISTBAND = 'PHYSICAL_WRISTBAND' }
 
@@ -40,4 +40,8 @@ export class UpdateTicketTypeDto {
 
 export class AssignOrganizerDto {
   @IsEmail() @MaxLength(255) email!: string;
+}
+
+export class AssignBusinessDto {
+  @IsString() @Matches(/^\d+$/) businessId!: string;
 }
