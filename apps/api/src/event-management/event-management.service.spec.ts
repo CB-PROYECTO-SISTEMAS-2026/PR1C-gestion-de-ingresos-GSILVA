@@ -14,7 +14,13 @@ describe('EventManagementService', () => {
       tickets: { count: jest.fn().mockResolvedValue(0) },
       ticket_types: { aggregate: jest.fn().mockResolvedValue({ _sum: { quota: 20 } }), create: jest.fn().mockResolvedValue({ id: 15n }), findFirst: jest.fn().mockResolvedValue({ id: 6n, quota: 30 }), update: jest.fn().mockResolvedValue({ id: 6n, quota: 50 }) },
     };
-    const prisma: any = { $transaction: jest.fn((callback) => callback(tx)), events: { findUnique: jest.fn(), update: jest.fn() }, tickets: { count: jest.fn() } };
+    const prisma: any = {
+      $transaction: jest.fn((callback) => callback(tx)),
+      events: { findUnique: jest.fn(), update: jest.fn() },
+      tickets: { count: jest.fn() },
+      users: { findFirst: jest.fn().mockResolvedValue({ id: 17n }) },
+      event_assignments: { findMany: jest.fn().mockResolvedValue([]), findFirst: jest.fn(), create: jest.fn().mockResolvedValue({ id: 18n, user_id: 17n, event_id: 5n, role: 'ORGANIZER' }) },
+    };
     return { tx, prisma, service: new EventManagementService(prisma) };
   }
 
@@ -66,5 +72,21 @@ describe('EventManagementService', () => {
     tx.tickets.count.mockResolvedValueOnce(15).mockResolvedValueOnce(5);
     await expect(service.updateTicketType({ user: { globalRole: 'ADMIN' } }, 5n, 6n, { quota: 19 })).rejects.toBeInstanceOf(ConflictException);
     expect(tx.ticket_types.update).not.toHaveBeenCalled();
+  });
+
+  it('assigns an active account to this event without changing its global role', async () => {
+    const { prisma, service } = setup();
+    prisma.events.findUnique.mockResolvedValue({ id: 5n });
+    await service.assignOrganizer({ user: { globalRole: 'ADMIN' } }, 5n, { email: 'ORGANIZER@uma.bo' });
+    expect(prisma.event_assignments.create).toHaveBeenCalledWith(expect.objectContaining({ data: { user_id: 17n, event_id: 5n, role: 'ORGANIZER', scope: null, status: 'ACTIVA' } }));
+    expect(prisma.users.update).toBeUndefined();
+  });
+
+  it('keeps organizer assignment idempotent for the same event and account', async () => {
+    const { prisma, service } = setup();
+    prisma.events.findUnique.mockResolvedValue({ id: 5n });
+    prisma.event_assignments.findFirst.mockResolvedValue({ id: 18n });
+    await service.assignOrganizer({ user: { globalRole: 'ADMIN' } }, 5n, { email: 'organizer@uma.bo' });
+    expect(prisma.event_assignments.create).not.toHaveBeenCalled();
   });
 });

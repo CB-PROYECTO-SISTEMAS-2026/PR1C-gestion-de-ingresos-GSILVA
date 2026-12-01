@@ -289,6 +289,17 @@ em {
 .ticket-type-list article { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel2); }
 .ticket-type-list article > div { display: grid; gap: 6px; }
 .button-secondary { min-height: 42px; color: var(--muted); background: var(--panel2); border: 1px solid var(--line); box-shadow: none; }
+.organizer-assignment { padding: 24px; margin-top: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.organizer-assignment > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.organizer-assignment > header > div > span { color: #b5a5ff; font-size: 11px; letter-spacing: .12em; }
+.organizer-assignment h2 { margin: 8px 0; font: 600 26px/1.1 "Space Grotesk"; }
+.organizer-assignment p, .organizer-list span { color: var(--muted); }
+.organizer-form { display: flex; align-items: flex-end; gap: 14px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.organizer-form .field { flex: 1; }
+.organizer-list { display: grid; gap: 10px; margin-top: 20px; }
+.organizer-list article { display: flex; align-items: center; gap: 14px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel2); }
+.organizer-list article > div { display: grid; gap: 5px; flex: 1; }
+.organizer-list article > small { color: var(--dim); }
 .field select, .field textarea { width: 100%; min-height: 52px; padding: 14px; color: #f7f8fc; border: 1px solid var(--line); border-radius: 11px; background: #0d111d; font: inherit; }
 .field textarea { resize: vertical; }
 .button:hover {

@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { serialize } from '../common/serialize';
-import { CreateEventDto, TicketTypeDto, UpdateEventDto, UpdateTicketTypeDto } from './event-management.dto';
+import { AssignOrganizerDto, CreateEventDto, TicketTypeDto, UpdateEventDto, UpdateTicketTypeDto } from './event-management.dto';
 
 @Injectable()
 export class EventManagementService {
@@ -101,6 +101,32 @@ export class EventManagementService {
         ...(dto.price !== undefined && { price: dto.price }),
         ...(dto.quota !== undefined && { quota: dto.quota }),
       } });
+    }));
+  }
+
+  async organizers(session: any, eventId: bigint) {
+    this.assertAdmin(session);
+    const event = await this.prisma.events.findUnique({ where: { id: eventId }, select: { id: true } });
+    if (!event) throw new NotFoundException('Evento no encontrado.');
+    return serialize(await this.prisma.event_assignments.findMany({
+      where: { event_id: eventId, role: 'ORGANIZER', status: 'ACTIVA' },
+      include: { users: { select: { id: true, first_name: true, last_name: true, email: true, global_role: true } } },
+      orderBy: { created_at: 'asc' },
+    }));
+  }
+
+  async assignOrganizer(session: any, eventId: bigint, dto: AssignOrganizerDto) {
+    this.assertAdmin(session);
+    const event = await this.prisma.events.findUnique({ where: { id: eventId }, select: { id: true } });
+    if (!event) throw new NotFoundException('Evento no encontrado.');
+    const email = dto.email.trim().toLowerCase();
+    const user = await this.prisma.users.findFirst({ where: { email: { equals: email, mode: 'insensitive' }, status: 'ACTIVE' }, select: { id: true } });
+    if (!user) throw new NotFoundException('No se encontró una cuenta activa con ese correo.');
+    const existing = await this.prisma.event_assignments.findFirst({ where: { user_id: user.id, event_id: eventId, role: 'ORGANIZER', status: 'ACTIVA' } });
+    if (existing) return serialize(existing);
+    return serialize(await this.prisma.event_assignments.create({
+      data: { user_id: user.id, event_id: eventId, role: 'ORGANIZER', scope: null, status: 'ACTIVA' },
+      include: { users: { select: { id: true, first_name: true, last_name: true, email: true, global_role: true } } },
     }));
   }
 
