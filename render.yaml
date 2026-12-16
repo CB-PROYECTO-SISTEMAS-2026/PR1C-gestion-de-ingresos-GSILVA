@@ -29,6 +29,9 @@ services:
         value: "true"
       - key: DEMO_PASSWORD
         value: DemoQPass2026
+      # Saltos de proxy hasta el visitante: sin esto, todos comparten el límite de intentos de inicio de sesión.
+      - key: TRUST_PROXY
+        value: "3"
       - key: MAIL_PROVIDER
         value: smtp
       # Se escriben en el panel de Render; nunca en Git.
