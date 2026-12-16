@@ -66,6 +66,8 @@ Público adicional: 96 cuentas `nombre.apellido@demo.qpass.dev`.
 
 ## 4. Video de entrega (máximo 5 minutos)
 
+**Video entregado:** https://youtu.be/EOBEiDXruKA (04:31, No listado). Lo que sigue es el guion, por si hay que grabarlo de nuevo.
+
 La plantilla del docente pide entre **2 y 5 minutos**, sin cortes bruscos, en YouTube como **Público o No listado** (nunca Privado), y que se vean tres cosas: el flujo por roles, la base de datos en vivo y la arquitectura en ejecución.
 
 **Antes de grabar:** con Docker abierto, `docker compose up --build -d` y luego `docker compose run --rm setup npm run demo:reset`.
@@ -97,7 +99,7 @@ Inicia sesión con calma: el sistema admite 8 intentos por minuto.
 | 2 · Base de datos en vivo | Diagrama entidad-relación y, en Adminer (http://localhost:8081), consultas a `sales` y `wallet_transactions` con las operaciones recién hechas. | — |
 | 3 · Arquitectura y Docker | Diagrama de contenedores, `docker compose ps` con los servicios en *healthy* y Swagger en http://localhost:3001/api/docs. | — |
 
-**Al terminar:** pegar la URL del video y su duración en el manual (`docs/Manual_Tecnico_QPass.docx`, los tres campos en amarillo: portada y sección 2.3), volver a exportar el PDF con el mismo nombre y pegar la URL en la tabla inicial del `README.md`.
+**Si se graba otro:** cambiar la URL y la duración en el manual (`docs/Manual_Tecnico_QPass.docx`, portada y sección 2.3), volver a exportar el PDF con el mismo nombre y cambiar la URL en la tabla inicial del `README.md`.
 
 ## 5. Guion largo, para una presentación en vivo (10–15 minutos)
 

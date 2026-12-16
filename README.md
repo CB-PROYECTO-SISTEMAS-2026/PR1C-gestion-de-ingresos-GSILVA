@@ -12,7 +12,7 @@ Plataforma web para gestionar eventos de principio a fin: venta de entradas con 
 | **Diagrama entidad-relación** | [Completo y por módulos](docs/diagramas/README.md) (45 tablas) |
 | **Guía para probar, presentar y grabar** | [`docs/DEMO-PRESENTACION.md`](docs/DEMO-PRESENTACION.md) |
 | **Sistema en línea** | https://qpass-vorx.onrender.com (plan gratuito: si estaba dormido, la primera carga tarda cerca de un minuto) |
-| **Video demostrativo** | PENDIENTE: pegar aquí la URL del video de YouTube |
+| **Video demostrativo** | https://youtu.be/EOBEiDXruKA (04:31) |
 
 | Integrante | Rol | Git / rama |
 |---|---|---|
@@ -90,7 +90,7 @@ copy .env.example .env        # Windows
 | `DEMO_PASSWORD` | `DemoQPass2026` | Contraseña de las cuentas de demostración. |
 | `CLIENT_URL` / `APP_URL` | `http://localhost:5173` | Dirección de la web (CORS y enlaces de correo). |
 | `MAIL_PROVIDER` | `log` | `log` muestra los correos en la consola; `smtp` o `resend` los envía de verdad. |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Vacío | **Opcional.** Sin estas claves todo funciona y las imágenes de la demostración se ven; solo hacen falta para *subir* fotos (registro, eventos, comprobantes) y abrir comprobantes privados. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Vacío | **Opcional.** Sin estas claves todo funciona y las imágenes de la demostración se ven; solo hacen falta para *subir* fotos y abrir comprobantes privados: **crear una cuenta** (la foto es obligatoria), pagar con comprobante o poner la portada de un evento. |
 
 El resto de variables tiene valores por defecto explicados dentro de `.env.example`.
 

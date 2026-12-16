@@ -11,7 +11,7 @@ El `Dockerfile` de la raíz construye **una sola imagen** con la API y la web ju
 1. Entra a https://dashboard.render.com con tu cuenta de GitHub.
 2. **New → Blueprint** y elige el repositorio. Si pertenece a una organización, quien la administra debe autorizar antes la aplicación de Render.
 3. Elige la rama `main`. Render muestra lo que va a crear: `qpass-db` y `qpass`.
-4. Escribe las claves de Cloudinary cuando las pida (o déjalas vacías: solo se pierde la subida de imágenes). `AUTH_SECRET` se genera solo.
+4. Escribe las claves de Cloudinary cuando las pida (o déjalas vacías y complétalas después en *Environment*: mientras tanto no se pueden crear cuentas nuevas ni subir comprobantes). `AUTH_SECRET` se genera solo.
 5. **Apply.** La primera vez construye la imagen y carga los datos; puede tardar 15 minutos o más.
 6. Abre la dirección que muestra el servicio (`https://….onrender.com`) e inicia sesión con una cuenta de demostración.
 
@@ -36,7 +36,7 @@ Delante va un proxy con HTTPS (Caddy o Nginx con Let's Encrypt) hacia `127.0.0.1
 | `APP_URL`, `CLIENT_URL` | Dirección pública (`https://…`). En Render se toman solas |
 | `PORT` | Puerto interno. Render lo define; por defecto 3000 |
 | `TRUST_PROXY` | Saltos de proxy hasta el visitante, para contar por persona los intentos de inicio de sesión: `3` en Render, `1` con un solo proxy propio |
-| `CLOUDINARY_*` | Claves para subir imágenes (opcional) |
+| `CLOUDINARY_*` | Claves para subir imágenes. Sin ellas el sitio funciona con las cuentas de demostración, pero no se pueden crear cuentas nuevas (la foto es obligatoria) ni subir comprobantes o portadas |
 | `MAIL_PROVIDER`, `SMTP_*` | Correo real: ver [EMAIL-SETUP.md](EMAIL-SETUP.md). Sin SMTP configurado, los correos no se envían |
 | `DEMO_SEED` | `true` carga la demostración si la base está vacía. **No usar con datos reales** |
 | `DEMO_AUTO_REFRESH` | `true` **borra y recrea** la demostración al arrancar cuando el festival en curso ya terminó. Solo para sitios de muestra |
