@@ -10,9 +10,12 @@ Fecha: 15 de diciembre de 2026. Este documento resume qué está terminado, cóm
 | Sprint 2 (entradas, pagos, QR, manillas, accesos) | COMPLETO |
 | Sprint 3 (billetera por evento, ventas, stock, devoluciones, caja, liquidaciones, reportes, horarios) | COMPLETO |
 | Rediseño QPass (portada 3D, marca, datos de demostración) | COMPLETO |
+| Docker (web, API, base, gestor y buzón) | COMPLETO |
 | Proyecto | LISTO PARA ENTREGA |
 
 ## 2. Cómo ejecutar
+
+Con Docker: `docker compose up --build -d` y abrir http://localhost:8080 (detalle en el [README](../README.md#ejecutar-con-docker)). Sin Docker:
 
 ```bash
 npm install
@@ -53,8 +56,8 @@ Se aplican con `npm run db:migrate` sobre una base vacía o existente.
 
 ## 7. Pruebas y build
 
-- API: 18 suites, todas en verde (incluye pruebas nuevas de ventanas operativas, estados del evento y ajustes de liquidación). Las de integración usan la base desechable `gestion_test`.
-- Web: 44/44.
+- API: 19 suites y 140 pruebas, todas en verde (incluye pruebas nuevas de ventanas operativas, estados del evento y ajustes de liquidación). Las de integración usan la base desechable `gestion_test`.
+- Web: 43/43.
 - Lint sin errores; `npm run build` de API y web correcto.
 
 ## 8. Pendiente que depende de terceros (no es funcionalidad faltante)
@@ -62,7 +65,7 @@ Se aplican con `npm run db:migrate` sobre una base vacía o existente.
 | Tema | Estado |
 |---|---|
 | Envío real de correo (Brevo/Resend) | IMPLEMENTADO / PENDIENTE VERIFICACIÓN EXTERNA (faltan credenciales) |
-| Base en la nube | Railway venció; usar Neon/Supabase: cambiar `DATABASE_URL` y `npm run db:migrate` |
+| Publicación en internet | PREPARADA (`Dockerfile`, `render.yaml` y [DESPLIEGUE.md](DESPLIEGUE.md)); falta una cuenta de hosting |
 | Detección de rostro en cámaras reales y QR de 2 cm impresos | Implementado; requiere prueba física |
 | Comisión QPass | 0 % hasta que QPass defina la política (`SETTLEMENT_COMMISSION_RATE`) |
 

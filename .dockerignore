@@ -1,0 +1,17 @@
+# Lo que no debe entrar en las imágenes
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+apps/web/public/face/wasm
+.git
+.gitignore
+.local-db
+.docker-data
+backups-local
+docs
+releases
+.env
+.env.*
+!.env.example

@@ -11,6 +11,15 @@ npm.cmd run demo:reset   # en otra terminal: vacía la base y recrea el escenari
 
 > ¿Primera vez en esta computadora? Haz antes la instalación del [README](../README.md) (§2).
 
+**Con Docker** (alternativa; muestra mejor la arquitectura):
+
+```powershell
+docker compose up --build -d                       # todo el sistema  →  http://localhost:8080
+docker compose run --rm setup npm run demo:reset   # recrea el escenario con fechas de HOY
+```
+
+Con Docker cambian tres cosas de esta guía: la web está en el puerto **8080**, los códigos QR en **`.docker-data/demo-qr-fisicos.txt`** y la base se ve en Adminer (http://localhost:8081, servidor `db`, usuario `uma`, contraseña `uma_local`, base `gestion`) en lugar de Prisma Studio.
+
 - **Para presentar o grabar usa `npm run demo`, no `npm run dev`.** En modo desarrollo la API se reinicia sola cuando Windows «toca» archivos (antivirus, indexador) y queda ~2 minutos sin responder. La primera carga tarda ~2 minutos; espera a que abra la web.
 - **Ejecuta `demo:reset` el mismo día, poco antes de presentar.** Todas las fechas son relativas a ese momento: Neon Pulse queda «en curso» con su jornada 2 abierta (07:00–02:00), con personas dentro, cajas abiertas y ventas de la última hora.
 - Tarda ~10 segundos y no vuelve a subir imágenes (ya están en Cloudinary).
@@ -71,7 +80,7 @@ La plantilla del docente pide entre **2 y 5 minutos**, sin cortes bruscos, en Yo
 | 2:45–3:30 | Recargar Bs 100 y cobrar una bebida: baja el saldo y baja el stock. | `recharger@qpass.dev`, `helper@qpass.dev` |
 | 3:30–4:00 | *Cierres de caja*, *Reportes* y *Auditoría*. | `admin@qpass.dev` |
 | 4:00–4:35 | **Base en vivo:** en Prisma Studio (http://localhost:5555), abrir `wallet_transactions` o `sales` y mostrar la operación recién hecha. | — |
-| 4:35–5:00 | **Arquitectura en ejecución:** la terminal con DB + API + web, y Swagger en http://localhost:3000/api/docs. | — |
+| 4:35–5:00 | **Arquitectura en ejecución:** `docker compose ps` con los contenedores en *healthy* (o la terminal con DB + API + web) y Swagger en `/api/docs`. | — |
 
 **Al terminar:** pegar la URL del video y su duración en el manual (`docs/Manual_Tecnico_QPass.docx`, los tres campos en amarillo: portada y sección 2.3), volver a exportar el PDF con el mismo nombre y pegar la URL en la tabla inicial del `README.md`.
 

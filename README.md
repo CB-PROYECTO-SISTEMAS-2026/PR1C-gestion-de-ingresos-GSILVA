@@ -9,6 +9,7 @@ Plataforma web para gestionar eventos de principio a fin: venta de entradas con 
 | **Materia** | Proyecto de Sistemas · II-2026 · Univalle · Docente: Gastón Silva Sánchez |
 | **Cliente** | UMA (organizadora de eventos) |
 | **Manual técnico** | [PDF](docs/Manual_Tecnico_QPass.pdf) · [Word](docs/Manual_Tecnico_QPass.docx) |
+| **Diagrama entidad-relación** | [Completo y por módulos](docs/diagramas/README.md) (45 tablas) |
 | **Guía para probar, presentar y grabar** | [`docs/DEMO-PRESENTACION.md`](docs/DEMO-PRESENTACION.md) |
 | **Video demostrativo** | PENDIENTE: pegar aquí la URL del video de YouTube |
 
@@ -20,6 +21,15 @@ Plataforma web para gestionar eventos de principio a fin: venta de entradas con 
 | Diego Ortuño | QA · Seguridad · Documentación | `DiegoOrtuno51730` / `Ortuño` |
 
 ### Inicio rápido
+
+**Con Docker** (solo hace falta Docker Desktop abierto):
+
+```powershell
+docker compose up --build -d     # construye y enciende todo: web, API, base, gestor de base y buzón
+docker compose ps                # cuando «web» diga healthy, abre http://localhost:8080
+```
+
+**Sin Docker** (solo hace falta Node.js):
 
 ```powershell
 npm install                # instala todo y prepara Prisma
@@ -43,7 +53,7 @@ Entra con `admin@qpass.dev` y la contraseña `DemoQPass2026` (todas las cuentas 
 | **Navegador** | Chrome, Edge o Firefox actuales | |
 | **Internet** | — | Para las imágenes (Cloudinary) y los mapas. |
 | PostgreSQL | 15 o superior | **Opcional.** Si no lo tienes, el proyecto levanta una base PostgreSQL local automáticamente. |
-| Docker | — | **Opcional**, solo para el buzón de correo de pruebas (Mailpit). |
+| Docker Desktop | Docker Engine 24+ con Compose v2 | **Opcional.** Alternativa que no necesita Node.js: ver [Ejecutar con Docker](#ejecutar-con-docker). |
 
 Hardware recomendado: 4 GB de RAM libres y 2 GB de disco (incluye dependencias).
 
@@ -51,7 +61,7 @@ Hardware recomendado: 4 GB de RAM libres y 2 GB de disco (incluye dependencias).
 
 ---
 
-## 2. Instalación
+## 2. Instalación (sin Docker)
 
 ```powershell
 # 1. Clona el repositorio (o descomprime el .zip) y entra a la carpeta donde está package.json
@@ -167,16 +177,35 @@ npm run demo:reset      # con el sistema encendido, en otra terminal
 | `npm run prisma:studio` | Explorador visual de la base de datos |
 | `npm run media:clean` | Lista (y con `-- --apply` borra) imágenes de Cloudinary sin uso |
 
-### Docker (opcional)
-
-El sistema no necesita Docker: la base PostgreSQL viene embebida. `docker-compose.yml` levanta **Mailpit**, un buzón que captura los correos de prueba:
+### Ejecutar con Docker
 
 ```powershell
-docker compose up -d mailpit     # buzón en http://localhost:8025
-docker compose down              # detener
+docker compose up --build -d     # la primera vez descarga y construye: unos 5 a 10 minutos
+docker compose ps                # estado: db, api y web deben decir «healthy»
+docker compose logs -f api       # ver los registros de la API
+docker compose down              # detener; los datos se conservan
+docker compose down -v           # detener y BORRAR la base
 ```
 
-Para usarlo, pon `MAIL_PROVIDER=smtp` en `.env` (ver `docs/MAILPIT.md`).
+Funciona sin crear `.env`. Si existe, se toman de ahí `AUTH_SECRET`, `DEMO_PASSWORD` y las claves de Cloudinary.
+
+![Contenedores de QPass](docs/diagramas/contenedores-docker.png)
+
+| Servicio | Imagen | Dirección | Acceso |
+|---|---|---|---|
+| `web` | `apps/web/Dockerfile` (React compilado + Nginx) | http://localhost:8080 | Cuentas de la sección 3 |
+| `api` | `apps/api/Dockerfile` (NestJS) | http://localhost:3001/api · [Swagger](http://localhost:3001/api/docs) | Cookie de sesión |
+| `db` | `postgres:17-alpine`, volumen `db-data` | `localhost:5434`, base `gestion` | `uma` / `uma_local` |
+| `adminer` | Gestor de la base | http://localhost:8081 | Motor *PostgreSQL*, servidor `db`, usuario `uma`, contraseña `uma_local`, base `gestion` |
+| `mailpit` | Buzón que captura los correos | http://localhost:8025 | — |
+| `setup` | Tarea única: migraciones y datos de demostración | — | Termina con «Exited (0)», es lo normal |
+
+- **Actualizar las fechas o empezar de cero** (borra lo que haya en la base de Docker):
+  `docker compose run --rm setup npm run demo:reset`
+- **QR para probar la asignación de manillas:** `.docker-data/demo-qr-fisicos.txt`.
+- **Puerto ocupado:** define otro en `.env` (`DOCKER_WEB_PORT`, `DOCKER_API_PORT`, `DOCKER_DB_PORT`, `DOCKER_ADMINER_PORT`, `MAILPIT_PORT`, `MAILPIT_SMTP_PORT`).
+- La base de Docker es independiente de la de `npm run demo`; las dos formas pueden convivir.
+- **Solo el buzón de correo**, para usarlo con `npm run demo`: `docker compose up -d mailpit` y `MAIL_PROVIDER=smtp` en `.env` (ver `docs/MAILPIT.md`).
 
 ---
 
@@ -200,11 +229,15 @@ PR1C-gestion-de-ingresos-GSILVA/
 ├── database/
 │   ├── schema.sql           Esquema completo en SQL
 │   └── seed.sql             Datos de demostración en SQL (cargar después de schema.sql)
-├── docs/                    Manual técnico (DOCX y PDF), guía de presentación, documentación
+├── docs/                    Manual técnico (DOCX y PDF), guías de presentación y despliegue
+│   ├── diagramas/           Diagrama entidad-relación completo y por módulos
 │   └── historial/           Informes de cada sprint y cambios de base de datos
+├── releases/                Versión compilada (API y web)
 ├── scripts/                 Arranque, base local, respaldos y utilidades
 ├── .env.example             Plantilla de configuración
-└── docker-compose.yml       Mailpit (correo de pruebas, opcional)
+├── docker-compose.yml       Sistema completo en contenedores
+├── Dockerfile               Imagen única para publicar en un hosting
+└── render.yaml              Publicación en Render
 ```
 
 ---
@@ -230,12 +263,13 @@ Resultado de la versión entregada (15/12/2026), en una instalación hecha desde
 
 ## 7. Despliegue en producción (resumen)
 
-1. **Base de datos:** crea una PostgreSQL administrada (Neon, Supabase, Railway o servidor propio) y ejecuta `npm run db:migrate` con su `DATABASE_URL`.
-2. **API:** `npm run build -w @gestion/api` y luego `node apps/api/dist/main.js` (con `NODE_ENV=production`, `AUTH_SECRET`, Cloudinary y correo SMTP configurados). Detrás de HTTPS.
-3. **Web:** `npm run build -w @gestion/web` y publica `apps/web/dist` en un hosting estático (Vercel, Netlify o Nginx), con `/api` redirigido a la API.
-4. **Correo:** `MAIL_PROVIDER=smtp` con Brevo u otro SMTP (ver `docs/EMAIL-SETUP.md`). `log` está prohibido en producción.
+El `Dockerfile` de la raíz construye una sola imagen con la API y la web. Al arrancar aplica las migraciones; detrás va el HTTPS del proveedor.
 
-Detalle paso a paso en el manual técnico, sección 9.
+- **Render:** *New → Blueprint*, elegir este repositorio y aplicar. `render.yaml` crea la base y el servicio.
+- **Servidor propio:** `docker build -t qpass .` y ejecutarla con sus variables detrás de un proxy HTTPS.
+- **Correo:** `MAIL_PROVIDER=smtp` con Brevo u otro SMTP (ver `docs/EMAIL-SETUP.md`). `log` está prohibido en producción.
+
+Pasos, variables y límites: [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 
 ---
 
@@ -249,6 +283,8 @@ Detalle paso a paso en el manual técnico, sección 9.
 | No deja subir una foto o un comprobante | Faltan las claves de Cloudinary en `.env` (ver §2). |
 | No llegan los correos | Con `MAIL_PROVIDER=log` aparecen en la consola de la API (incluido el enlace). |
 | La web muestra «sin eventos en curso» | Ejecuta `npm run demo:reset` el mismo día de la demostración. |
+| Docker: `port is already allocated` | Otro programa usa ese puerto: cambia `DOCKER_WEB_PORT` (u otro) en `.env`, o detén el otro contenedor. |
+| Docker: `cannot find the file specified` (dockerDesktopLinuxEngine) | Docker Desktop está cerrado: ábrelo y espera a que diga «Engine running». |
 | PowerShell bloquea `npm` | Usa `npm.cmd ...` o ejecuta `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
 
 ---

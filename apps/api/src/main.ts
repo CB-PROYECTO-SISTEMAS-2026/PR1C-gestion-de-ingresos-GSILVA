@@ -1,15 +1,20 @@
 import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
 import * as cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
+import { serveWeb } from './common/serve-web';
 import { ApiExceptionFilter } from './common/api-exception.filter';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bodyParser: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: true });
   app.setGlobalPrefix('api');
+  // Detrás de un proxy (Nginx, hosting): la IP real del visitante llega en X-Forwarded-For.
+  if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
+  if (process.env.WEB_DIST) serveWeb(app, process.env.WEB_DIST);
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cookieParser());
   app.enableCors({
@@ -26,6 +31,6 @@ async function bootstrap() {
     .addCookieAuth('gi_session')
     .build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config), { customSiteTitle: 'Gestión de Ingresos · API' });
-  await app.listen(Number(process.env.API_PORT || 3000));
+  await app.listen(Number(process.env.API_PORT || process.env.PORT || 3000));
 }
 void bootstrap();

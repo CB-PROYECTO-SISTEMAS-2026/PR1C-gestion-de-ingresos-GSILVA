@@ -20,3 +20,6 @@ Thumbs.db
 # Base PostgreSQL local (npm run db:local)
 .local-db/
 backups-local/
+
+# QR de prueba que deja docker compose
+.docker-data/

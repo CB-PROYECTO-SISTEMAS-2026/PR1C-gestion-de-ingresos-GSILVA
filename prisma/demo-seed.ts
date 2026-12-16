@@ -32,6 +32,8 @@ import { loadManifest, type DemoAsset } from './demo-assets';
  * Solo corre contra una base local salvo que se defina DEMO_SEED=true. Nunca en producción.
  */
 const prisma = new PrismaClient();
+/** Carpeta donde se deja la lista de QR físicos libres. */
+const OUTPUT_DIR = process.env.DEMO_OUTPUT_DIR || '.local-db';
 const HOUR = 3_600_000, DAY = 86_400_000, MIN = 60_000;
 
 /* ---------- Fechas en hora de Bolivia (UTC−4, sin horario de verano) ---------- */
@@ -949,7 +951,7 @@ async function create(password: string) {
   }
 
   /* ---------- QR físicos sin asignar (solo para la demo local) ---------- */
-  const dir = resolve('.local-db');
+  const dir = resolve(OUTPUT_DIR);
   mkdirSync(dir, { recursive: true });
   writeFileSync(resolve(dir, 'demo-qr-fisicos.txt'), [
     'QR físicos disponibles de Neon Pulse Cochabamba 2026 (para demostrar la asignación de manillas).',
@@ -970,7 +972,7 @@ async function main() {
   console.log([
     `Escenario demo creado en ${Math.round((Date.now() - started) / 1000)} s (hoy en Bolivia: ${result.today}).`,
     `  ${Object.entries(counts[0]).map(([k, v]) => `${v} ${k}`).join(' · ')}`,
-    `  ${result.spare} QR físicos libres en .local-db/demo-qr-fisicos.txt`,
+    `  ${result.spare} QR físicos libres en ${OUTPUT_DIR.replace('/app/', '')}/demo-qr-fisicos.txt`,
     '  Cuentas y guion: docs/DEMO-PRESENTACION.md',
   ].join('\n'));
 }

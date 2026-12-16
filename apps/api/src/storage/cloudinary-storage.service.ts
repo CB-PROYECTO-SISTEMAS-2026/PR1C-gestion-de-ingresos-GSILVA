@@ -9,10 +9,11 @@ export class CloudinaryStorageService implements StorageService {
   private readonly logger = new Logger(CloudinaryStorageService.name);
 
   constructor(config: ConfigService) {
+    // Sin claves el sistema funciona igual; solo falla, con un aviso claro, la subida de imágenes.
     cloudinary.config({
-      cloud_name: config.getOrThrow<string>('CLOUDINARY_CLOUD_NAME'),
-      api_key: config.getOrThrow<string>('CLOUDINARY_API_KEY'),
-      api_secret: config.getOrThrow<string>('CLOUDINARY_API_SECRET'),
+      cloud_name: config.get<string>('CLOUDINARY_CLOUD_NAME', ''),
+      api_key: config.get<string>('CLOUDINARY_API_KEY', ''),
+      api_secret: config.get<string>('CLOUDINARY_API_SECRET', ''),
       secure: true,
     });
   }

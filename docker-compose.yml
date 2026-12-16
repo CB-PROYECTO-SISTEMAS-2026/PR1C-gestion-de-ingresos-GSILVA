@@ -1,11 +1,127 @@
+# QPass completo en Docker: web, API, base de datos, gestor de base y buzón de pruebas.
+#
+#   docker compose up --build -d     construye y enciende todo  →  http://localhost:8080
+#   docker compose ps                estado de los contenedores
+#   docker compose down              detiene (los datos se conservan en el volumen)
+#
+# Funciona sin archivo .env. Si existe, se toman de ahí AUTH_SECRET, DEMO_PASSWORD y las claves de Cloudinary.
+name: gestion-ingresos
+
 services:
-  mailpit:
-    image: axllent/mailpit:v1.27
-    container_name: gestion-ingresos-mailpit
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gestion
+      POSTGRES_USER: uma
+      POSTGRES_PASSWORD: uma_local
+    ports:
+      - "${DOCKER_DB_PORT:-5434}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uma -d gestion"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Se ejecuta una vez y termina: aplica las migraciones y, si la base está vacía, carga la demostración.
+  setup:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: setup
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://uma:uma_local@db:5432/gestion
+      AUTH_SECRET: ${AUTH_SECRET:-qpass-demo-local-no-usar-en-produccion-2026}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-DemoQPass2026}
+      DEMO_SEED: "true"
+      DEMO_OUTPUT_DIR: /app/.docker-data
+    volumes:
+      # Aquí queda demo-qr-fisicos.txt, con los QR para probar la asignación de manillas.
+      - ./.docker-data:/app/.docker-data
+    networks: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: produccion
+    init: true
+    restart: unless-stopped
+    environment:
+      # Local sin HTTPS: con «production» la cookie de sesión exigiría conexión segura.
+      NODE_ENV: development
+      DATABASE_URL: postgresql://uma:uma_local@db:5432/gestion
+      AUTH_SECRET: ${AUTH_SECRET:-qpass-demo-local-no-usar-en-produccion-2026}
+      API_PORT: "3000"
+      TRUST_PROXY: "1"
+      CLIENT_URL: http://localhost:${DOCKER_WEB_PORT:-8080}
+      APP_URL: http://localhost:${DOCKER_WEB_PORT:-8080}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      CLOUDINARY_UPLOAD_PRESET: ${CLOUDINARY_UPLOAD_PRESET:-}
+      MAIL_PROVIDER: smtp
+      MAIL_PROVIDER_LABEL: Mailpit
+      MAIL_FROM: QPass <no-reply@qpass.local>
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    ports:
+      - "${DOCKER_API_PORT:-3001}:3000"
+    networks: [backend, frontend]
+    depends_on:
+      db:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
     restart: unless-stopped
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "${DOCKER_WEB_PORT:-8080}:80"
+    networks: [frontend]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Gestor de base de datos: ver las tablas en vivo.
+  adminer:
+    image: adminer:5
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "${DOCKER_ADMINER_PORT:-8081}:8080"
+    networks: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Buzón de pruebas: captura los correos del sistema. También sirve solo: docker compose up -d mailpit
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_PORT:-8025}:8025"
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: "1"
       MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    networks: [backend]
+
+networks:
+  # La web solo ve la API; la base solo es alcanzable desde la API y sus herramientas.
+  frontend:
+  backend:
+
+volumes:
+  db-data:
