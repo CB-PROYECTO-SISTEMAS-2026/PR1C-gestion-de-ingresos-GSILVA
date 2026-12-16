@@ -2,16 +2,30 @@
   "name": "gestion-ingresos",
   "private": true,
   "version": "1.0.0",
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "node scripts/dev.mjs",
+    "demo": "node scripts/dev.mjs --no-watch",
     "build": "npm run build -w @gestion/api && npm run build -w @gestion/web",
     "test": "npm run test -w @gestion/api && npm run test -w @gestion/web",
+    "test:integration": "npm run test:integration -w @gestion/api",
     "lint": "npm run lint -w @gestion/api && npm run lint -w @gestion/web",
     "prisma:generate": "prisma generate",
     "prisma:pull": "prisma db pull",
     "prisma:studio": "prisma studio",
-    "security:scan": "node scripts/secret-scan.mjs"
+    "seed": "tsx prisma/seed.ts",
+    "security:scan": "node scripts/secret-scan.mjs",
+    "seed:demo": "tsx prisma/demo-seed.ts",
+    "db:local": "node scripts/local-db.mjs",
+    "db:migrate": "prisma migrate deploy",
+    "demo:reset": "tsx prisma/demo-seed.ts",
+    "demo:assets": "tsx prisma/demo-assets.ts",
+    "db:seed-sql": "node scripts/export-seed.mjs",
+    "media:clean": "node scripts/cloudinary-clean.cjs",
+    "db:backup": "node scripts/backup-db.mjs backups-local/respaldo.sql"
   },
   "dependencies": {
     "@prisma/client": "6.16.2"
@@ -19,6 +33,7 @@
   "devDependencies": {
     "concurrently": "9.2.1",
     "dotenv": "17.2.2",
+    "embedded-postgres": "17.5.0-beta.15",
     "pg": "8.16.3",
     "prisma": "6.16.2",
     "tsx": "4.20.5"

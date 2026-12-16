@@ -1,0 +1,1235 @@
+{
+  "banner:andes-sound": {
+    "publicId": "gestion-ingresos/demo/events/banner-andes-sound",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095101/gestion-ingresos/demo/events/banner-andes-sound.jpg",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 239238,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "banner:neon-pulse": {
+    "publicId": "gestion-ingresos/demo/events/banner-neon-pulse",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095101/gestion-ingresos/demo/events/banner-neon-pulse.jpg",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 697594,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "banner:gala-uma": {
+    "publicId": "gestion-ingresos/demo/events/banner-gala-uma",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095101/gestion-ingresos/demo/events/banner-gala-uma.jpg",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 279137,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "banner:oktober": {
+    "publicId": "gestion-ingresos/demo/events/banner-oktober",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095101/gestion-ingresos/demo/events/banner-oktober.jpg",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 189669,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "banner:countdown": {
+    "publicId": "gestion-ingresos/demo/events/banner-countdown",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095102/gestion-ingresos/demo/events/banner-countdown.jpg",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 434503,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "banner:rock-valle": {
+    "publicId": "gestion-ingresos/demo/events/banner-rock-valle",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095101/gestion-ingresos/demo/events/banner-rock-valle.jpg",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 190057,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "banner:electro-carnaval": {
+    "publicId": "gestion-ingresos/demo/events/banner-electro-carnaval",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095102/gestion-ingresos/demo/events/banner-electro-carnaval.jpg",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 492416,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "banner:jazz-sucre": {
+    "publicId": "gestion-ingresos/demo/events/banner-jazz-sucre",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095102/gestion-ingresos/demo/events/banner-jazz-sucre.jpg",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 279078,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:mariana": {
+    "publicId": "gestion-ingresos/demo/profiles/mariana",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095102/gestion-ingresos/demo/profiles/mariana.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 58853,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:sofia": {
+    "publicId": "gestion-ingresos/demo/profiles/sofia",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095102/gestion-ingresos/demo/profiles/sofia.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 51889,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:olivia": {
+    "publicId": "gestion-ingresos/demo/profiles/olivia",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095103/gestion-ingresos/demo/profiles/olivia.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 77934,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:samuel": {
+    "publicId": "gestion-ingresos/demo/profiles/samuel",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095103/gestion-ingresos/demo/profiles/samuel.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 60320,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:rene": {
+    "publicId": "gestion-ingresos/demo/profiles/rene",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095103/gestion-ingresos/demo/profiles/rene.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 75227,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:juan": {
+    "publicId": "gestion-ingresos/demo/profiles/juan",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095103/gestion-ingresos/demo/profiles/juan.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 53976,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:valeria": {
+    "publicId": "gestion-ingresos/demo/profiles/valeria",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095103/gestion-ingresos/demo/profiles/valeria.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 67030,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:rita": {
+    "publicId": "gestion-ingresos/demo/profiles/rita",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095103/gestion-ingresos/demo/profiles/rita.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 48288,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:helena": {
+    "publicId": "gestion-ingresos/demo/profiles/helena",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095104/gestion-ingresos/demo/profiles/helena.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 72373,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:bruno": {
+    "publicId": "gestion-ingresos/demo/profiles/bruno",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095104/gestion-ingresos/demo/profiles/bruno.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 59264,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:kevin": {
+    "publicId": "gestion-ingresos/demo/profiles/kevin",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095104/gestion-ingresos/demo/profiles/kevin.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 69481,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:diego": {
+    "publicId": "gestion-ingresos/demo/profiles/diego",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095104/gestion-ingresos/demo/profiles/diego.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 58748,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:ana": {
+    "publicId": "gestion-ingresos/demo/profiles/ana",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095104/gestion-ingresos/demo/profiles/ana.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 48020,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:andrea": {
+    "publicId": "gestion-ingresos/demo/profiles/andrea",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095105/gestion-ingresos/demo/profiles/andrea.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 62042,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w02": {
+    "publicId": "gestion-ingresos/demo/profiles/w02",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095105/gestion-ingresos/demo/profiles/w02.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 72883,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:pablo": {
+    "publicId": "gestion-ingresos/demo/profiles/pablo",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095105/gestion-ingresos/demo/profiles/pablo.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 52513,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w01": {
+    "publicId": "gestion-ingresos/demo/profiles/w01",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095105/gestion-ingresos/demo/profiles/w01.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 49654,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w04": {
+    "publicId": "gestion-ingresos/demo/profiles/w04",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095105/gestion-ingresos/demo/profiles/w04.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 39288,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w06": {
+    "publicId": "gestion-ingresos/demo/profiles/w06",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095105/gestion-ingresos/demo/profiles/w06.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 73707,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w03": {
+    "publicId": "gestion-ingresos/demo/profiles/w03",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095105/gestion-ingresos/demo/profiles/w03.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 36219,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w05": {
+    "publicId": "gestion-ingresos/demo/profiles/w05",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095105/gestion-ingresos/demo/profiles/w05.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 81860,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w07": {
+    "publicId": "gestion-ingresos/demo/profiles/w07",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095106/gestion-ingresos/demo/profiles/w07.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 82731,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w09": {
+    "publicId": "gestion-ingresos/demo/profiles/w09",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095106/gestion-ingresos/demo/profiles/w09.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 69794,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w10": {
+    "publicId": "gestion-ingresos/demo/profiles/w10",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095106/gestion-ingresos/demo/profiles/w10.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 78651,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w08": {
+    "publicId": "gestion-ingresos/demo/profiles/w08",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095106/gestion-ingresos/demo/profiles/w08.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 63161,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w11": {
+    "publicId": "gestion-ingresos/demo/profiles/w11",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095106/gestion-ingresos/demo/profiles/w11.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 66108,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w15": {
+    "publicId": "gestion-ingresos/demo/profiles/w15",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095107/gestion-ingresos/demo/profiles/w15.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 66002,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w12": {
+    "publicId": "gestion-ingresos/demo/profiles/w12",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095107/gestion-ingresos/demo/profiles/w12.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 61290,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w13": {
+    "publicId": "gestion-ingresos/demo/profiles/w13",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095107/gestion-ingresos/demo/profiles/w13.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 56335,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w14": {
+    "publicId": "gestion-ingresos/demo/profiles/w14",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095107/gestion-ingresos/demo/profiles/w14.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 47402,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w16": {
+    "publicId": "gestion-ingresos/demo/profiles/w16",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095107/gestion-ingresos/demo/profiles/w16.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 91371,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w17": {
+    "publicId": "gestion-ingresos/demo/profiles/w17",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095107/gestion-ingresos/demo/profiles/w17.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 52500,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m01": {
+    "publicId": "gestion-ingresos/demo/profiles/m01",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095108/gestion-ingresos/demo/profiles/m01.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 62739,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m02": {
+    "publicId": "gestion-ingresos/demo/profiles/m02",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095107/gestion-ingresos/demo/profiles/m02.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 71440,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:w18": {
+    "publicId": "gestion-ingresos/demo/profiles/w18",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095108/gestion-ingresos/demo/profiles/w18.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 48142,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m03": {
+    "publicId": "gestion-ingresos/demo/profiles/m03",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095108/gestion-ingresos/demo/profiles/m03.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 38356,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m05": {
+    "publicId": "gestion-ingresos/demo/profiles/m05",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095108/gestion-ingresos/demo/profiles/m05.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 72980,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m07": {
+    "publicId": "gestion-ingresos/demo/profiles/m07",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095108/gestion-ingresos/demo/profiles/m07.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 65284,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m04": {
+    "publicId": "gestion-ingresos/demo/profiles/m04",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095108/gestion-ingresos/demo/profiles/m04.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 77532,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m08": {
+    "publicId": "gestion-ingresos/demo/profiles/m08",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095109/gestion-ingresos/demo/profiles/m08.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 49125,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m06": {
+    "publicId": "gestion-ingresos/demo/profiles/m06",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095109/gestion-ingresos/demo/profiles/m06.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 46378,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m11": {
+    "publicId": "gestion-ingresos/demo/profiles/m11",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095109/gestion-ingresos/demo/profiles/m11.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 52868,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m09": {
+    "publicId": "gestion-ingresos/demo/profiles/m09",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095109/gestion-ingresos/demo/profiles/m09.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 49623,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m10": {
+    "publicId": "gestion-ingresos/demo/profiles/m10",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095109/gestion-ingresos/demo/profiles/m10.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 48431,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m14": {
+    "publicId": "gestion-ingresos/demo/profiles/m14",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095109/gestion-ingresos/demo/profiles/m14.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 96802,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m12": {
+    "publicId": "gestion-ingresos/demo/profiles/m12",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095110/gestion-ingresos/demo/profiles/m12.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 76339,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m13": {
+    "publicId": "gestion-ingresos/demo/profiles/m13",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095110/gestion-ingresos/demo/profiles/m13.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 74539,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m15": {
+    "publicId": "gestion-ingresos/demo/profiles/m15",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095110/gestion-ingresos/demo/profiles/m15.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 50815,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m16": {
+    "publicId": "gestion-ingresos/demo/profiles/m16",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095110/gestion-ingresos/demo/profiles/m16.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 56519,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m17": {
+    "publicId": "gestion-ingresos/demo/profiles/m17",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095110/gestion-ingresos/demo/profiles/m17.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 83165,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m18": {
+    "publicId": "gestion-ingresos/demo/profiles/m18",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095110/gestion-ingresos/demo/profiles/m18.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 43595,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m19": {
+    "publicId": "gestion-ingresos/demo/profiles/m19",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095111/gestion-ingresos/demo/profiles/m19.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 43869,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m20": {
+    "publicId": "gestion-ingresos/demo/profiles/m20",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095111/gestion-ingresos/demo/profiles/m20.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 68661,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m21": {
+    "publicId": "gestion-ingresos/demo/profiles/m21",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095111/gestion-ingresos/demo/profiles/m21.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 51826,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m23": {
+    "publicId": "gestion-ingresos/demo/profiles/m23",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095111/gestion-ingresos/demo/profiles/m23.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 66001,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m22": {
+    "publicId": "gestion-ingresos/demo/profiles/m22",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095111/gestion-ingresos/demo/profiles/m22.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 47312,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m24": {
+    "publicId": "gestion-ingresos/demo/profiles/m24",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095112/gestion-ingresos/demo/profiles/m24.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 69107,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m25": {
+    "publicId": "gestion-ingresos/demo/profiles/m25",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095112/gestion-ingresos/demo/profiles/m25.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 42611,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m28": {
+    "publicId": "gestion-ingresos/demo/profiles/m28",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095112/gestion-ingresos/demo/profiles/m28.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 97707,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m26": {
+    "publicId": "gestion-ingresos/demo/profiles/m26",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095112/gestion-ingresos/demo/profiles/m26.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 42327,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m27": {
+    "publicId": "gestion-ingresos/demo/profiles/m27",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095112/gestion-ingresos/demo/profiles/m27.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 45949,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m29": {
+    "publicId": "gestion-ingresos/demo/profiles/m29",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095112/gestion-ingresos/demo/profiles/m29.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 54551,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw01": {
+    "publicId": "gestion-ingresos/demo/profiles/xw01",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095113/gestion-ingresos/demo/profiles/xw01.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 3460,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m33": {
+    "publicId": "gestion-ingresos/demo/profiles/m33",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095113/gestion-ingresos/demo/profiles/m33.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 64007,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m32": {
+    "publicId": "gestion-ingresos/demo/profiles/m32",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095113/gestion-ingresos/demo/profiles/m32.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 53944,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m31": {
+    "publicId": "gestion-ingresos/demo/profiles/m31",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095113/gestion-ingresos/demo/profiles/m31.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 46169,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:m30": {
+    "publicId": "gestion-ingresos/demo/profiles/m30",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095113/gestion-ingresos/demo/profiles/m30.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 47137,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw03": {
+    "publicId": "gestion-ingresos/demo/profiles/xw03",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095113/gestion-ingresos/demo/profiles/xw03.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 6322,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw04": {
+    "publicId": "gestion-ingresos/demo/profiles/xw04",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095113/gestion-ingresos/demo/profiles/xw04.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 2967,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw05": {
+    "publicId": "gestion-ingresos/demo/profiles/xw05",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095113/gestion-ingresos/demo/profiles/xw05.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 6492,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw02": {
+    "publicId": "gestion-ingresos/demo/profiles/xw02",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095114/gestion-ingresos/demo/profiles/xw02.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 5157,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw06": {
+    "publicId": "gestion-ingresos/demo/profiles/xw06",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095114/gestion-ingresos/demo/profiles/xw06.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 5810,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw09": {
+    "publicId": "gestion-ingresos/demo/profiles/xw09",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095114/gestion-ingresos/demo/profiles/xw09.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 6096,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw07": {
+    "publicId": "gestion-ingresos/demo/profiles/xw07",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095114/gestion-ingresos/demo/profiles/xw07.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 5522,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw10": {
+    "publicId": "gestion-ingresos/demo/profiles/xw10",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095114/gestion-ingresos/demo/profiles/xw10.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 4067,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw11": {
+    "publicId": "gestion-ingresos/demo/profiles/xw11",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095114/gestion-ingresos/demo/profiles/xw11.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 3617,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw12": {
+    "publicId": "gestion-ingresos/demo/profiles/xw12",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095114/gestion-ingresos/demo/profiles/xw12.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 4753,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw13": {
+    "publicId": "gestion-ingresos/demo/profiles/xw13",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095115/gestion-ingresos/demo/profiles/xw13.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 3740,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw15": {
+    "publicId": "gestion-ingresos/demo/profiles/xw15",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095115/gestion-ingresos/demo/profiles/xw15.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 5900,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw14": {
+    "publicId": "gestion-ingresos/demo/profiles/xw14",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095114/gestion-ingresos/demo/profiles/xw14.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 4105,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw08": {
+    "publicId": "gestion-ingresos/demo/profiles/xw08",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095114/gestion-ingresos/demo/profiles/xw08.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 3935,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw16": {
+    "publicId": "gestion-ingresos/demo/profiles/xw16",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095115/gestion-ingresos/demo/profiles/xw16.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 3473,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw17": {
+    "publicId": "gestion-ingresos/demo/profiles/xw17",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095115/gestion-ingresos/demo/profiles/xw17.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 6042,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw18": {
+    "publicId": "gestion-ingresos/demo/profiles/xw18",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095115/gestion-ingresos/demo/profiles/xw18.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 11329,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw19": {
+    "publicId": "gestion-ingresos/demo/profiles/xw19",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095115/gestion-ingresos/demo/profiles/xw19.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 6790,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw20": {
+    "publicId": "gestion-ingresos/demo/profiles/xw20",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095115/gestion-ingresos/demo/profiles/xw20.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 4680,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw23": {
+    "publicId": "gestion-ingresos/demo/profiles/xw23",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095116/gestion-ingresos/demo/profiles/xw23.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 6380,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw21": {
+    "publicId": "gestion-ingresos/demo/profiles/xw21",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095116/gestion-ingresos/demo/profiles/xw21.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 5854,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw24": {
+    "publicId": "gestion-ingresos/demo/profiles/xw24",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095116/gestion-ingresos/demo/profiles/xw24.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 5160,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw22": {
+    "publicId": "gestion-ingresos/demo/profiles/xw22",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095116/gestion-ingresos/demo/profiles/xw22.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 5445,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw25": {
+    "publicId": "gestion-ingresos/demo/profiles/xw25",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095116/gestion-ingresos/demo/profiles/xw25.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 3374,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw27": {
+    "publicId": "gestion-ingresos/demo/profiles/xw27",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095116/gestion-ingresos/demo/profiles/xw27.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 3428,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw28": {
+    "publicId": "gestion-ingresos/demo/profiles/xw28",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095116/gestion-ingresos/demo/profiles/xw28.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 4442,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm01": {
+    "publicId": "gestion-ingresos/demo/profiles/xm01",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095117/gestion-ingresos/demo/profiles/xm01.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 4701,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw29": {
+    "publicId": "gestion-ingresos/demo/profiles/xw29",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095116/gestion-ingresos/demo/profiles/xw29.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 6049,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw26": {
+    "publicId": "gestion-ingresos/demo/profiles/xw26",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095116/gestion-ingresos/demo/profiles/xw26.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 5093,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm02": {
+    "publicId": "gestion-ingresos/demo/profiles/xm02",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095117/gestion-ingresos/demo/profiles/xm02.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 6336,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xw30": {
+    "publicId": "gestion-ingresos/demo/profiles/xw30",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095117/gestion-ingresos/demo/profiles/xw30.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 3901,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm05": {
+    "publicId": "gestion-ingresos/demo/profiles/xm05",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095117/gestion-ingresos/demo/profiles/xm05.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 2438,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm03": {
+    "publicId": "gestion-ingresos/demo/profiles/xm03",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095117/gestion-ingresos/demo/profiles/xm03.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 3249,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm07": {
+    "publicId": "gestion-ingresos/demo/profiles/xm07",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095117/gestion-ingresos/demo/profiles/xm07.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 5610,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm08": {
+    "publicId": "gestion-ingresos/demo/profiles/xm08",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095117/gestion-ingresos/demo/profiles/xm08.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 6741,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm09": {
+    "publicId": "gestion-ingresos/demo/profiles/xm09",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095118/gestion-ingresos/demo/profiles/xm09.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 3805,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm06": {
+    "publicId": "gestion-ingresos/demo/profiles/xm06",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095118/gestion-ingresos/demo/profiles/xm06.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 5422,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm10": {
+    "publicId": "gestion-ingresos/demo/profiles/xm10",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095118/gestion-ingresos/demo/profiles/xm10.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 3805,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm11": {
+    "publicId": "gestion-ingresos/demo/profiles/xm11",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095118/gestion-ingresos/demo/profiles/xm11.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 4344,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm04": {
+    "publicId": "gestion-ingresos/demo/profiles/xm04",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095117/gestion-ingresos/demo/profiles/xm04.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 4988,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm12": {
+    "publicId": "gestion-ingresos/demo/profiles/xm12",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095118/gestion-ingresos/demo/profiles/xm12.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 4726,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm15": {
+    "publicId": "gestion-ingresos/demo/profiles/xm15",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095119/gestion-ingresos/demo/profiles/xm15.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 9975,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm13": {
+    "publicId": "gestion-ingresos/demo/profiles/xm13",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095118/gestion-ingresos/demo/profiles/xm13.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 4752,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "face:xm14": {
+    "publicId": "gestion-ingresos/demo/profiles/xm14",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095119/gestion-ingresos/demo/profiles/xm14.jpg",
+    "width": 128,
+    "height": 128,
+    "bytes": 18074,
+    "mime": "image/jpeg",
+    "type": "upload"
+  },
+  "file:logo-rock-valle": {
+    "publicId": "gestion-ingresos/demo/events/logo-rock-valle",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095119/gestion-ingresos/demo/events/logo-rock-valle.png",
+    "width": 640,
+    "height": 360,
+    "bytes": 23050,
+    "mime": "image/png",
+    "type": "upload"
+  },
+  "file:logo-andes-sound": {
+    "publicId": "gestion-ingresos/demo/events/logo-andes-sound",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095119/gestion-ingresos/demo/events/logo-andes-sound.png",
+    "width": 640,
+    "height": 360,
+    "bytes": 15362,
+    "mime": "image/png",
+    "type": "upload"
+  },
+  "file:logo-gala-uma": {
+    "publicId": "gestion-ingresos/demo/events/logo-gala-uma",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095119/gestion-ingresos/demo/events/logo-gala-uma.png",
+    "width": 640,
+    "height": 360,
+    "bytes": 19674,
+    "mime": "image/png",
+    "type": "upload"
+  },
+  "file:logo-neon-pulse": {
+    "publicId": "gestion-ingresos/demo/events/logo-neon-pulse",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095119/gestion-ingresos/demo/events/logo-neon-pulse.png",
+    "width": 640,
+    "height": 360,
+    "bytes": 154275,
+    "mime": "image/png",
+    "type": "upload"
+  },
+  "file:logo-oktober": {
+    "publicId": "gestion-ingresos/demo/events/logo-oktober",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095119/gestion-ingresos/demo/events/logo-oktober.png",
+    "width": 640,
+    "height": 360,
+    "bytes": 20279,
+    "mime": "image/png",
+    "type": "upload"
+  },
+  "file:logo-electro-carnaval": {
+    "publicId": "gestion-ingresos/demo/events/logo-electro-carnaval",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095120/gestion-ingresos/demo/events/logo-electro-carnaval.png",
+    "width": 640,
+    "height": 360,
+    "bytes": 79475,
+    "mime": "image/png",
+    "type": "upload"
+  },
+  "receipt:receipt-100": {
+    "publicId": "gestion-ingresos/demo/receipts/receipt-100",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/authenticated/s--YKPsLJ8i--/v1796095120/gestion-ingresos/demo/receipts/receipt-100.png",
+    "width": 540,
+    "height": 740,
+    "bytes": 92974,
+    "mime": "image/png",
+    "type": "authenticated"
+  },
+  "file:logo-jazz-sucre": {
+    "publicId": "gestion-ingresos/demo/events/logo-jazz-sucre",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095120/gestion-ingresos/demo/events/logo-jazz-sucre.png",
+    "width": 640,
+    "height": 360,
+    "bytes": 51973,
+    "mime": "image/png",
+    "type": "upload"
+  },
+  "file:bank-qr-uma": {
+    "publicId": "gestion-ingresos/demo/bank/bank-qr-uma",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095120/gestion-ingresos/demo/bank/bank-qr-uma.png",
+    "width": 640,
+    "height": 820,
+    "bytes": 65648,
+    "mime": "image/png",
+    "type": "upload"
+  },
+  "receipt:receipt-160": {
+    "publicId": "gestion-ingresos/demo/receipts/receipt-160",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/authenticated/s--NDipTYJj--/v1796095120/gestion-ingresos/demo/receipts/receipt-160.png",
+    "width": 540,
+    "height": 740,
+    "bytes": 93749,
+    "mime": "image/png",
+    "type": "authenticated"
+  },
+  "file:logo-countdown": {
+    "publicId": "gestion-ingresos/demo/events/logo-countdown",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/upload/v1796095119/gestion-ingresos/demo/events/logo-countdown.png",
+    "width": 640,
+    "height": 360,
+    "bytes": 41867,
+    "mime": "image/png",
+    "type": "upload"
+  },
+  "receipt:receipt-80": {
+    "publicId": "gestion-ingresos/demo/receipts/receipt-80",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/authenticated/s--4s4w8F2O--/v1796095121/gestion-ingresos/demo/receipts/receipt-80.png",
+    "width": 540,
+    "height": 740,
+    "bytes": 93043,
+    "mime": "image/png",
+    "type": "authenticated"
+  },
+  "receipt:receipt-180": {
+    "publicId": "gestion-ingresos/demo/receipts/receipt-180",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/authenticated/s--N5bD14fe--/v1796095121/gestion-ingresos/demo/receipts/receipt-180.png",
+    "width": 540,
+    "height": 740,
+    "bytes": 93935,
+    "mime": "image/png",
+    "type": "authenticated"
+  },
+  "receipt:receipt-300": {
+    "publicId": "gestion-ingresos/demo/receipts/receipt-300",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/authenticated/s--uiflfid9--/v1796095121/gestion-ingresos/demo/receipts/receipt-300.png",
+    "width": 540,
+    "height": 740,
+    "bytes": 93911,
+    "mime": "image/png",
+    "type": "authenticated"
+  },
+  "receipt:receipt-generic-b": {
+    "publicId": "gestion-ingresos/demo/receipts/receipt-generic-b",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/authenticated/s--HVyJAApX--/v1796095121/gestion-ingresos/demo/receipts/receipt-generic-b.png",
+    "width": 540,
+    "height": 740,
+    "bytes": 93159,
+    "mime": "image/png",
+    "type": "authenticated"
+  },
+  "receipt:receipt-220": {
+    "publicId": "gestion-ingresos/demo/receipts/receipt-220",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/authenticated/s--ofyBBy8K--/v1796095121/gestion-ingresos/demo/receipts/receipt-220.png",
+    "width": 540,
+    "height": 740,
+    "bytes": 94036,
+    "mime": "image/png",
+    "type": "authenticated"
+  },
+  "receipt:receipt-generic-c": {
+    "publicId": "gestion-ingresos/demo/receipts/receipt-generic-c",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/authenticated/s--O7nJ_gCv--/v1796095121/gestion-ingresos/demo/receipts/receipt-generic-c.png",
+    "width": 540,
+    "height": 740,
+    "bytes": 92949,
+    "mime": "image/png",
+    "type": "authenticated"
+  },
+  "receipt:receipt-generic-a": {
+    "publicId": "gestion-ingresos/demo/receipts/receipt-generic-a",
+    "url": "https://res.cloudinary.com/dcesi6pie/image/authenticated/s--zsxt9EJG--/v1796095121/gestion-ingresos/demo/receipts/receipt-generic-a.png",
+    "width": 540,
+    "height": 740,
+    "bytes": 93134,
+    "mime": "image/png",
+    "type": "authenticated"
+  }
+}

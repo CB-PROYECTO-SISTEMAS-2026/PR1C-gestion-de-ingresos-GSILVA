@@ -1,0 +1,57 @@
+import * as argon2 from 'argon2';
+import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
+import { AuthService } from '../src/auth/auth.service';
+import { UsersService } from '../src/users/users.service';
+import { PublicEventsService } from '../src/public-events/public-events.service';
+import { RolesGuard } from '../src/common/roles.guard';
+import { AuthController } from '../src/auth/auth.controller';
+import { MailService } from '../src/mail/mail.service';
+
+const baseUser={id:1n,keycloak_id:'uuid',password_hash:null,global_role:'USER',first_name:'Ana',last_name:'Rojas',email:'ana@qpass.bo',document_number:'123456',phone:'70000000',profile_photo_asset_id:2n,status:'ACTIVE',terms_accepted_at:new Date(),email_verified_at:null,last_login_at:null,created_at:new Date(),updated_at:new Date()};
+const sessionUser={...baseUser,media_assets_users_profile_photo_asset_idTomedia_assets:{id:2n,url:'https://img.test/a.jpg',mime_type:'image/jpeg'},event_assignments:[]};
+const asset={provider:'CLOUDINARY' as const,publicId:'profiles/a',secureUrl:'https://img.test/a.jpg',mimeType:'image/jpeg',bytes:1000,width:500,height:500,originalFilename:'a.jpg'};
+function mocks(){
+  const tx:any={$executeRaw:jest.fn(),$queryRaw:jest.fn().mockResolvedValue([]),media_assets:{create:jest.fn().mockResolvedValue({id:2n}),update:jest.fn()},users:{create:jest.fn().mockResolvedValue({id:1n}),update:jest.fn()},profile_photo_changes:{create:jest.fn()},password_reset_tokens:{updateMany:jest.fn().mockResolvedValue({count:1})}};
+  const prisma:any={$queryRaw:jest.fn().mockResolvedValue([]),users:{findFirst:jest.fn(),findUnique:jest.fn().mockResolvedValue(sessionUser),update:jest.fn()},media_assets:{},password_reset_tokens:{create:jest.fn(),findUnique:jest.fn(),update:jest.fn()},events:{findMany:jest.fn(),findFirst:jest.fn()},event_assignments:{findMany:jest.fn()},cash_sessions:{findMany:jest.fn().mockResolvedValue([])},tickets:{findFirst:jest.fn().mockResolvedValue(null)},event_attendee_state:{findFirst:jest.fn().mockResolvedValue(null)},$transaction:jest.fn(async(arg:any)=>typeof arg==='function'?arg(tx):Promise.all(arg))};
+  const jwt:any={signAsync:jest.fn().mockResolvedValue('jwt')};
+  const storage:any={uploadProfile:jest.fn().mockResolvedValue(asset),remove:jest.fn().mockResolvedValue(undefined)};
+  const mail:any={sendPasswordReset:jest.fn().mockResolvedValue(undefined),sendSafely:jest.fn(async(_label:string,work:()=>Promise<void>)=>{await work();return true;})};
+  const invitations:any={forRegistration:jest.fn(),consume:jest.fn()};
+  return{tx,prisma,jwt,storage,mail,invitations,service:new AuthService(prisma,jwt,storage,mail,invitations)};
+}
+const registerDto={firstName:'Ana',lastName:'Rojas',email:'ANA@QPASS.BO',documentNumber:'123456',phone:'70000000',password:'Clave123',confirmPassword:'Clave123',termsAccepted:true};
+// PNG mínimo de 500 × 500: firma + cabecera IHDR (el servidor lee ancho y alto sin decodificar la imagen).
+const png=Buffer.alloc(33);Buffer.from([137,80,78,71,13,10,26,10]).copy(png);png.writeUInt32BE(13,8);png.write('IHDR',12,'ascii');png.writeUInt32BE(500,16);png.writeUInt32BE(500,20);
+const file={originalname:'a.png',mimetype:'image/png',size:png.length,buffer:png} as Express.Multer.File;
+const tiny=Buffer.from(png);tiny.writeUInt32BE(100,16);tiny.writeUInt32BE(100,20);
+
+describe('Sprint 1 · autenticación',()=>{
+  test('inicializa el servicio de correo al arrancar la API',()=>{
+    const config:any={get:(_key:string,fallback:string|number)=>fallback};
+    expect(new MailService(config)).toBeDefined();
+  });
+  test('registra cuenta y fotografía sin guardar password plano',async()=>{const m=mocks();m.prisma.users.findFirst.mockResolvedValue(null);const result=await m.service.register(registerDto,file);expect(m.storage.uploadProfile).toHaveBeenCalled();expect(m.tx.users.create).toHaveBeenCalled();const data=m.tx.users.create.mock.calls[0][0].data;expect(data.password_hash).not.toBe(registerDto.password);expect(await argon2.verify(data.password_hash,registerDto.password)).toBe(true);expect(result.token).toBe('jwt');});
+  test('rechaza registro sin foto',async()=>{const m=mocks();await expect(m.service.register(registerDto)).rejects.toBeInstanceOf(BadRequestException);});
+  test('rechaza correo duplicado',async()=>{const m=mocks();m.prisma.users.findFirst.mockResolvedValue(baseUser);await expect(m.service.register(registerDto,file)).rejects.toBeInstanceOf(ConflictException);});
+  test('rechaza CI duplicado aunque cambie el formato',async()=>{const m=mocks();m.prisma.users.findFirst.mockResolvedValue(null);m.prisma.$queryRaw.mockResolvedValue([{id:9n}]);await expect(m.service.register({...registerDto,documentNumber:' 123-456 '},file)).rejects.toThrow('CI');expect(m.storage.uploadProfile).not.toHaveBeenCalled();});
+  test('rechaza CI vacío o inválido y foto demasiado pequeña',async()=>{const m=mocks();m.prisma.users.findFirst.mockResolvedValue(null);await expect(m.service.register({...registerDto,documentNumber:'   '},file)).rejects.toBeInstanceOf(BadRequestException);await expect(m.service.register({...registerDto,documentNumber:'abc'},file)).rejects.toBeInstanceOf(BadRequestException);await expect(m.service.register(registerDto,{...file,buffer:tiny})).rejects.toThrow('muy pequeña');});
+  test('normaliza CI con extensión boliviana',async()=>{const m=mocks();m.prisma.users.findFirst.mockResolvedValue(null);await m.service.register({...registerDto,documentNumber:'1234567 lp'},file);expect(m.tx.users.create.mock.calls[0][0].data.document_number).toBe('1234567 LP');});
+  test('login válido crea sesión',async()=>{const m=mocks();m.prisma.users.findFirst.mockResolvedValue({...baseUser,password_hash:await argon2.hash('Clave123')});const result=await m.service.login({email:'ana@qpass.bo',password:'Clave123'});expect(result.token).toBe('jwt');expect(result.session.user.email).toBe('ana@qpass.bo');});
+  test('login inválido no revela el motivo',async()=>{const m=mocks();m.prisma.users.findFirst.mockResolvedValue({...baseUser,password_hash:await argon2.hash('Clave123')});await expect(m.service.login({email:'ana@qpass.bo',password:'mal'})).rejects.toBeInstanceOf(UnauthorizedException);});
+  test('logout elimina sesión y contexto',()=>{const m=mocks();const clearCookie=jest.fn();new AuthController(m.service).logout({clearCookie} as any);expect(clearCookie).toHaveBeenCalledWith('gi_session',{path:'/'});expect(clearCookie).toHaveBeenCalledWith('gi_context',{path:'/'});});
+  test('/me reconstruye usuario y ruta',async()=>{const m=mocks();const s=await m.service.buildSession(1n);expect(s.user.id).toBe('1');expect(s.homeRoute).toBe('/app');});
+  test('forgot-password almacena hash y envía correo',async()=>{const m=mocks();m.prisma.users.findFirst.mockResolvedValue(baseUser);await m.service.forgotPassword({email:'ana@qpass.bo'});expect(m.prisma.password_reset_tokens.create).toHaveBeenCalled();const hash=m.prisma.password_reset_tokens.create.mock.calls[0][0].data.token_hash;expect(hash).toHaveLength(64);expect(m.mail.sendPasswordReset).toHaveBeenCalled();});
+  test('forgot-password es neutro para correo inexistente',async()=>{const m=mocks();m.prisma.users.findFirst.mockResolvedValue(null);const r=await m.service.forgotPassword({email:'nadie@qpass.bo'});expect(r.message).toContain('Si el correo');expect(m.mail.sendPasswordReset).not.toHaveBeenCalled();});
+  test('reset-password válido marca token usado',async()=>{const m=mocks();m.prisma.password_reset_tokens.findUnique.mockResolvedValue({id:9n,user_id:1n,token_hash:'x',expires_at:new Date(Date.now()+10000),used_at:null});const r=await m.service.resetPassword({token:'abc',password:'Nueva123',confirmPassword:'Nueva123'});expect(r.message).toContain('actualizada');expect(m.prisma.$transaction).toHaveBeenCalled();});
+  test('rechaza token usado',async()=>{const m=mocks();m.prisma.password_reset_tokens.findUnique.mockResolvedValue({id:9n,user_id:1n,expires_at:new Date(Date.now()+10000),used_at:new Date()});await expect(m.service.resetPassword({token:'abc',password:'Nueva123',confirmPassword:'Nueva123'})).rejects.toThrow('ya fue utilizado');});
+  test('rechaza token vencido',async()=>{const m=mocks();m.prisma.password_reset_tokens.findUnique.mockResolvedValue({id:9n,user_id:1n,expires_at:new Date(0),used_at:null});await expect(m.service.resetPassword({token:'abc',password:'Nueva123',confirmPassword:'Nueva123'})).rejects.toThrow('venció');});
+  test('rechaza token inválido',async()=>{const m=mocks();m.prisma.password_reset_tokens.findUnique.mockResolvedValue(null);await expect(m.service.resetPassword({token:'no-existe',password:'Nueva123',confirmPassword:'Nueva123'})).rejects.toThrow('no es válido');});
+});
+
+describe('Sprint 1 · perfil, eventos y roles',()=>{
+  test('actualiza perfil editable',async()=>{const m=mocks();const users=new UsersService(m.prisma,m.storage);m.prisma.users.findUnique.mockResolvedValue(sessionUser);const p=await users.update(1n,{firstName:'Ana María',phone:'71111111'});expect(m.prisma.users.update).toHaveBeenCalled();expect(p.email).toBe('ana@qpass.bo');});
+  test('congela la foto mientras el titular tiene un evento en curso',async()=>{const m=mocks();const users=new UsersService(m.prisma,m.storage);m.prisma.users.findUnique.mockResolvedValue({...baseUser,media_assets_users_profile_photo_asset_idTomedia_assets:{public_id:'old'}});m.prisma.tickets.findFirst.mockResolvedValue({events:{id:4n,name:'Neon Pulse',start_at:new Date(Date.now()+3_600_000)}});await expect(users.updatePhoto(1n,file)).rejects.toBeInstanceOf(ConflictException);expect(m.storage.uploadProfile).not.toHaveBeenCalled();});
+  test('actualiza foto y conserva la anterior con su historial',async()=>{const m=mocks();const users=new UsersService(m.prisma,m.storage);const history=jest.fn();m.prisma.users.findUnique.mockResolvedValue({...baseUser,media_assets_users_profile_photo_asset_idTomedia_assets:{public_id:'old'}});m.prisma.$transaction.mockImplementation(async(cb:any)=>cb({media_assets:{create:jest.fn().mockResolvedValue({id:3n})},users:{update:jest.fn()},profile_photo_changes:{create:history}}));await users.updatePhoto(1n,file);expect(m.storage.uploadProfile).toHaveBeenCalled();expect(m.storage.remove).not.toHaveBeenCalled();expect(history).toHaveBeenCalledWith({data:expect.objectContaining({previous_asset_id:2n,new_asset_id:3n,mode:'FREE'})});});
+  test('lista solo eventos entregados por Prisma',async()=>{const m=mocks();m.prisma.events.findMany.mockResolvedValue([{id:1n,name:'Neon Pulse',end_at:new Date(),points_expire_at:null,event_days:[],ticket_types:[]}]);const events=await new PublicEventsService(m.prisma).list();expect(events[0].id).toBe('1');expect(m.prisma.events.findMany).toHaveBeenCalledWith(expect.objectContaining({where:expect.objectContaining({status:{in:['PROGRAMADO','ACTIVO','CANCELADO']}})}));expect(events[0].status).toBe('FINALIZADO');expect(events[0].on_sale).toBe(false);});
+  test('guard bloquea rol incorrecto y permite admin',()=>{const reflector:any={getAllAndOverride:jest.fn().mockReturnValue(['SUPERVISOR'])};const guard=new RolesGuard(reflector);const context=(user:any)=>({getHandler:()=>null,getClass:()=>null,switchToHttp:()=>({getRequest:()=>({user})})}) as any;expect(guard.canActivate(context({user:{globalRole:'USER'},currentAssignment:{role:'HELPER'}}))).toBe(false);expect(guard.canActivate(context({user:{globalRole:'ADMIN'}}))).toBe(true);});
+});

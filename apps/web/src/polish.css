@@ -1,0 +1,60 @@
+/* ==========================================================================
+   QPass · capa final de pulido (se carga al último)
+   Corrige choques entre hojas heredadas y agrega movimiento y profundidad a toda la app.
+   ========================================================================== */
+body { font-family: "Inter Variable", Inter, system-ui, sans-serif; font-feature-settings: "cv11", "ss01"; }
+h1, h2, h3, .ds-big-number, .s2-metrics strong, .ds-kpi strong { font-variant-numeric: tabular-nums; }
+
+/* ---------- Tarjeta de evento pública (una sola fuente de verdad) ---------- */
+.ev-card { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5.2; border-radius: 28px; overflow: hidden; isolation: isolate; color: #fff; background: #0b0e19;
+  border: 1px solid color-mix(in srgb, var(--event-primary) 38%, rgba(255,255,255,.08)); box-shadow: 0 18px 50px rgba(2, 4, 12, .45);
+  transition: transform .5s var(--ds-ease), box-shadow .5s var(--ds-ease), border-color .35s; }
+.ev-card:hover { transform: translateY(-8px); border-color: color-mix(in srgb, var(--event-accent) 65%, transparent); box-shadow: 0 34px 80px color-mix(in srgb, var(--event-primary) 32%, transparent); }
+.ev-media { position: absolute; inset: 0; z-index: -2; }
+.ev-media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform 1.1s var(--ds-ease), filter .6s; }
+.ev-card:hover .ev-media img { transform: scale(1.09); }
+.ev-fallback { position: absolute; inset: 0; background: radial-gradient(400px 300px at 80% 0%, color-mix(in srgb, var(--event-accent) 50%, transparent), transparent), linear-gradient(150deg, color-mix(in srgb, var(--event-primary) 70%, #0b0e19), #070910); }
+.ev-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6, 8, 15, .35) 0%, rgba(6, 8, 15, 0) 28%, rgba(6, 8, 15, .55) 55%, rgba(6, 8, 15, .96) 100%), linear-gradient(150deg, color-mix(in srgb, var(--event-primary) 24%, transparent), transparent 55%); }
+.ev-top { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; align-items: flex-start; gap: 8px; }
+.ev-date { display: grid; justify-items: center; min-width: 58px; padding: 9px 10px 8px; border-radius: 16px; background: rgba(6, 8, 15, .62); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.16); line-height: 1; }
+.ev-date b { font: 800 25px var(--ds-font-display); letter-spacing: -.03em; }
+.ev-date small { margin-top: 4px; font-size: 10.5px; letter-spacing: .16em; font-weight: 700; text-transform: uppercase; color: color-mix(in srgb, var(--event-accent) 55%, white); }
+.ev-live { display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; padding: 7px 11px; border-radius: 999px; background: rgba(47, 210, 143, .18); border: 1px solid rgba(47, 210, 143, .5); color: #86efac; font-size: 11.5px; font-weight: 700; backdrop-filter: blur(8px); }
+.ev-live i { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52, 211, 153, .7); animation: ev-pulse 1.6s infinite; }
+@keyframes ev-pulse { 70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
+.ev-arrow { margin-left: auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.94); color: #070910; transition: transform .45s var(--ds-ease), background .3s; }
+.ev-arrow svg { width: 20px; height: 20px; }
+.ev-card:hover .ev-arrow { transform: rotate(45deg); background: #fff; }
+.ev-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px; display: grid; gap: 6px; }
+.ev-logo { display: grid; place-items: center; width: 74px; height: 50px; margin-bottom: 6px; padding: 6px 8px; border-radius: 14px; background: rgba(6, 8, 15, .66); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 10px 26px rgba(0,0,0,.35); }
+.ev-logo img { width: 100%; height: 100%; object-fit: contain; }
+.ev-org { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: color-mix(in srgb, var(--event-accent) 50%, white); }
+.ev-body h3 { margin: 0; font: 800 clamp(22px, 2vw, 28px)/1.06 var(--ds-font-display); letter-spacing: -.035em; text-wrap: balance; }
+.ev-body p { margin: 0; display: flex; align-items: center; gap: 7px; color: rgba(255, 255, 255, .82); font-size: 13.5px; }
+.ev-body p svg { flex-shrink: 0; color: color-mix(in srgb, var(--event-accent) 60%, white); }
+.ev-when { text-transform: capitalize; }
+.ev-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ev-meta span { padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); backdrop-filter: blur(8px); }
+.ev-meta .ev-price { background: linear-gradient(120deg, var(--event-primary), var(--event-accent)); border-color: transparent; box-shadow: 0 6px 18px color-mix(in srgb, var(--event-primary) 40%, transparent); }
+.ev-meta .is-cancelled { background: rgba(255, 93, 115, .2); border-color: rgba(255, 93, 115, .55); color: #ffb3be; }
+.ev-card.is-cancelled .ev-media img { filter: grayscale(.85) brightness(.7); }
+.explore-grid { align-items: start; }
+
+/* ---------- Navegación pública: vidrio al hacer scroll ---------- */
+.public-nav { position: fixed; transition: background .35s, border-color .35s, height .35s, backdrop-filter .35s; }
+.public-nav.is-scrolled { height: 72px; background: rgba(6, 8, 15, .72); backdrop-filter: blur(18px) saturate(1.4); border-bottom-color: rgba(255,255,255,.1); }
+.logo { display: inline-flex; align-items: center; gap: 8px; font: 800 22px var(--ds-font-display); letter-spacing: -.04em; color: #fff; }
+.logo > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--ds-gradient); box-shadow: var(--ds-glow); font-size: 18px; color: #fff; margin: 0; }
+.logo > b { font-weight: 800; }
+.logo small { align-self: end; margin: 0 0 4px 2px; font: 700 9px var(--ds-font-display); letter-spacing: .28em; text-transform: uppercase; color: var(--ds-muted); }
+
+/* ---------- Detalle de evento: CTA visible sin bajar ---------- */
+.ed-hero { min-height: min(88vh, 860px); padding-top: 120px; }
+.ed-hero-content { gap: 14px; }
+.ed-hero h1 { font-size: clamp(40px, 5.6vw, 88px); line-height: .95; letter-spacing: -.05em; }
+.ed-hero p.ed-lead { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ed-hero-logo { width: 128px; height: 84px; padding: 10px 14px; border-radius: 22px; background: rgba(6, 8, 15, .62); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.16); }
+.ed-hero-bg { filter: saturate(1.1); }
+
+/* Login y registro: foto real oscurecida para que el texto se lea bien */
+.auth-scene { background: linear-gradient(180deg, rgba(6, 8, 15, .45) 0%, rgba(6, 8, 15, .7) 45%, rgba(6, 8, 15, .92) 100%), linear-gradient(160deg, rgba(124, 92, 252, .28), transparent 55%), url("/assets/landing/stage.jpg") center / cover !important; }

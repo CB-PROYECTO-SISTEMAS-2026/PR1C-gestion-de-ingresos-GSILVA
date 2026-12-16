@@ -15,7 +15,9 @@ const quote = (v) => {
   return `'${text.replaceAll("'", "''")}'`;
 };
 
-const client = new Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+// La base local (embedded-postgres) no usa SSL; las bases en la nube sí.
+const local = ['localhost', '127.0.0.1'].includes(new URL(process.env.DATABASE_URL).hostname);
+const client = new Client({ connectionString: process.env.DATABASE_URL, ...(local ? {} : { ssl: { rejectUnauthorized: false } }) });
 await client.connect();
 const version = (await client.query('select version()')).rows[0].version;
 const tables = (await client.query("select tablename from pg_tables where schemaname='public' order by tablename")).rows.map(r => r.tablename);

@@ -1,0 +1,118 @@
+# Guía para presentar y grabar QPass
+
+Escenario de demostración «sistema en uso» con tres meses de historia: 11 eventos, 111 personas con fotografía real, entradas, pagos, puerta, manillas, billeteras, ventas, stock, cajas, liquidaciones, soporte y auditoría.
+
+## 1. Antes de presentar (5 minutos)
+
+```powershell
+npm.cmd run demo         # base local + API + web, sin reinicios automáticos  →  http://localhost:5173
+npm.cmd run demo:reset   # en otra terminal: vacía la base y recrea el escenario con fechas de HOY
+```
+
+> ¿Primera vez en esta computadora? Haz antes la instalación del [README](../README.md) (§2).
+
+- **Para presentar o grabar usa `npm run demo`, no `npm run dev`.** En modo desarrollo la API se reinicia sola cuando Windows «toca» archivos (antivirus, indexador) y queda ~2 minutos sin responder. La primera carga tarda ~2 minutos; espera a que abra la web.
+- **Ejecuta `demo:reset` el mismo día, poco antes de presentar.** Todas las fechas son relativas a ese momento: Neon Pulse queda «en curso» con su jornada 2 abierta (07:00–02:00), con personas dentro, cajas abiertas y ventas de la última hora.
+- Tarda ~10 segundos y no vuelve a subir imágenes (ya están en Cloudinary).
+- Necesita internet para las fotos de eventos y personas (Cloudinary). La portada usa fotos locales.
+- **`demo:reset` borra lo que hayas hecho probando** (compras, cuentas nuevas, ventas) y deja el escenario original. Cerrar y abrir el sistema no borra nada.
+- Neon Pulse opera de 07:00 a 02:00: graba la puerta, las recargas y las ventas dentro de ese horario.
+- Para subir el comprobante de pago se necesitan las claves de Cloudinary en `.env`. Sin ellas, usa uno de los pagos que ya están por revisar.
+- Contraseña de todas las cuentas: `DemoQPass2026` (el valor de `DEMO_PASSWORD` en `.env`).
+
+## 2. Cuentas
+
+| Rol | Correo | Qué mostrar |
+|---|---|---|
+| Administración | `admin@qpass.dev` | Panel, eventos, pagos, personal, negocios, cajas, liquidaciones, reportes, auditoría, crear evento |
+| Asistente | `asistente@qpass.dev` (Ana Rojas) | Mis entradas (QR virtual de Neon Pulse, manilla física de Oktober), billeteras de varios eventos, compras, soporte |
+| Supervisor de puerta | `supervisor.access@qpass.dev` (Samuel) | Control de puerta en vivo de Neon Pulse |
+| Supervisor de manillas | `supervisor.wristbands@qpass.dev` (Sofía) | Asignar manilla a Sebastián Torrez, Jorge Salazar o Natalia Arce (pueden entrar hoy) |
+| Recargador | `recharger@qpass.dev` (René) | Recargas, caja abierta y arqueo por billetes |
+| Recargador por días | `juan.recargas@qpass.dev` | Caja con diferencia de Bs −20 por revisar |
+| Devoluciones | `refunds@qpass.dev` (Rita) | Devoluciones y entrega de liquidaciones (Café Andino aprobada) |
+| Negocio | `business@qpass.dev` (Urban Drinks) | Stock por tienda, ventas, ayudantes, liquidación |
+| Negocio | `burger@qpass.dev` · `cafe@qpass.dev` | Urban Burger (liquidación pendiente) · Café Andino |
+| Ayudantes | `helper@qpass.dev` · `diego.ayudante@qpass.dev` · `kevin.ayudante@qpass.dev` · `victor.ayudante@qpass.dev` | Cobro con QR en Barra Central, Food Truck, Café, Barra VIP |
+| Organizador | `organizer@qpass.dev` (Olivia) | Consulta de Andes Sound y Countdown |
+| Usuario | `user@qpass.dev` (Pablo) | Reserva esperando pago (para mostrar el pago con QR) |
+
+Público adicional: 96 cuentas `nombre.apellido@demo.qpass.dev`.
+
+## 3. Eventos del escenario
+
+| Evento | Estado | Para qué sirve |
+|---|---|---|
+| Neon Pulse Cochabamba 2026 | **En curso** (ayer, hoy, mañana) | Operación en vivo con **manillas físicas y QR virtuales**: puerta, asignación de manillas, recargas, ventas, stock (papas agotadas, Coca VIP baja) y cajas abiertas |
+| Oktober Fest Santa Cruz 2026 | **A la venta** (en 9 días) | Se compra con **manilla física**; 3 comprobantes por revisar, invitación a un amigo sin cuenta, invitaciones de personal; aún sin lote de QR (para mostrar cómo se genera) |
+| Countdown 2027 Cochabamba | **A la venta** (31 de diciembre) | Entrada con QR en el teléfono, 2 comprobantes por revisar, reserva esperando pago |
+| Electro Carnaval Oruro 2027 | **A la venta** (preventa) | Periodo de venta limitado |
+| Andes Sound Festival La Paz 2026 | Finalizado hace 5 días | Liquidaciones pagada / aprobada / pendiente, mesa de devoluciones post-evento |
+| Rock en el Valle Tarija 2026 | Finalizado hace 3 semanas | Todo cerrado: cajas aprobadas y negocios liquidados |
+| Noche de Stand-up La Paz | Finalizado hace 33 días | Evento de teatro, puntos vencidos |
+| Noche de Gala QPass 2026 | Finalizado hace 45 días | Cena show, puntos vencidos con historial |
+| Feria Sabores de Bolivia 2026 | Finalizado hace 2 meses | Dos días con **manillas físicas**, tres liquidaciones pagadas (una con ajuste), caja observada |
+| Bienvenida Univalle 2026 | Finalizado hace 12 semanas | Fiesta universitaria con QR, pagos rechazados y vencidos |
+| Jazz Festival Sucre 2026 | Cancelado | Estado visible, historial conservado |
+
+## 4. Guion para el video de entrega (máximo 5 minutos)
+
+La plantilla del docente pide entre **2 y 5 minutos**, sin cortes bruscos, en YouTube como **Público o No listado**, y que se vean tres cosas: el flujo por roles, la base de datos en vivo y la arquitectura en ejecución.
+
+**Antes de grabar:** `npm run demo`, luego `npm run demo:reset`, y en otra terminal `npm run prisma:studio`. Deja abiertas varias ventanas de incógnito con las cuentas ya iniciadas; así no se pierde tiempo en el inicio de sesión.
+
+| Tiempo | Qué mostrar | Cuenta |
+|---|---|---|
+| 0:00–0:30 | Portada 3D y cartelera de eventos. Decir qué problema resuelve. | sin sesión |
+| 0:30–1:15 | Comprar una entrada de Oktober Fest y subir el comprobante. Mostrar el QR en *Mis entradas*. | `asistente@qpass.dev` |
+| 1:15–1:45 | *Pagos de entradas*: aprobar ese comprobante. | `admin@qpass.dev` |
+| 1:45–2:15 | Asignar una manilla a Sebastián Torrez (código en `.local-db/demo-qr-fisicos.txt`). | `supervisor.wristbands@qpass.dev` |
+| 2:15–2:45 | Puerta: pegar el código, ver la foto, registrar la entrada y repetir para mostrar el rechazo. | `supervisor.access@qpass.dev` |
+| 2:45–3:30 | Recargar Bs 100 y cobrar una bebida: baja el saldo y baja el stock. | `recharger@qpass.dev`, `helper@qpass.dev` |
+| 3:30–4:00 | *Cierres de caja*, *Reportes* y *Auditoría*. | `admin@qpass.dev` |
+| 4:00–4:35 | **Base en vivo:** en Prisma Studio (http://localhost:5555), abrir `wallet_transactions` o `sales` y mostrar la operación recién hecha. | — |
+| 4:35–5:00 | **Arquitectura en ejecución:** la terminal con DB + API + web, y Swagger en http://localhost:3000/api/docs. | — |
+
+**Al terminar:** pegar la URL del video y su duración en el manual (`docs/Manual_Tecnico_QPass.docx`, los tres campos en amarillo: portada y sección 2.3), volver a exportar el PDF con el mismo nombre y pegar la URL en la tabla inicial del `README.md`.
+
+## 5. Guion largo, para una presentación en vivo (10–15 minutos)
+
+**Parte 1 · Lo que ve un cliente** (sin iniciar sesión)
+
+1. **Portada** (`/`): dejar correr el recorrido 3D con el botón ▶ (ciudad → entradas → puerta → recargas → tiendas → tu noche), luego bajar despacio: cifras, eventos, vitrina 3D, «Cómo funciona», laboratorio de manillas y «Tu noche, paso a paso».
+2. **Agenda** (`/eventos`): abrir **Oktober Fest** y mostrar jornadas, precios y que la entrada es una manilla física.
+
+**Parte 2 · Comprar** (Ana, `asistente@qpass.dev`)
+
+3. Oktober Fest → *Seleccionar entradas* → una para Ana y otra para un amigo → reservar → QR bancario → subir comprobante.
+4. *Mis entradas*: el QR virtual de Neon Pulse y las entradas con manilla física. *Mi billetera*: saldo y movimientos de varios eventos.
+
+**Parte 3 · Aprobar el pago** (`admin@qpass.dev`)
+
+5. *Pagos de entradas*: aprobar el comprobante recién subido (y mostrar un rechazo con motivo).
+6. *Panel*: cifras reales de tres meses de operación.
+
+**Parte 4 · El evento en curso: Neon Pulse**
+
+7. **Manillas** (Sofía, `supervisor.wristbands@qpass.dev`): buscar a **Sebastián Torrez** y asignarle un QR de `.local-db/demo-qr-fisicos.txt` (o escanear uno impreso del lote).
+8. **Puerta** (Samuel, `supervisor.access@qpass.dev`): escanear esa manilla → se ve la foto de Sebastián → *Entrada registrada*. Probar con la entrada de un día que no corresponde para ver el rechazo.
+9. **Recargas** (René, `recharger@qpass.dev`): recargar Bs 100 a Sebastián con su manilla.
+10. **Tienda** (Helena, `helper@qpass.dev`): cobrarle una bebida en Barra Central; el stock baja solo.
+11. **Devoluciones** (Rita, `refunds@qpass.dev`): devolverle el saldo restante al salir.
+
+**Parte 5 · Cierre de la noche** (`admin@qpass.dev`)
+
+12. *Cierres de caja*: la caja de Juan con Bs −20 por revisar.
+13. *Liquidaciones*: Café Andino aprobada (por entregar) y Urban Burger pendiente del Andes Sound; historial de liquidaciones pagadas de meses anteriores.
+14. *Reportes* y *Auditoría*: quién hizo qué, cuándo y por qué.
+
+## 6. Mantenimiento
+
+| Comando | Qué hace |
+|---|---|
+| `npm run demo:reset` | Vacía la base local y recrea el escenario (solo bases locales salvo `DEMO_SEED=true`) |
+| `npm run demo:assets` | Sube a Cloudinary las imágenes demo que falten (ya están subidas; manifiesto en `prisma/demo-assets.json`) |
+| `npm run media:clean` | Muestra qué archivos de Cloudinary no usa la base; con `-- --apply` los borra y guarda la lista en `backups-local/` |
+| `npm run db:backup` | Respaldo lógico de la base en `backups-local/respaldo.sql` |
+
+Imágenes: fotografías de [Unsplash](https://unsplash.com/license) (uso libre), retratos de prueba de randomuser.me, y logos, QR de cobro y comprobantes generados para la demo con un banco ficticio («Mi Banco Demo», sin validez bancaria).

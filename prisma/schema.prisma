@@ -14,6 +14,7 @@ model access_credentials {
   type                                                                                     String                   @db.VarChar(10)
   public_code                                                                              String                   @db.VarChar(50)
   token_hash                                                                               String                   @unique @db.VarChar(255)
+  token_ciphertext                                                                         String?                  @db.Text
   batch_id                                                                                 BigInt?
   ticket_id                                                                                BigInt?
   status                                                                                   String                   @default("DISPONIBLE") @db.VarChar(20)
@@ -40,7 +41,9 @@ model access_logs {
   action                                 String              @db.VarChar(10)
   result                                 String              @db.VarChar(15)
   reason                                 String?             @db.VarChar(255)
+  event_day_id                           BigInt?
   created_at                             DateTime            @default(now()) @db.Timestamptz(6)
+  event_days                             event_days?         @relation(fields: [event_day_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   access_credentials                     access_credentials? @relation(fields: [credential_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   events                                 events              @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users_access_logs_supervisor_idTousers users               @relation("access_logs_supervisor_idTousers", fields: [supervisor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -48,6 +51,7 @@ model access_logs {
 
   @@index([event_id, created_at], map: "idx_access_logs_event_created")
   @@index([user_id, created_at], map: "idx_access_logs_user")
+  @@index([event_day_id, created_at], map: "idx_access_logs_day_created")
 }
 
 model audit_logs {
@@ -91,6 +95,8 @@ model businesses {
   event_businesses     event_businesses[]
   products             products[]
   stores               stores[]
+  invitations          invitations[]
+  business_settlements business_settlements[]
 }
 
 model credential_assignments {
@@ -121,13 +127,31 @@ model event_assignments {
   status     String       @default("ACTIVA") @db.VarChar(20)
   start_date DateTime     @default(now()) @db.Timestamptz(6)
   end_date   DateTime?    @db.Timestamptz(6)
+  /// Autoriza a un operador de devoluciones a entregar liquidaciones a negocios.
+  can_pay_settlements Boolean @default(false)
+  /// Ventana operativa personalizada. NULL en ambas = horario automático según el rol y las jornadas cubiertas.
+  active_from DateTime?   @db.Timestamptz(6)
+  active_until DateTime?  @db.Timestamptz(6)
   created_at DateTime     @default(now()) @db.Timestamptz(6)
   audit_logs audit_logs[]
+  event_assignment_days event_assignment_days[]
   events     events       @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users      users        @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([event_id, role], map: "idx_event_assignments_event")
   @@index([user_id], map: "idx_event_assignments_user")
+  @@index([user_id, status], map: "idx_event_assignments_user_status")
+}
+
+/// Jornadas que cubre una asignación operativa. Sin filas = cubre todo el evento.
+model event_assignment_days {
+  assignment_id     BigInt
+  event_day_id      BigInt
+  event_assignments event_assignments @relation(fields: [assignment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  event_days        event_days        @relation(fields: [event_day_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([assignment_id, event_day_id])
+  @@index([event_day_id], map: "idx_event_assignment_days_day")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -156,6 +180,7 @@ model event_stores {
   id       BigInt @id @default(autoincrement())
   event_id BigInt
   store_id BigInt
+  is_active Boolean @default(true)
   events   events @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   stores   stores @relation(fields: [store_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
@@ -173,10 +198,21 @@ model events {
   start_at                                          DateTime               @db.Timestamptz(6)
   end_at                                            DateTime               @db.Timestamptz(6)
   location                                          String?                @db.VarChar(255)
+  venue_name                                        String?                @db.VarChar(255)
+  address                                           String?                @db.VarChar(500)
+  latitude                                          Decimal?               @db.Decimal(10, 7)
+  longitude                                         Decimal?               @db.Decimal(10, 7)
   max_capacity                                      Int
   access_mode                                       String                 @db.VarChar(20)
   wristband_cutoff_at                               DateTime?              @db.Timestamptz(6)
+  primary_color                                     String?                @db.VarChar(7)
+  accent_color                                      String?                @db.VarChar(7)
+  bank_qr_asset_id                                  BigInt?
+  bank_instructions                                 String?
   status                                            String                 @default("PROGRAMADO") @db.VarChar(20)
+  /// Fecha de vencimiento de los puntos de las billeteras del evento (por defecto, fin + 30 días).
+  points_expire_at                                  DateTime?              @db.Timestamptz(6)
+  points_expiration_processed_at                    DateTime?              @db.Timestamptz(6)
   created_at                                        DateTime               @default(now()) @db.Timestamptz(6)
   updated_at                                        DateTime               @default(now()) @db.Timestamptz(6)
   access_credentials                                access_credentials[]
@@ -188,6 +224,7 @@ model events {
   event_stores                                      event_stores[]
   media_assets_events_banner_asset_idTomedia_assets media_assets?          @relation("events_banner_asset_idTomedia_assets", fields: [banner_asset_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   media_assets_events_logo_asset_idTomedia_assets   media_assets?          @relation("events_logo_asset_idTomedia_assets", fields: [logo_asset_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  media_assets_events_bank_qr_asset_idTomedia_assets media_assets?         @relation("events_bank_qr_asset_idTomedia_assets", fields: [bank_qr_asset_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   organizations                                     organizations          @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   helper_assignments                                helper_assignments[]
   notifications                                     notifications[]
@@ -199,6 +236,14 @@ model events {
   tickets                                           tickets[]
   wallet_lots                                       wallet_lots[]
   wallet_transactions                               wallet_transactions[]
+  support_tickets                                   support_tickets[]
+  event_days                                        event_days[]
+  event_day_attendance                              event_day_attendance[]
+  event_wallets                                     event_wallets[]
+  invitations                                       invitations[]
+  store_inventory                                   store_inventory[]
+  cash_sessions                                     cash_sessions[]
+  business_settlements                              business_settlements[]
 
   @@index([organization_id], map: "idx_events_organization")
   @@index([status], map: "idx_events_status")
@@ -220,14 +265,32 @@ model helper_assignments {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model invitations {
-  id         BigInt   @id @default(autoincrement())
-  ticket_id  BigInt
-  email      String   @db.VarChar(255)
-  token      String   @unique @db.VarChar(255)
-  status     String   @default("PENDIENTE") @db.VarChar(20)
-  expires_at DateTime @db.Timestamptz(6)
-  created_at DateTime @default(now()) @db.Timestamptz(6)
-  tickets    tickets  @relation(fields: [ticket_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id               BigInt      @id @default(autoincrement())
+  ticket_id        BigInt?
+  /// TICKET (entrada de tercero), STAFF (personal QPass) o HELPER (ayudante de negocio).
+  kind             String      @default("TICKET") @db.VarChar(20)
+  email            String      @db.VarChar(255)
+  /// Hash SHA-256 del token enviado por correo; el token en claro nunca se guarda.
+  token            String      @unique @db.VarChar(255)
+  status           String      @default("PENDIENTE") @db.VarChar(20)
+  first_name       String?     @db.VarChar(100)
+  last_name        String?     @db.VarChar(100)
+  role             String?     @db.VarChar(30)
+  scope            String?     @db.VarChar(30)
+  event_id         BigInt?
+  business_id      BigInt?
+  store_id         BigInt?
+  invited_by       BigInt?
+  accepted_user_id BigInt?
+  accepted_at      DateTime?   @db.Timestamptz(6)
+  expires_at       DateTime    @db.Timestamptz(6)
+  created_at       DateTime    @default(now()) @db.Timestamptz(6)
+  tickets          tickets?    @relation(fields: [ticket_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  events           events?     @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  businesses       businesses? @relation(fields: [business_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  stores           stores?     @relation(fields: [store_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  inviter          users?      @relation("invitations_invited_by", fields: [invited_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accepted_user    users?      @relation("invitations_accepted_user", fields: [accepted_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -247,10 +310,13 @@ model media_assets {
   created_at                                       DateTime           @default(now()) @db.Timestamptz(6)
   events_events_banner_asset_idTomedia_assets      events[]           @relation("events_banner_asset_idTomedia_assets")
   events_events_logo_asset_idTomedia_assets        events[]           @relation("events_logo_asset_idTomedia_assets")
+  events_events_bank_qr_asset_idTomedia_assets      events[]           @relation("events_bank_qr_asset_idTomedia_assets")
   users_media_assets_uploaded_byTousers            users?             @relation("media_assets_uploaded_byTousers", fields: [uploaded_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_media_uploaded_by")
   payment_receipts                                 payment_receipts[]
   qr_batches                                       qr_batches[]
   users_users_profile_photo_asset_idTomedia_assets users[]            @relation("users_profile_photo_asset_idTomedia_assets")
+  photo_changes_previous                           profile_photo_changes[] @relation("photo_change_previous")
+  photo_changes_new                                profile_photo_changes[] @relation("photo_change_new")
 }
 
 model notifications {
@@ -274,6 +340,7 @@ model orders {
   status                 String             @default("ESPERANDO_PAGO") @db.VarChar(30)
   reserved_quantity      Int                @default(0)
   reservation_expires_at DateTime?          @db.Timestamptz(6)
+  total_amount           Decimal            @default(0) @db.Decimal(12, 2)
   created_at             DateTime           @default(now()) @db.Timestamptz(6)
   updated_at             DateTime           @default(now()) @db.Timestamptz(6)
   users                  users              @relation(fields: [buyer_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -328,10 +395,13 @@ model products {
   name           String           @db.VarChar(255)
   base_price     Decimal          @db.Decimal(12, 2)
   description    String?
+  is_active      Boolean          @default(true)
   created_at     DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime         @default(now()) @db.Timestamptz(6)
   businesses     businesses       @relation(fields: [business_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   sale_items     sale_items[]
   store_products store_products[]
+  store_inventory store_inventory[]
 }
 
 model qr_batches {
@@ -388,6 +458,7 @@ model sales {
   status                           String               @default("CONFIRMADA") @db.VarChar(20)
   created_at                       DateTime             @default(now()) @db.Timestamptz(6)
   sale_items                       sale_items[]
+  inventory_movements              inventory_movements[]
   users_sales_buyer_user_idTousers users                @relation("sales_buyer_user_idTousers", fields: [buyer_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   access_credentials               access_credentials?  @relation(fields: [credential_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   events                           events               @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -420,6 +491,8 @@ model stores {
   helper_assignments helper_assignments[]
   sales              sales[]
   store_products     store_products[]
+  store_inventory    store_inventory[]
+  invitations        invitations[]
   businesses         businesses           @relation(fields: [business_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
@@ -431,9 +504,13 @@ model ticket_types {
   description String?
   price       Decimal   @db.Decimal(12, 2)
   is_active   Boolean   @default(true)
+  quota       Int?
+  sale_start_at DateTime? @db.Timestamptz(6)
+  sale_end_at   DateTime? @db.Timestamptz(6)
   created_at  DateTime  @default(now()) @db.Timestamptz(6)
   events      events    @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   tickets     tickets[]
+  ticket_type_days ticket_type_days[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -444,6 +521,8 @@ model tickets {
   event_id               BigInt
   beneficiary_user_id    BigInt?
   beneficiary_email      String                   @db.VarChar(255)
+  beneficiary_name       String?                  @db.VarChar(200)
+  unit_price_snapshot    Decimal?                @db.Decimal(12, 2)
   status                 String                   @default("PENDIENTE") @db.VarChar(20)
   access_mode            String?                  @db.VarChar(20)
   created_at             DateTime                 @default(now()) @db.Timestamptz(6)
@@ -484,6 +563,9 @@ model users {
   status                                                           String                   @default("PENDING_INVITE") @db.VarChar(20)
   terms_accepted_at                                                DateTime?                @db.Timestamptz(6)
   email_verified_at                                                DateTime?                @db.Timestamptz(6)
+  /// Ventana de cambio excepcional de foto autorizada por administración (caso de soporte).
+  photo_change_allowed_until                                       DateTime?                @db.Timestamptz(6)
+  photo_change_ticket_id                                           BigInt?
   last_login_at                                                    DateTime?                @db.Timestamptz(6)
   created_at                                                       DateTime                 @default(now()) @db.Timestamptz(6)
   updated_at                                                       DateTime                 @default(now()) @db.Timestamptz(6)
@@ -513,6 +595,48 @@ model users {
   wallet_transactions_wallet_transactions_user_idTousers           wallet_transactions[]    @relation("wallet_transactions_user_idTousers")
   withdrawal_requests                                              withdrawal_requests[]
   password_reset_tokens                                            password_reset_tokens[]
+  support_tickets                                                  support_tickets[] @relation("support_requester")
+  support_tickets_resolved                                         support_tickets[] @relation("support_resolver")
+  photo_change_ticket                                              support_tickets?  @relation("users_photo_change_ticket", fields: [photo_change_ticket_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  event_wallets                                                    event_wallets[]
+  event_day_attendance                                             event_day_attendance[]
+  invitations_sent                                                 invitations[]     @relation("invitations_invited_by")
+  invitations_accepted                                             invitations[]     @relation("invitations_accepted_user")
+  photo_changes                                                    profile_photo_changes[] @relation("photo_change_user")
+  photo_changes_made                                               profile_photo_changes[] @relation("photo_change_actor")
+  inventory_movements                                              inventory_movements[]
+  cash_sessions                                                    cash_sessions[]   @relation("cash_session_operator")
+  cash_sessions_reviewed                                           cash_sessions[]   @relation("cash_session_reviewer")
+  settlements_requested                                            business_settlements[] @relation("settlement_requester")
+  settlements_reviewed                                             business_settlements[] @relation("settlement_reviewer")
+  settlements_paid                                                 business_settlements[] @relation("settlement_payer")
+  settlements_received                                             business_settlements[] @relation("settlement_recipient")
+  settlements_adjusted                                             business_settlements[] @relation("settlement_adjuster")
+}
+
+model support_tickets {
+  id BigInt @id @default(autoincrement())
+  code String @unique @db.VarChar(20)
+  user_id BigInt
+  event_id BigInt?
+  category String @db.VarChar(30)
+  subject String @db.VarChar(200)
+  description String @db.Text
+  status String @default("OPEN") @db.VarChar(20)
+  admin_note String? @db.Text
+  resolved_by BigInt?
+  resolved_at DateTime? @db.Timestamptz(6)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+  users users @relation("support_requester", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  resolver users? @relation("support_resolver", fields: [resolved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  events events? @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  photo_change_users users[] @relation("users_photo_change_ticket")
+  photo_changes profile_photo_changes[]
+  wallet_transactions wallet_transactions[]
+
+  @@index([user_id, created_at], map: "idx_support_user_created")
+  @@index([status, created_at], map: "idx_support_status_created")
 }
 
 model password_reset_tokens {
@@ -534,7 +658,9 @@ model wallet_lots {
   original_amount         Decimal                   @db.Decimal(12, 2)
   remaining_amount        Decimal                   @db.Decimal(12, 2)
   expires_at              DateTime?                 @db.Timestamptz(6)
+  wallet_id               BigInt?
   created_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  event_wallets           event_wallets?            @relation(fields: [wallet_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   transaction_allocations transaction_allocations[]
   events                  events?                   @relation(fields: [origin_event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users                   users                     @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -551,9 +677,17 @@ model wallet_transactions {
   amount                                       Decimal                   @db.Decimal(12, 2)
   operator_id                                  BigInt?
   related_transaction_id                       BigInt?
+  operation_key                                String?                   @unique @db.VarChar(64)
   reason                                       String?                   @db.VarChar(255)
   status                                       String                    @default("CONFIRMADA") @db.VarChar(20)
+  /// Billetera de evento a la que pertenece el movimiento; NULL solo en movimientos heredados sin evento.
+  wallet_id                                    BigInt?
+  support_ticket_id                            BigInt?
+  cash_session_id                              BigInt?
   created_at                                   DateTime                  @default(now()) @db.Timestamptz(6)
+  event_wallets                                event_wallets?            @relation(fields: [wallet_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  support_tickets                              support_tickets?          @relation(fields: [support_ticket_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cash_sessions                                cash_sessions?            @relation(fields: [cash_session_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   refunds                                      refunds[]
   sales                                        sales[]
   transaction_allocations                      transaction_allocations[]
@@ -565,6 +699,8 @@ model wallet_transactions {
 
   @@index([event_id], map: "idx_wallet_tx_event")
   @@index([user_id, created_at], map: "idx_wallet_tx_user_created")
+  @@index([wallet_id, id], map: "idx_wallet_tx_wallet")
+  @@index([cash_session_id], map: "idx_wallet_tx_cash_session")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -577,4 +713,203 @@ model withdrawal_requests {
   created_at   DateTime  @default(now()) @db.Timestamptz(6)
   processed_at DateTime? @db.Timestamptz(6)
   users        users     @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// Jornada de un evento. Los eventos previos al Sprint 3 recibieron una jornada única con su mismo horario.
+model event_days {
+  id                   BigInt                 @id @default(autoincrement())
+  event_id             BigInt
+  day_date             DateTime               @db.Date
+  name                 String?                @db.VarChar(120)
+  start_at             DateTime               @db.Timestamptz(6)
+  end_at               DateTime               @db.Timestamptz(6)
+  /// Aforo específico del día; NULL usa el aforo general del evento.
+  capacity             Int?
+  status               String                 @default("ACTIVO") @db.VarChar(20)
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  events               events                 @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ticket_type_days     ticket_type_days[]
+  event_day_attendance event_day_attendance[]
+  access_logs          access_logs[]
+  event_assignment_days event_assignment_days[]
+
+  @@unique([event_id, day_date], map: "uq_event_days_date")
+  @@index([event_id, start_at], map: "idx_event_days_event_start")
+}
+
+model ticket_type_days {
+  ticket_type_id BigInt
+  event_day_id   BigInt
+  ticket_types   ticket_types @relation(fields: [ticket_type_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  event_days     event_days   @relation(fields: [event_day_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([ticket_type_id, event_day_id])
+  @@index([event_day_id], map: "idx_ticket_type_days_day")
+}
+
+/// Presencia DENTRO/FUERA por jornada: entrar el día 1 no implica estar dentro el día 2.
+model event_day_attendance {
+  event_day_id    BigInt
+  user_id         BigInt
+  event_id        BigInt
+  presence_status String     @default("FUERA") @db.VarChar(10)
+  updated_at      DateTime   @default(now()) @db.Timestamptz(6)
+  event_days      event_days @relation(fields: [event_day_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users           users      @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  events          events     @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([event_day_id, user_id])
+  @@index([event_id, presence_status], map: "idx_event_day_attendance_event")
+}
+
+/// Billetera de un usuario dentro de un evento. El saldo es la suma de su ledger; los puntos nunca cruzan eventos.
+model event_wallets {
+  id                    BigInt                @id @default(autoincrement())
+  user_id               BigInt
+  event_id              BigInt
+  status                String                @default("ACTIVA") @db.VarChar(20)
+  expired_at            DateTime?             @db.Timestamptz(6)
+  expiry_notice_sent_at DateTime?             @db.Timestamptz(6)
+  created_at            DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime              @default(now()) @db.Timestamptz(6)
+  users                 users                 @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  events                events                @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  wallet_transactions   wallet_transactions[]
+  wallet_lots           wallet_lots[]
+
+  @@unique([user_id, event_id], map: "uq_event_wallet_user_event")
+  @@index([event_id, status], map: "idx_event_wallets_event")
+}
+
+model profile_photo_changes {
+  id                BigInt           @id @default(autoincrement())
+  user_id           BigInt
+  previous_asset_id BigInt?
+  new_asset_id      BigInt
+  actor_user_id     BigInt
+  /// FREE (cambio libre), AUTHORIZED (excepción aprobada por soporte) o INITIAL (primera foto).
+  mode              String           @db.VarChar(20)
+  reason            String?          @db.VarChar(255)
+  support_ticket_id BigInt?
+  created_at        DateTime         @default(now()) @db.Timestamptz(6)
+  users             users            @relation("photo_change_user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  actor             users            @relation("photo_change_actor", fields: [actor_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  previous_asset    media_assets?    @relation("photo_change_previous", fields: [previous_asset_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  new_asset         media_assets     @relation("photo_change_new", fields: [new_asset_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  support_tickets   support_tickets? @relation(fields: [support_ticket_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([user_id, created_at], map: "idx_profile_photo_changes_user")
+}
+
+/// Stock de un producto en una tienda durante un evento.
+model store_inventory {
+  id                  BigInt                @id @default(autoincrement())
+  event_id            BigInt
+  store_id            BigInt
+  product_id          BigInt
+  stock_quantity      Int                   @default(0)
+  low_stock_threshold Int                   @default(10)
+  is_active           Boolean               @default(true)
+  created_at          DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime              @default(now()) @db.Timestamptz(6)
+  events              events                @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  stores              stores                @relation(fields: [store_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  products            products              @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  inventory_movements inventory_movements[]
+
+  @@unique([event_id, store_id, product_id], map: "uq_store_inventory")
+}
+
+model inventory_movements {
+  id              BigInt          @id @default(autoincrement())
+  inventory_id    BigInt
+  type            String          @db.VarChar(20)
+  quantity_delta  Int
+  quantity_after  Int
+  actor_user_id   BigInt
+  sale_id         BigInt?
+  reason          String?         @db.VarChar(255)
+  created_at      DateTime        @default(now()) @db.Timestamptz(6)
+  store_inventory store_inventory @relation(fields: [inventory_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users           users           @relation(fields: [actor_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sales           sales?          @relation(fields: [sale_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([inventory_id, id], map: "idx_inventory_movements_inventory")
+}
+
+/// Turno de caja de un recargador u operador de devoluciones en un evento.
+model cash_sessions {
+  id                   BigInt                 @id @default(autoincrement())
+  event_id             BigInt
+  operator_user_id     BigInt
+  role                 String                 @db.VarChar(30)
+  status               String                 @default("OPEN") @db.VarChar(20)
+  opened_at            DateTime               @default(now()) @db.Timestamptz(6)
+  closed_at            DateTime?              @db.Timestamptz(6)
+  /// Efectivo con el que empieza el turno (cambio o fondo para devoluciones). Esperado = fondo + recibido − entregado.
+  opening_float        Decimal                @default(0) @db.Decimal(12, 2)
+  expected_amount      Decimal?               @db.Decimal(12, 2)
+  declared_amount      Decimal?               @db.Decimal(12, 2)
+  difference           Decimal?               @db.Decimal(12, 2)
+  notes                String?
+  reviewed_by          BigInt?
+  reviewed_at          DateTime?              @db.Timestamptz(6)
+  review_notes         String?
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  events               events                 @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  operator             users                  @relation("cash_session_operator", fields: [operator_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reviewer             users?                 @relation("cash_session_reviewer", fields: [reviewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  wallet_transactions  wallet_transactions[]
+  business_settlements business_settlements[]
+
+  @@index([event_id, status], map: "idx_cash_sessions_event_status")
+}
+
+/// Liquidación de ventas de un negocio. Se calcula con las ventas registradas, nunca con saldos de usuarios.
+model business_settlements {
+  id                      BigInt         @id @default(autoincrement())
+  code                    String         @unique @db.VarChar(20)
+  event_id                BigInt
+  business_id             BigInt
+  status                  String         @default("PENDING") @db.VarChar(20)
+  /// Ventas incluidas: created_at en (period_start, period_end]. Periodos consecutivos nunca se solapan.
+  period_start            DateTime?      @db.Timestamptz(6)
+  period_end              DateTime       @db.Timestamptz(6)
+  sales_count             Int            @default(0)
+  gross_points            Decimal        @default(0) @db.Decimal(12, 2)
+  points_per_bob          Decimal        @default(1) @db.Decimal(12, 4)
+  gross_amount            Decimal        @default(0) @db.Decimal(12, 2)
+  adjustments_amount      Decimal        @default(0) @db.Decimal(12, 2)
+  adjustments_reason      String?
+  adjusted_by             BigInt?
+  adjusted_at             DateTime?      @db.Timestamptz(6)
+  commission_rate         Decimal        @default(0) @db.Decimal(6, 4)
+  commission_amount       Decimal        @default(0) @db.Decimal(12, 2)
+  net_payable             Decimal        @default(0) @db.Decimal(12, 2)
+  requested_by            BigInt
+  requested_at            DateTime       @default(now()) @db.Timestamptz(6)
+  reviewed_by             BigInt?
+  reviewed_at             DateTime?      @db.Timestamptz(6)
+  review_reason           String?
+  paid_by                 BigInt?
+  paid_at                 DateTime?      @db.Timestamptz(6)
+  recipient_user_id       BigInt?
+  recipient_name_snapshot String?        @db.VarChar(200)
+  recipient_ci_snapshot   String?        @db.VarChar(30)
+  cash_session_id         BigInt?
+  notes                   String?
+  created_at              DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime       @default(now()) @db.Timestamptz(6)
+  events                  events         @relation(fields: [event_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  businesses              businesses     @relation(fields: [business_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  requester               users          @relation("settlement_requester", fields: [requested_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reviewer                users?         @relation("settlement_reviewer", fields: [reviewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payer                   users?         @relation("settlement_payer", fields: [paid_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  recipient               users?         @relation("settlement_recipient", fields: [recipient_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  adjuster                users?         @relation("settlement_adjuster", fields: [adjusted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cash_sessions           cash_sessions? @relation(fields: [cash_session_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([event_id, status], map: "idx_settlements_event_status")
 }

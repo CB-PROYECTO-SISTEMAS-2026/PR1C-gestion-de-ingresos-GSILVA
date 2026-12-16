@@ -1,0 +1,22 @@
+# Dependencias y builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secretos: nunca subir credenciales
+.env
+.env.*
+!.env.example
+
+# Generado por el plugin de Vite a partir de @mediapipe/tasks-vision
+apps/web/public/face/wasm/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+
+# Base PostgreSQL local (npm run db:local)
+.local-db/
+backups-local/

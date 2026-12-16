@@ -1,31 +1,55 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as nodemailer from 'nodemailer';
+import { createEmailProvider, type EmailProvider } from './mail-provider';
+import { templates } from './mail-templates';
 
+export const STAFF_ROLE_LABEL: Record<string, string> = {
+  BUSINESS_USER: 'Representante de negocio', RECARGADOR: 'Recargador', SUPERVISOR_ACCESOS: 'Supervisor de accesos', SUPERVISOR_MANILLAS: 'Supervisor de manillas', REFUND_OPERATOR: 'Operador de devoluciones', HELPER: 'Ayudante',
+};
+
+/**
+ * Fachada de correo transaccional. El proveedor (Mailpit, Brevo SMTP, Resend…) se elige por entorno
+ * en `createEmailProvider`; los servicios de negocio solo llaman a estos métodos.
+ */
 @Injectable()
 export class MailService {
-  private readonly transporter;
+  private readonly logger = new Logger(MailService.name);
+  private readonly provider: EmailProvider;
   constructor(private readonly config: ConfigService) {
-    this.transporter = nodemailer.createTransport({
-      host: config.get('SMTP_HOST', 'localhost'), port: Number(config.get('SMTP_PORT', 1025)), secure: false,
-    });
+    this.provider = createEmailProvider(key => config.get<string>(key));
   }
-  async sendPasswordReset(email: string, token: string) {
-    const url = `${this.config.get('APP_URL', 'http://localhost:5173')}/reset-password?token=${encodeURIComponent(token)}`;
-    await this.transporter.sendMail({
-      from: this.config.get('MAIL_FROM', 'UMA <no-reply@uma.local>'), to: email,
-      subject: 'Restablece tu contraseña · Gestión de Ingresos',
-      text: `Recibimos una solicitud para restablecer tu contraseña. Abre este enlace (válido 30 minutos): ${url}`,
-      html: `<div style="font-family:Arial;background:#070A12;color:#F7F8FC;padding:32px;border-radius:18px"><h1>Restablece tu contraseña</h1><p>El enlace es válido por 30 minutos.</p><a style="display:inline-block;background:#7C5CFC;color:white;padding:12px 18px;border-radius:10px;text-decoration:none" href="${url}">Crear nueva contraseña</a><p>Si no fuiste tú, ignora este correo.</p></div>`,
-    });
+
+  private appUrl(path: string) { return `${(this.config.get('APP_URL') || 'http://localhost:5173').replace(/\/$/, '')}${path}`; }
+  private async send(to: string, message: { subject: string; html: string; text: string }) {
+    await this.provider.send({ ...message, to, from: this.config.get('MAIL_FROM', 'QPass <no-reply@qpass.local>'), replyTo: this.config.get('MAIL_REPLY_TO') || undefined });
   }
-  async sendTicketInvitation(email: string, name: string, eventName: string, token: string) {
-    const url = `${this.config.get('APP_URL', 'http://localhost:5173')}/register?invite=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
-    const loginUrl = `${this.config.get('APP_URL', 'http://localhost:5173')}/login?invite=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
-    await this.transporter.sendMail({
-      from: this.config.get('MAIL_FROM', 'UMA <no-reply@uma.local>'), to: email,
-      subject: `Te invitaron a ${eventName} · UMA`,
-      text: `Hola ${name}. Tienes una entrada asignada para ${eventName}. Si aún no tienes cuenta, completa tu registro con CI, teléfono, contraseña y foto en ${url}. Si ya tienes cuenta, inicia sesión en ${loginUrl} para reclamar la invitación. La entrada será válida solo si se aprueba el pago. Este enlace vence en 30 días.`,
-    });
+  /** Envío que no debe interrumpir la operación principal: el fallo queda en el log sin datos sensibles. */
+  async sendSafely(label: string, work: () => Promise<void>) {
+    try { await work(); return true; }
+    catch (error) { this.logger.warn(`No se pudo enviar el correo "${label}" por ${this.provider.name}: ${error instanceof Error ? error.message : 'error desconocido'}`); return false; }
+  }
+
+  status() { return { provider: this.provider.name, external: this.provider.external, from: this.config.get('MAIL_FROM', 'QPass <no-reply@qpass.local>') }; }
+
+  sendPasswordReset(email: string, token: string) {
+    return this.send(email, templates.passwordReset(this.appUrl(`/reset-password?token=${encodeURIComponent(token)}`)));
+  }
+  sendTicketInvitation(email: string, name: string, eventName: string, token: string, extra: { buyerName?: string; confirmed?: boolean; startsAt?: Date; color?: string | null } = {}) {
+    return this.send(email, templates.ticketInvitation({ name, eventName, url: this.appUrl(`/invitacion?token=${encodeURIComponent(token)}`), confirmed: !!extra.confirmed, buyerName: extra.buyerName, startsAt: extra.startsAt, color: extra.color }));
+  }
+  sendTicketConfirmed(email: string, input: { name: string; eventName: string; ticketType: string; startsAt: Date; color?: string | null }) {
+    return this.send(email, templates.ticketConfirmed({ ...input, url: this.appUrl('/mis-entradas') }));
+  }
+  sendStaffInvitation(email: string, input: { name: string; roleKey: string; eventName: string; token: string }) {
+    return this.send(email, templates.staffInvitation({ name: input.name, roleLabel: STAFF_ROLE_LABEL[input.roleKey] || input.roleKey, eventName: input.eventName, url: this.appUrl(`/invitacion?token=${encodeURIComponent(input.token)}`) }));
+  }
+  sendHelperInvitation(email: string, input: { name: string; businessName: string; storeName: string; eventName: string; token: string }) {
+    return this.send(email, templates.helperInvitation({ ...input, url: this.appUrl(`/invitacion?token=${encodeURIComponent(input.token)}`) }));
+  }
+  sendPointsExpiring(email: string, input: { name: string; eventName: string; balance: string; expiresAt: Date; color?: string | null }) {
+    return this.send(email, templates.pointsExpiring({ ...input, url: this.appUrl('/mi-billetera') }));
+  }
+  sendSupportUpdate(email: string, input: { name: string; code: string; subject: string; status: string; note?: string | null }) {
+    return this.send(email, templates.supportUpdate({ ...input, url: this.appUrl('/support') }));
   }
 }
