@@ -2,6 +2,8 @@
 
 El `Dockerfile` de la raíz construye **una sola imagen** con la API y la web juntas: un solo dominio, HTTPS del proveedor y la cookie de sesión siempre propia. Al arrancar aplica las migraciones y, si la base está vacía y `DEMO_SEED=true`, carga la demostración.
 
+**Publicación actual:** https://qpass-vorx.onrender.com (Render, plan gratuito). Se publica desde una copia privada del repositorio, `sebastianCondori13/qpass`, porque el de la organización necesita la autorización de su administrador. Cada cambio en la rama `main` de esa copia se publica solo.
+
 ## Opción A · Render (gratuita, sin tarjeta para empezar)
 
 `render.yaml` ya describe la base PostgreSQL y el servicio web.
@@ -33,6 +35,7 @@ Delante va un proxy con HTTPS (Caddy o Nginx con Let's Encrypt) hacia `127.0.0.1
 | `AUTH_SECRET` | Cadena aleatoria de 32+ caracteres. Si cambia, se cierran las sesiones y los QR cifrados dejan de poder mostrarse |
 | `APP_URL`, `CLIENT_URL` | Dirección pública (`https://…`). En Render se toman solas |
 | `PORT` | Puerto interno. Render lo define; por defecto 3000 |
+| `TRUST_PROXY` | Saltos de proxy hasta el visitante, para contar por persona los intentos de inicio de sesión: `3` en Render, `1` con un solo proxy propio |
 | `CLOUDINARY_*` | Claves para subir imágenes (opcional) |
 | `MAIL_PROVIDER`, `SMTP_*` | Correo real: ver [EMAIL-SETUP.md](EMAIL-SETUP.md). Sin SMTP configurado, los correos no se envían |
 | `DEMO_SEED` | `true` carga la demostración si la base está vacía. **No usar con datos reales** |

@@ -11,6 +11,7 @@ Plataforma web para gestionar eventos de principio a fin: venta de entradas con 
 | **Manual técnico** | [PDF](docs/Manual_Tecnico_QPass.pdf) · [Word](docs/Manual_Tecnico_QPass.docx) |
 | **Diagrama entidad-relación** | [Completo y por módulos](docs/diagramas/README.md) (45 tablas) |
 | **Guía para probar, presentar y grabar** | [`docs/DEMO-PRESENTACION.md`](docs/DEMO-PRESENTACION.md) |
+| **Sistema en línea** | https://qpass-vorx.onrender.com (plan gratuito: si estaba dormido, la primera carga tarda cerca de un minuto) |
 | **Video demostrativo** | PENDIENTE: pegar aquí la URL del video de YouTube |
 
 | Integrante | Rol | Git / rama |
@@ -265,7 +266,7 @@ Resultado de la versión entregada (15/12/2026), en una instalación hecha desde
 
 El `Dockerfile` de la raíz construye una sola imagen con la API y la web. Al arrancar aplica las migraciones; detrás va el HTTPS del proveedor.
 
-- **Render:** *New → Blueprint*, elegir este repositorio y aplicar. `render.yaml` crea la base y el servicio.
+- **Render (en uso):** https://qpass-vorx.onrender.com. Para repetirlo: *New → Blueprint*, elegir el repositorio y aplicar. `render.yaml` crea la base y el servicio.
 - **Servidor propio:** `docker build -t qpass .` y ejecutarla con sus variables detrás de un proxy HTTPS.
 - **Correo:** `MAIL_PROVIDER=smtp` con Brevo u otro SMTP (ver `docs/EMAIL-SETUP.md`). `log` está prohibido en producción.
 

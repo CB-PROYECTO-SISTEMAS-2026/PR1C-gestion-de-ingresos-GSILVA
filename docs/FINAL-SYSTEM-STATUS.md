@@ -65,7 +65,7 @@ Se aplican con `npm run db:migrate` sobre una base vacía o existente.
 | Tema | Estado |
 |---|---|
 | Envío real de correo (Brevo/Resend) | IMPLEMENTADO / PENDIENTE VERIFICACIÓN EXTERNA (faltan credenciales) |
-| Publicación en internet | PREPARADA (`Dockerfile`, `render.yaml` y [DESPLIEGUE.md](DESPLIEGUE.md)); falta una cuenta de hosting |
+| Publicación en internet | ACTIVA en https://qpass-vorx.onrender.com (Render, plan gratuito; ver [DESPLIEGUE.md](DESPLIEGUE.md)) |
 | Detección de rostro en cámaras reales y QR de 2 cm impresos | Implementado; requiere prueba física |
 | Comisión QPass | 0 % hasta que QPass defina la política (`SETTLEMENT_COMMISSION_RATE`) |
 
