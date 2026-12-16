@@ -16,10 +16,10 @@ Plataforma web para gestionar eventos de principio a fin: venta de entradas con 
 
 | Integrante | Rol | Git / rama |
 |---|---|---|
-| Sebastián Condori | Líder técnico · Backend | `sebastianCondori13` / `Condori` |
-| Kevin Mollo | Base de datos · DevOps | `DevReizon` / `Mollo` |
-| Kevin Gutiérrez | Frontend · UI/UX | `KevinGutierrez4` / `Gutierrez` |
-| Diego Ortuño | QA · Seguridad · Documentación | `DiegoOrtuno51730` / `Ortuño` |
+| Sebastián Benjamín Condori Quiñones | Líder técnico · Backend | `sebastianCondori13` / `Condori` |
+| Kevin Reizon Mollo Chambi | Base de datos · DevOps | `DevReizon` / `Mollo` |
+| Kevin Leonel Gutiérrez Mérida | Frontend · UI/UX | `KevinGutierrez4` / `Gutierrez` |
+| Iver Diego Ortuño Ovando | QA · Seguridad · Documentación | `DiegoOrtuno51730` / `Ortuño` |
 
 ### Inicio rápido
 
