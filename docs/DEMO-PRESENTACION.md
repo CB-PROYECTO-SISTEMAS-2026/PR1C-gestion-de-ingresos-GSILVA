@@ -64,23 +64,38 @@ Público adicional: 96 cuentas `nombre.apellido@demo.qpass.dev`.
 | Bienvenida Univalle 2026 | Finalizado hace 12 semanas | Fiesta universitaria con QR, pagos rechazados y vencidos |
 | Jazz Festival Sucre 2026 | Cancelado | Estado visible, historial conservado |
 
-## 4. Guion para el video de entrega (máximo 5 minutos)
+## 4. Video de entrega (máximo 5 minutos)
 
-La plantilla del docente pide entre **2 y 5 minutos**, sin cortes bruscos, en YouTube como **Público o No listado**, y que se vean tres cosas: el flujo por roles, la base de datos en vivo y la arquitectura en ejecución.
+La plantilla del docente pide entre **2 y 5 minutos**, sin cortes bruscos, en YouTube como **Público o No listado** (nunca Privado), y que se vean tres cosas: el flujo por roles, la base de datos en vivo y la arquitectura en ejecución.
 
-**Antes de grabar:** `npm run demo`, luego `npm run demo:reset`, y en otra terminal `npm run prisma:studio`. Deja abiertas varias ventanas de incógnito con las cuentas ya iniciadas; así no se pierde tiempo en el inicio de sesión.
+**Antes de grabar:** con Docker abierto, `docker compose up --build -d` y luego `docker compose run --rm setup npm run demo:reset`.
 
-| Tiempo | Qué mostrar | Cuenta |
+**Varias cuentas a la vez en un solo navegador:** abre cada rol con su propia dirección; cada una guarda su sesión por separado (en Chrome y Edge no hay que configurar nada). No uses varias ventanas de incógnito: comparten la misma sesión.
+
+| Dirección | Cuenta |
+|---|---|
+| http://asistente.localhost:8080 | `asistente@qpass.dev` |
+| http://admin.localhost:8080 | `admin@qpass.dev` |
+| http://manillas.localhost:8080 | `supervisor.wristbands@qpass.dev` |
+| http://puerta.localhost:8080 | `supervisor.access@qpass.dev` |
+| http://recarga.localhost:8080 | `recharger@qpass.dev` |
+| http://negocio.localhost:8080 | `business@qpass.dev` |
+| http://tienda.localhost:8080 | `helper@qpass.dev` |
+
+Inicia sesión con calma: el sistema admite 8 intentos por minuto.
+
+| Parte | Qué mostrar | Cuenta |
 |---|---|---|
-| 0:00–0:30 | Portada 3D y cartelera de eventos. Decir qué problema resuelve. | sin sesión |
-| 0:30–1:15 | Comprar una entrada de Oktober Fest y subir el comprobante. Mostrar el QR en *Mis entradas*. | `asistente@qpass.dev` |
-| 1:15–1:45 | *Pagos de entradas*: aprobar ese comprobante. | `admin@qpass.dev` |
-| 1:45–2:15 | Asignar una manilla a Sebastián Torrez (código en `.local-db/demo-qr-fisicos.txt`). | `supervisor.wristbands@qpass.dev` |
-| 2:15–2:45 | Puerta: pegar el código, ver la foto, registrar la entrada y repetir para mostrar el rechazo. | `supervisor.access@qpass.dev` |
-| 2:45–3:30 | Recargar Bs 100 y cobrar una bebida: baja el saldo y baja el stock. | `recharger@qpass.dev`, `helper@qpass.dev` |
-| 3:30–4:00 | *Cierres de caja*, *Reportes* y *Auditoría*. | `admin@qpass.dev` |
-| 4:00–4:35 | **Base en vivo:** en Prisma Studio (http://localhost:5555), abrir `wallet_transactions` o `sales` y mostrar la operación recién hecha. | — |
-| 4:35–5:00 | **Arquitectura en ejecución:** `docker compose ps` con los contenedores en *healthy* (o la terminal con DB + API + web) y Swagger en `/api/docs`. | — |
+| Inicio | Portada 3D, integrantes y las tres partes del video. | sin sesión |
+| 1 · Flujo por roles | Comprar una entrada de Countdown 2027 y subir el comprobante. | asistente |
+| | *Pagos de entradas*: aprobar ese comprobante. El asistente ya ve su QR en *Mis entradas*. | admin, asistente |
+| | Asignar una manilla a Sebastián Torrez (código en `.docker-data/demo-qr-fisicos.txt`). | manillas |
+| | Puerta: verificar foto y CI, registrar la entrada y repetir el código para mostrar el rechazo. | puerta |
+| | Recargar Bs 100. | recarga |
+| | Crear un producto con precio y stock, y venderlo con la misma manilla. | negocio, tienda |
+| | *Cierres de caja* y *Reportes*. | admin |
+| 2 · Base de datos en vivo | Diagrama entidad-relación y, en Adminer (http://localhost:8081), consultas a `sales` y `wallet_transactions` con las operaciones recién hechas. | — |
+| 3 · Arquitectura y Docker | Diagrama de contenedores, `docker compose ps` con los servicios en *healthy* y Swagger en http://localhost:3001/api/docs. | — |
 
 **Al terminar:** pegar la URL del video y su duración en el manual (`docs/Manual_Tecnico_QPass.docx`, los tres campos en amarillo: portada y sección 2.3), volver a exportar el PDF con el mismo nombre y pegar la URL en la tabla inicial del `README.md`.
 
